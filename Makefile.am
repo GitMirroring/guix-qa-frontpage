@@ -1,0 +1,34 @@
+# guix-qa-frontpage
+#
+# Copyright © 2022 Christopher Baines <mail@cbaines.net>
+#
+# This file is part of guix-qa-frontpage.
+#
+# guix-qa-frontpage is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation; either version 3 of the
+# License, or (at your option) any later version.
+#
+# guix-qa-frontpage is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with the guix-qa-frontpage.  If not, see
+# <http://www.gnu.org/licenses/>.
+
+include guile.am
+
+bin_SCRIPTS =							\
+  scripts/guix-qa-frontpage
+
+moddir = $(prefix)/share/guile/site/$(GUILE_EFFECTIVE_VERSION)
+godir  = $(prefix)/lib/guile/$(GUILE_EFFECTIVE_VERSION)/site-ccache
+assetsdir = $(datadir)/@PACKAGE@
+
+SOURCES =									\
+  guix-qa-frontpage/server.scm							\
+  guix-qa-frontpage/patchwork.scm						\
+  guix-qa-frontpage/view/util.scm						\
+  guix-qa-frontpage/view/home.scm

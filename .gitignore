@@ -1,0 +1,16 @@
+*.go
+Makefile.in
+Makefile
+aclocal.m4
+autom4te.cache
+config.log
+config.status
+configure
+
+build-aux/install-sh
+build-aux/missing
+
+scripts/guix-qa-frontpage
+pre-inst-env
+
+.local.envrc
