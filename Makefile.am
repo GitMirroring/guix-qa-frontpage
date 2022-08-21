@@ -29,6 +29,10 @@ assetsdir = $(datadir)/@PACKAGE@
 
 SOURCES =									\
   guix-qa-frontpage/server.scm							\
+  guix-qa-frontpage/database.scm						\
   guix-qa-frontpage/patchwork.scm						\
+  guix-qa-frontpage/guix-data-service.scm					\
+  guix-qa-frontpage/manage-builds.scm						\
   guix-qa-frontpage/view/util.scm						\
-  guix-qa-frontpage/view/home.scm
+  guix-qa-frontpage/view/home.scm						\
+  guix-qa-frontpage/view/issue.scm

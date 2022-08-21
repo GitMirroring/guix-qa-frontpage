@@ -31,6 +31,9 @@
              (system repl repl)
              (gcrypt pk-crypto)
              (guix pki)
+             (prometheus)
+             (guix-qa-frontpage database)
+             (guix-qa-frontpage manage-builds)
              (guix-qa-frontpage server))
 
 (define %options
@@ -52,7 +55,15 @@
                 (lambda (opt name arg result)
                   (alist-cons 'host
                               arg
-                              (alist-delete 'host result))))))
+                              (alist-delete 'host result))))
+        (option '("database") #t #f
+                (lambda (opt name arg result)
+                  (alist-cons 'database
+                              arg
+                              result)))
+        (option '("submit-builds-for-patches") #f #f
+                (lambda (opt name _ result)
+                  (alist-cons 'submit-builds-for-patches #t result)))))
 
 (define %default-options
   ;; Alist of default option values
@@ -65,7 +76,10 @@
                                  (string-append (getcwd) "/assets")))
                             (if (file-exists? install-dir)
                                 install-dir
-                                dev-dir)))))
+                                dev-dir)))
+    (database . ,(string-append (getcwd)
+                                "/guix_qa_frontpage.db"))
+    (submit-builds-for-patches . #f)))
 
 (define (parse-options args)
   (args-fold
@@ -100,7 +114,20 @@
                  (assq-ref opts 'host)
                  (assq-ref opts 'port))
 
-  (start-guix-qa-frontpage-web-server
-   (assq-ref opts 'port)
-   (assq-ref opts 'host)
-   (assq-ref opts 'assets-directory)))
+  (let* ((metrics-registry (make-metrics-registry
+                           #:namespace
+                           "guixqafrontpage"))
+         (database
+          (setup-database (assq-ref opts 'database)
+                          metrics-registry)))
+
+    (when (assq-ref opts 'submit-builds-for-patches)
+      (start-submit-patch-builds-thread database
+                                        "http://127.0.0.1:8746"
+                                        "https://data.qa.guix.gnu.org"))
+
+    (start-guix-qa-frontpage-web-server
+     (assq-ref opts 'port)
+     (assq-ref opts 'host)
+     (assq-ref opts 'assets-directory)
+     database)))
