@@ -78,8 +78,17 @@
           (href "/assets/css/mvp.css")))
       (style
           "
+
+
 :root {
   --justify-important: left;
+  --justify-normal: center;
+}
+
+table td,
+table th,
+table tr {
+    text-align: center;
 }
 
 header, main {
@@ -113,10 +122,18 @@ header {
     border-right: 2px dashed orange;
 }
 
+.monospace {
+    font-family: monospace;
+    font-size: 16px;
+}
+
 ")
       ,@head)
      (body (header
-            (h1 "Guix QA"))
+            (h1 "Guix QA"
+                ,@(if title
+                      `(": " ,title)
+                      '())))
            ,@body
            (footer
             (p "Copyright © 2016—2020 by the GNU Guix community."
