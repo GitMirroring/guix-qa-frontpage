@@ -33,6 +33,7 @@
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage view util)
   #:use-module (guix-qa-frontpage view home)
+  #:use-module (guix-qa-frontpage view patches)
   #:use-module (guix-qa-frontpage view issue)
   #:export (start-guix-qa-frontpage-web-server))
 
@@ -60,6 +61,16 @@
        (or (handle-static-assets (string-join rest "/")
                                  (request-headers request))
            (not-found (request-uri request))))
+      (('GET "patches")
+       (let ((latest-series
+              (with-sqlite-cache
+               database
+               'latest-patchwork-series-by-issue
+               latest-patchwork-series-by-issue
+               #:ttl 1200)))
+         (render-html
+          #:sxml
+          (patches-view latest-series))))
       (('GET "issue" number)
        (let* ((series (assq-ref (with-sqlite-cache
                                  database

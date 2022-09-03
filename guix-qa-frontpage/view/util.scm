@@ -83,6 +83,7 @@
 :root {
   --justify-important: left;
   --justify-normal: center;
+  --line-height: 1.5;
 }
 
 table td,
@@ -134,14 +135,7 @@ header {
                 ,@(if title
                       `(": " ,title)
                       '())))
-           ,@body
-           (footer
-            (p "Copyright © 2016—2020 by the GNU Guix community."
-               (br)
-               "Now with even more " (span (@ (class "lambda")) "λ") "! ")
-            (p "This is free software.  Download the "
-               (a (@ (href "https://git.savannah.gnu.org/cgit/guix/data-service.git/"))
-                  "source code here") "."))))))
+           ,@body))))
 
 (define* (form-horizontal-control label query-parameters
                                   #:key
