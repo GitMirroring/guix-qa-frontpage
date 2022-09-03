@@ -5,7 +5,7 @@
   #:export (issue-view))
 
 (define (issue-view issue-number series derivation-changes
-                    change-details)
+                    change-details comparison-details)
   (define (builds-by-system-excluding-cross-builds side)
     (fold (lambda (package result)
             (fold
@@ -82,8 +82,34 @@
        (table
         (thead
          (tr
+          (th)
+          (th "Linter")
+          (th "Message")))
+        (tbody
+         ,@(append-map
+            (lambda (package-warnings)
+              (map
+               (lambda (warning)
+                 `(tr
+                   (td ,(assoc-ref warning "change"))
+                   (td ,@(let ((checker (assoc-ref warning "checker")))
+                           `((span (@ (class "monospace")
+                                      (style "display: block;"))
+                                   ,(assoc-ref checker "name"))
+                             (p (@ (style "font-size: small;"))
+                                ,(assoc-ref checker "description")))))
+                   (td ,(assoc-ref warning "message"))))
+               (vector->list
+                (assoc-ref package-warnings "warnings"))))
+            (vector->list
+             (assoc-ref (peek comparison-details) "lint_warnings"))))))
+
+      (div
+       (table
+        (thead
+         (tr
           (th (@ (rowspan 3)) "System")
-          (th (@ (colspan 6)) "Testing")
+          (th (@ (colspan 6)) "Package builds")
           (th))
          (tr
           (th (@ (colspan 3)) "Base")

@@ -75,12 +75,21 @@
                 patch-series-derivation-changes
                 #:args
                 (list (patch-series-derivation-changes-url series))
+                #:ttl 6000))
+              (comparison-details
+               (with-sqlite-cache
+                database
+                'lint-warnings
+                patch-series-comparison
+                #:args
+                (list (patch-series-compare-url series))
                 #:ttl 6000)))
          (render-html
           #:sxml (issue-view number
                              series
                              derivation-changes
-                             change-details))))
+                             change-details
+                             comparison-details))))
       ((method path ...)
        (render-html
         #:sxml (general-not-found
