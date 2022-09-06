@@ -68,7 +68,9 @@
                                                   target-commit))))
                    (simple-format #t "no derivation changes url for issue ~A\n"
                                   issue-number)))))
-          (take series 10)))))))
+          (take series 50)))
+
+       (sleep 300)))))
 
 (define* (submit-build build-coordinator guix-data-service derivation
                        #:key (priority 0) (tags '()))
