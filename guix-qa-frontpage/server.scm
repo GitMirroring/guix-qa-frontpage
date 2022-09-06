@@ -30,6 +30,7 @@
   #:use-module (guix-data-service web util)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage view util)
   #:use-module (guix-qa-frontpage view home)
@@ -85,7 +86,9 @@
                 'derivation-changes
                 patch-series-derivation-changes
                 #:args
-                (list (patch-series-derivation-changes-url series))
+                (list (patch-series-derivation-changes-url
+                       series
+                       #:systems %systems-to-submit-builds-for))
                 #:ttl 6000))
               (comparison-details
                (with-sqlite-cache

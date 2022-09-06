@@ -14,7 +14,7 @@
             patch-series-compare-url
             patch-series-comparison))
 
-(define (patch-series-derivation-changes-url series)
+(define* (patch-series-derivation-changes-url series #:key systems)
   (define comparison-check
     (find (lambda (check)
             (string=? (assoc-ref check "context")
@@ -32,6 +32,12 @@
          (string-append
           "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
           url-query-params
+          (string-join
+           (map (lambda (system)
+                  (simple-format #f "&system=~A" system))
+                (or systems '()))
+           "")
+          "&target=none"
           "&field=builds&limit_results=&all_results=on"))))
 
 (define (patch-series-derivation-changes url)
