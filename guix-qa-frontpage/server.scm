@@ -73,37 +73,44 @@
           #:sxml
           (patches-view latest-series))))
       (('GET "issue" number)
-       (let* ((series (assq-ref (with-sqlite-cache
-                                 database
-                                 'latest-patchwork-series-by-issue
-                                 latest-patchwork-series-by-issue
-                                 #:ttl 1200)
-                                (string->number number)))
-              (derivation-changes
-               change-details
-               (with-sqlite-cache
-                database
-                'derivation-changes
-                patch-series-derivation-changes
-                #:args
-                (list (patch-series-derivation-changes-url
-                       series
-                       #:systems %systems-to-submit-builds-for))
-                #:ttl 6000))
-              (comparison-details
-               (with-sqlite-cache
-                database
-                'lint-warnings
-                patch-series-comparison
-                #:args
-                (list (patch-series-compare-url series))
-                #:ttl 6000)))
-         (render-html
-          #:sxml (issue-view number
-                             series
-                             derivation-changes
-                             change-details
-                             comparison-details))))
+       (let ((series (assq-ref (with-sqlite-cache
+                                database
+                                'latest-patchwork-series-by-issue
+                                latest-patchwork-series-by-issue
+                                #:ttl 1200)
+                               (string->number number))))
+         (if series
+             (let ((derivation-changes
+                    change-details
+                    (with-sqlite-cache
+                     database
+                     'derivation-changes
+                     patch-series-derivation-changes
+                     #:args
+                     (list (patch-series-derivation-changes-url
+                            series
+                            #:systems %systems-to-submit-builds-for))
+                     #:ttl 6000))
+                   (comparison-details
+                    (with-sqlite-cache
+                     database
+                     'lint-warnings
+                     patch-series-comparison
+                     #:args
+                     (list (patch-series-compare-url series))
+                     #:ttl 6000)))
+               (render-html
+                #:sxml (issue-view number
+                                   series
+                                   derivation-changes
+                                   change-details
+                                   comparison-details)))
+             (render-html
+              #:sxml (general-not-found
+                      "Issue not found"
+                      "This could mean the issue does not exist, it
+has no patches or has been closed.")
+              #:code 404))))
       ((method path ...)
        (render-html
         #:sxml (general-not-found
