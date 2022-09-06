@@ -307,23 +307,22 @@ header {
 (define (general-not-found header-text body)
   (layout
    #:body
-   `((div
-      (@ (class "container"))
+   `((main
       (h1 ,header-text)
       (p ,body)))))
 
 (define* (error-page #:optional error)
   (layout
    #:body
-   `((div (@ (class "container"))
-          (h1 "An error occurred")
-          (p "Sorry about that!")
-          ,@(if error
-                (match error
-                  ((key . args)
-                   `((b ,key)
-                     (pre ,args))))
-                '())))))
+   `((main
+      (h1 "An error occurred")
+      (p "Sorry about that!")
+      ,@(if error
+            (match error
+              ((key . args)
+               `((b ,key)
+                 (pre ,args))))
+            '())))))
 
 (define file-mime-types
   '(("css" . (text/css))
