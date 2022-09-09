@@ -168,20 +168,30 @@
               (assoc-ref package "target"))))
           '()
           derivation-changes))
+  (define target-derivations-length
+    (length target-derivations))
 
-  (for-each (lambda (derivation)
-              (submit-build build-coordinator
-                            guix-data-service
-                            derivation
-                            #:priority 0
-                            #:tags
-                            `(((key . category)
-                               (value . package))
-                              ((key . issue)
-                               (value . ,issue))
-                              ((key . revision)
-                               (value . ,target-commit)))))
-            target-derivations)
+  (simple-format #t "~A target derivations for issue ~A\n"
+                 target-derivations-length
+                 issue)
+
+  (if (< target-derivations-length 200)
+      (for-each (lambda (derivation)
+                  (submit-build build-coordinator
+                                guix-data-service
+                                derivation
+                                #:priority 0
+                                #:tags
+                                `(((key . category)
+                                   (value . package))
+                                  ((key . issue)
+                                   (value . ,issue))
+                                  ((key . revision)
+                                   (value . ,target-commit)))))
+                target-derivations)
+      (simple-format #t "skipping issue ~A as too many target derivations (~A)\n"
+                     issue
+                     target-derivations-length))
 
   (cancel-issue-builds-not-for-revision
    build-coordinator
