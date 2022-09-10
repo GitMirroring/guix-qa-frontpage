@@ -95,10 +95,10 @@ CREATE TABLE cache (
             (sqlite-close db))
           #:lifetime 50000
 
-          ;; Use a minimum of 2 and a maximum of 8 threads
+          ;; Use a minimum of 8 and a maximum of 64 threads
           #:parallelism
           (min (max (current-processor-count)
-                    2)
+                    8)
                64)
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
