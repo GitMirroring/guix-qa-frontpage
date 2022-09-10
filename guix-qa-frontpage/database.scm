@@ -344,7 +344,11 @@ SELECT data, timestamp FROM cache WHERE key = :key AND version = :version"
 
     (if (eq? cached-values 'noval)
         (call-with-values
-            (lambda () (apply proc args))
+            (lambda ()
+              (call-with-worker-thread
+               (database-reader-thread-channel database)
+               (lambda (db)
+                 (apply proc args))))
           (lambda vals
             (database-call-with-transaction
              database
