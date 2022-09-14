@@ -133,4 +133,5 @@
      (assq-ref opts 'port)
      (assq-ref opts 'host)
      (assq-ref opts 'assets-directory)
-     database)))
+     database
+     metrics-registry)))
