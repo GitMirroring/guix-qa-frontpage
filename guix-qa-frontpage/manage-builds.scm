@@ -10,7 +10,8 @@
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (%systems-to-submit-builds-for
 
-            start-submit-patch-builds-thread))
+            start-submit-patch-builds-thread
+            start-submit-branch-builds-thread))
 
 (define %systems-to-submit-builds-for
   '("x86_64-linux"
@@ -72,6 +73,55 @@
 
        (sleep 300)))))
 
+
+(define (start-submit-branch-builds-thread database
+                                           build-coordinator
+                                           guix-data-service)
+  (call-with-new-thread
+   (lambda ()
+     (while #t
+       (simple-format #t "submitting branch builds\n")
+       (let ((branches '("staging")))
+         (for-each
+          (lambda (branch)
+            (simple-format #t
+                           "considering submitting builds for branch ~A\n"
+                           branch)
+
+            (let ((derivation-changes-url
+                   (branch-derivation-changes-url branch)))
+
+              (if derivation-changes-url
+                  (let ((derivation-changes
+                         change-details
+                         (with-sqlite-cache
+                          database
+                          'branch-derivation-changes
+                          branch-derivation-changes
+                          #:args
+                          (list derivation-changes-url)
+                          #:ttl 0)))
+
+                    (when derivation-changes
+                      (let ((target-commit
+                             (assoc-ref
+                              (assoc-ref
+                               (assoc-ref change-details
+                                          "revisions")
+                               "target")
+                              "commit")))
+
+                        (submit-builds-for-branch build-coordinator
+                                                  guix-data-service
+                                                  branch
+                                                  derivation-changes
+                                                  target-commit))))
+                  (simple-format #t "no derivation changes url for branch ~A\n"
+                                 branch))))
+         branches))
+
+       (sleep 3600)))))
+
 (define* (submit-build build-coordinator guix-data-service derivation
                        #:key (priority 0) (tags '()))
   (retry-on-error
@@ -99,50 +149,57 @@
    #:times 30
    #:delay 30))
 
-(define (cancel-issue-builds-not-for-revision build-coordinator
-                                              issue
-                                              revision
-                                              derivations)
+(define (for-each-build build-coordinator proc . criteria)
   (define (builds-after id)
     (vector->list
      (assoc-ref
-      (request-builds-list build-coordinator
-                           #:tags
-                           `(((key . category)
-                              (value . package))
-                             ((key . issue)
-                              (value . ,issue)))
-                           #:not-tags
-                           `(((key . revision)
-                              (value . ,revision)))
-                           #:canceled #f
-                           #:processed #f
-                           #:limit 1000
-                           #:after-id id)
+      (apply request-builds-list
+             build-coordinator
+             (append criteria
+                     `(#:limit 1000
+                       #:after-id ,id)))
       "builds")))
 
-  (simple-format (current-error-port)
-                 "canceling builds for issue ~A and not revision ~A\n"
-                 issue
-                 revision)
   (let loop ((builds (builds-after #f)))
-    (for-each
-     (lambda (build-details)
-       (unless (member derivations
-                       (assoc-ref build-details "derivation-name"))
-         (retry-on-error
-          (lambda ()
-            (send-cancel-build-request build-coordinator
-                                       (assoc-ref build-details "uuid")))
-          #:times 6
-          #:delay 15)
-         (simple-format (current-error-port)
-                        "canceled ~A\n"
-                        (assoc-ref build-details "uuid"))))
-     builds)
+    (for-each proc builds)
     (unless (null? builds)
       (loop (builds-after
              (assoc-ref (last builds) "uuid"))))))
+
+(define (cancel-builds-not-for-revision build-coordinator
+                                        category-name
+                                        category-value
+                                        revision
+                                        derivations)
+  (simple-format (current-error-port)
+                 "canceling builds for ~A ~A and not revision ~A\n"
+                 category-name
+                 category-value
+                 revision)
+  (for-each-build
+   build-coordinator
+   (lambda (build-details)
+     (unless (member derivations
+                     (assoc-ref build-details "derivation-name"))
+       (retry-on-error
+        (lambda ()
+          (send-cancel-build-request build-coordinator
+                                     (assoc-ref build-details "uuid")))
+        #:times 6
+        #:delay 15)
+       (simple-format (current-error-port)
+                      "canceled ~A\n"
+                      (assoc-ref build-details "uuid"))))
+   #:tags
+   `(((key . category)
+      (value . package))
+     ((key . ,category-name)
+      (value . ,category-value)))
+   #:not-tags
+   `(((key . revision)
+      (value . ,revision)))
+   #:canceled #f
+   #:processed #f))
 
 (define* (submit-builds-for-issue build-coordinator
                                   guix-data-service
@@ -193,8 +250,61 @@
                      issue
                      target-derivations-length))
 
-  (cancel-issue-builds-not-for-revision
+  (cancel-builds-not-for-revision
    build-coordinator
+   'issue
    issue
+   target-commit
+   target-derivations))
+
+(define* (submit-builds-for-branch build-coordinator
+                                   guix-data-service
+                                   branch
+                                   derivation-changes
+                                   target-commit)
+  (define target-derivations
+    (fold (lambda (package result)
+            (fold
+             (lambda (change result)
+               (if (and (string=? (assoc-ref change "target")
+                                  "")
+                        (member (assoc-ref change "system")
+                                %systems-to-submit-builds-for)
+                        (eq? (vector-length
+                              (assoc-ref change "builds"))
+                             0))
+                   (cons (assoc-ref change "derivation-file-name")
+                         result)
+                   result))
+             result
+             (vector->list
+              (assoc-ref package "target"))))
+          '()
+          derivation-changes))
+  (define target-derivations-length
+    (length target-derivations))
+
+  (simple-format #t "~A target derivations for branch ~A\n"
+                 target-derivations-length
+                 branch)
+
+  (for-each (lambda (derivation)
+              (submit-build build-coordinator
+                            guix-data-service
+                            derivation
+                            #:priority -100
+                            #:tags
+                            `(((key . category)
+                               (value . package))
+                              ((key . branch)
+                               (value . ,branch))
+                              ((key . revision)
+                               (value . ,target-commit)))))
+            target-derivations)
+
+  (cancel-builds-not-for-revision
+   build-coordinator
+   'branch
+   branch
    target-commit
    target-derivations))

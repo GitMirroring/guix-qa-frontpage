@@ -61,9 +61,9 @@
                   (alist-cons 'database
                               arg
                               result)))
-        (option '("submit-builds-for-patches") #f #f
+        (option '("submit-builds") #f #f
                 (lambda (opt name _ result)
-                  (alist-cons 'submit-builds-for-patches #t result)))))
+                  (alist-cons 'submit-builds #t result)))))
 
 (define %default-options
   ;; Alist of default option values
@@ -79,7 +79,7 @@
                                 dev-dir)))
     (database . ,(string-append (getcwd)
                                 "/guix_qa_frontpage.db"))
-    (submit-builds-for-patches . #f)))
+    (submit-builds . #f)))
 
 (define (parse-options args)
   (args-fold
@@ -121,10 +121,13 @@
           (setup-database (assq-ref opts 'database)
                           metrics-registry)))
 
-    (when (assq-ref opts 'submit-builds-for-patches)
+    (when (assq-ref opts 'submit-builds)
       (start-submit-patch-builds-thread database
                                         "http://127.0.0.1:8746"
-                                        "https://data.qa.guix.gnu.org"))
+                                        "https://data.qa.guix.gnu.org")
+      (start-submit-branch-builds-thread database
+                                         "http://127.0.0.1:8746"
+                                         "https://data.qa.guix.gnu.org"))
 
     (start-guix-qa-frontpage-web-server
      (assq-ref opts 'port)

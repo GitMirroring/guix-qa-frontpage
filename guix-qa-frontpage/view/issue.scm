@@ -89,17 +89,6 @@
        '()
        builds))
 
-    (define (filter-package-builds-by-status builds-by-package statuses)
-      (filter
-       (match-lambda
-         ((package . builds)
-          (find
-           (lambda (build)
-             (member (assoc-ref build "status")
-                     statuses))
-           builds)))
-       builds-by-package))
-
     (define systems
       (map car builds-by-system))
 
