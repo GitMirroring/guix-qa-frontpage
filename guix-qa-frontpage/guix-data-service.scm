@@ -51,7 +51,7 @@
    (lambda ()
      (let-values (((response body)
                    (http-get (string->uri url))))
-       (if (eq? (peek "CODE" (response-code response))
+       (if (eq? (response-code response)
                 404)
            (values #f #f)
            (let ((json-body
@@ -86,18 +86,17 @@
           url-query-params))))
 
 (define (patch-series-comparison url)
-  (peek "COMP URL" url)
   (retry-on-error
    (lambda ()
      (let-values (((response body)
                    (http-get (string->uri url))))
        (if (eq? (response-code response)
                 404)
-           (peek response #f)
+           #f
            (let ((json-body
                   (json-string->scm (utf8->string body))))
              (if (assoc-ref json-body "error")
-                 (peek json-body #f)
+                 #f
                  json-body)))))
    #:times 6
    #:delay 30))
