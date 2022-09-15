@@ -22,103 +22,122 @@
 (define (start-submit-patch-builds-thread database
                                           build-coordinator
                                           guix-data-service)
+  (define (submit-builds)
+    (simple-format #t "submitting patch builds\n")
+    (let ((series (with-sqlite-cache
+                   database
+                   'latest-patchwork-series-by-issue
+                   latest-patchwork-series-by-issue
+                   #:ttl 3000)))
+
+      (for-each
+       (match-lambda
+         ((issue-number . series)
+          (simple-format #t
+                         "considering submitting builds for issue ~A\n"
+                         issue-number)
+
+          (let ((derivation-changes-url
+                 (patch-series-derivation-changes-url series)))
+
+            (if derivation-changes-url
+                (let ((derivation-changes
+                       change-details
+                       (with-sqlite-cache
+                        database
+                        'derivation-changes
+                        patch-series-derivation-changes
+                        #:args
+                        (list derivation-changes-url)
+                        #:ttl 6000)))
+
+                  (when derivation-changes
+                    (let ((target-commit
+                           (assoc-ref
+                            (assoc-ref
+                             (assoc-ref change-details
+                                        "revisions")
+                             "target")
+                            "commit")))
+
+                      (submit-builds-for-issue build-coordinator
+                                               guix-data-service
+                                               issue-number
+                                               derivation-changes
+                                               target-commit))))
+                (simple-format #t "no derivation changes url for issue ~A\n"
+                               issue-number)))))
+       (take series 50))))
+
   (call-with-new-thread
    (lambda ()
      (while #t
-       (simple-format #t "submitting patch builds\n")
-       (let ((series (with-sqlite-cache
-                      database
-                      'latest-patchwork-series-by-issue
-                      latest-patchwork-series-by-issue
-                      #:ttl 3000)))
-
-         (for-each
-          (match-lambda
-            ((issue-number . series)
-             (simple-format #t
-                            "considering submitting builds for issue ~A\n"
-                            issue-number)
-
-             (let ((derivation-changes-url
-                    (patch-series-derivation-changes-url series)))
-
-               (if derivation-changes-url
-                   (let ((derivation-changes
-                          change-details
-                          (with-sqlite-cache
-                           database
-                           'derivation-changes
-                           patch-series-derivation-changes
-                           #:args
-                           (list derivation-changes-url)
-                           #:ttl 6000)))
-
-                     (when derivation-changes
-                       (let ((target-commit
-                              (assoc-ref
-                               (assoc-ref
-                                (assoc-ref change-details
-                                           "revisions")
-                                "target")
-                               "commit")))
-
-                         (submit-builds-for-issue build-coordinator
-                                                  guix-data-service
-                                                  issue-number
-                                                  derivation-changes
-                                                  target-commit))))
-                   (simple-format #t "no derivation changes url for issue ~A\n"
-                                  issue-number)))))
-          (take series 50)))
+       (with-exception-handler
+           (lambda (exn)
+             (simple-format
+              (current-error-port)
+              "exception in submit patch builds thread: ~A\n"
+              exn))
+         submit-builds
+         #:unwind? #t)
 
        (sleep 300)))))
-
 
 (define (start-submit-branch-builds-thread database
                                            build-coordinator
                                            guix-data-service)
+  (define (submit-builds)
+    (simple-format #t "submitting branch builds\n")
+    (let ((branches '("staging")))
+      (for-each
+       (lambda (branch)
+         (simple-format #t
+                        "considering submitting builds for branch ~A\n"
+                        branch)
+
+         (let ((derivation-changes-url
+                (branch-derivation-changes-url branch)))
+
+           (if derivation-changes-url
+               (let ((derivation-changes
+                      change-details
+                      (with-sqlite-cache
+                       database
+                       'branch-derivation-changes
+                       branch-derivation-changes
+                       #:args
+                       (list derivation-changes-url)
+                       #:ttl 0)))
+
+                 (when derivation-changes
+                   (let ((target-commit
+                          (assoc-ref
+                           (assoc-ref
+                            (assoc-ref change-details
+                                       "revisions")
+                            "target")
+                           "commit")))
+
+                     (submit-builds-for-branch build-coordinator
+                                               guix-data-service
+                                               branch
+                                               derivation-changes
+                                               target-commit))))
+               (simple-format #t "no derivation changes url for branch ~A\n"
+                              branch))))
+       branches)))
+
   (call-with-new-thread
    (lambda ()
      (while #t
-       (simple-format #t "submitting branch builds\n")
-       (let ((branches '("staging")))
-         (for-each
-          (lambda (branch)
-            (simple-format #t
-                           "considering submitting builds for branch ~A\n"
-                           branch)
-
-            (let ((derivation-changes-url
-                   (branch-derivation-changes-url branch)))
-
-              (if derivation-changes-url
-                  (let ((derivation-changes
-                         change-details
-                         (with-sqlite-cache
-                          database
-                          'branch-derivation-changes
-                          branch-derivation-changes
-                          #:args
-                          (list derivation-changes-url)
-                          #:ttl 0)))
-
-                    (when derivation-changes
-                      (let ((target-commit
-                             (assoc-ref
-                              (assoc-ref
-                               (assoc-ref change-details
-                                          "revisions")
-                               "target")
-                              "commit")))
-
-                        (submit-builds-for-branch build-coordinator
-                                                  guix-data-service
-                                                  branch
-                                                  derivation-changes
-                                                  target-commit))))
-                  (simple-format #t "no derivation changes url for branch ~A\n"
-                                 branch))))
-         branches))
+       (with-exception-handler
+           (lambda (exn)
+             (simple-format
+              (current-error-port)
+              "exception in submit branch builds thread: ~A\n"
+              exn))
+         submit-builds
+         #:unwind? #t)
 
        (sleep 3600)))))
 
