@@ -8,7 +8,7 @@
    #:body
    `((main
       (p
-       (@ (style "text-align: center; padding: 2rem; border: 0.3rem dashed red;"))
+       (@ (style "width: unset; text-align: center; padding: 2rem; border: 0.3rem dashed red;"))
        "This service is in the very early stages of development. "
        (br)
        "Find the code in "
