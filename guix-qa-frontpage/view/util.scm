@@ -130,6 +130,12 @@ header {
     font-size: 16px;
 }
 
+@media (min-width: 700px) {
+  .large-screen-float-right {
+    float: right;
+  }
+}
+
 ")
       ,@head)
      (body (header

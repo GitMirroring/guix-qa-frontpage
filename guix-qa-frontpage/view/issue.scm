@@ -153,7 +153,7 @@ td.bad {
    #:body
    `((main
       (div
-       (@ (style "float: right;"))
+       (@ (class "large-screen-float-right"))
        (h3 "Links")
        (ul
         (li
