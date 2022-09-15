@@ -235,7 +235,8 @@ PRAGMA optimize;")))
                       (proc db)))
                 (lambda vals
                   (sqlite-exec db "COMMIT TRANSACTION;")
-                  (apply values vals))))))))
+                  (apply values vals))))
+            #:unwind? #t))))
 
   (match (call-with-worker-thread
           ((if readonly?
