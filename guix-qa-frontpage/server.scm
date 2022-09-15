@@ -69,7 +69,11 @@
       (('GET "assets" rest ...)
        (or (handle-static-assets (string-join rest "/")
                                  (request-headers request))
-           (not-found (request-uri request))))
+           (list (build-response #:code 404)
+                 (string-append
+                  "Resource not found: "
+                  (uri->string
+                   (request-uri request))))))
       (('GET "metrics")
        (gc-metrics-updater!)
        (list (build-response
