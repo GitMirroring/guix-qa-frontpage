@@ -200,6 +200,9 @@
                                         category-value
                                         revision
                                         derivations)
+  (define derivations-set
+    (list->set derivations))
+
   (simple-format (current-error-port)
                  "canceling builds for ~A ~A and not revision ~A\n"
                  category-name
@@ -208,8 +211,9 @@
   (for-each-build
    build-coordinator
    (lambda (build-details)
-     (unless (member derivations
-                     (assoc-ref build-details "derivation-name"))
+     (unless (set-contains?
+              derivations-set
+              (assoc-ref build-details "derivation-name"))
        (retry-on-error
         (lambda ()
           (send-cancel-build-request build-coordinator
