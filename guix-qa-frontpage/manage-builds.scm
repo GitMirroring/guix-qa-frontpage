@@ -78,7 +78,12 @@
               (current-error-port)
               "exception in submit patch builds thread: ~A\n"
               exn))
-         submit-builds
+         (lambda ()
+           (with-throw-handler #t
+             submit-builds
+             (lambda args
+               (display (backtrace) (current-error-port))
+               (newline (current-error-port)))))
          #:unwind? #t)
 
        (sleep 300)))))
@@ -136,7 +141,12 @@
               (current-error-port)
               "exception in submit branch builds thread: ~A\n"
               exn))
-         submit-builds
+         (lambda ()
+           (with-throw-handler #t
+             submit-builds
+             (lambda args
+               (display (backtrace) (current-error-port))
+               (newline (current-error-port)))))
          #:unwind? #t)
 
        (sleep 3600)))))
