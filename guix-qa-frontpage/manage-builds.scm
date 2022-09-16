@@ -3,6 +3,7 @@
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 threads)
+  #:use-module (guix sets)
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-build-coordinator client-communication)
   #:use-module (guix-qa-frontpage database)
