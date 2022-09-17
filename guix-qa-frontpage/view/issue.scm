@@ -35,13 +35,14 @@
           derivation-changes))
 
   (define comparison-link
-    (let ((revisions
-           (assoc-ref change-details "revisions")))
-      (simple-format #f "https://data.qa.guix.gnu.org/compare?base_commit=~A&target_commit=~A"
-                     (assoc-ref (assoc-ref revisions "base")
-                                "commit")
-                     (assoc-ref (assoc-ref revisions "target")
-                                "commit"))))
+    (and=>
+     (assoc-ref change-details "revisions")
+     (lambda (revisions)
+       (simple-format #f "https://data.qa.guix.gnu.org/compare?base_commit=~A&target_commit=~A"
+                      (assoc-ref (assoc-ref revisions "base")
+                                 "commit")
+                      (assoc-ref (assoc-ref revisions "target")
+                                 "commit")))))
 
   (define* (package-derivations-comparison-link system
                                                 #:key build-change)
@@ -163,9 +164,11 @@ td.bad {
         (li
          (a (@ (href ,(assoc-ref series "web_url")))
             "View series on Patchwork"))
-        (li
-         (a (@ (href ,comparison-link))
-            "View Guix Data Service comparison"))))
+        ,@(if comparison-link
+              `((li
+                 (a (@ (href ,comparison-link))
+                    "View Guix Data Service comparison")))
+              '())))
 
       (h2 ,(assoc-ref series "name"))
 
