@@ -6,7 +6,8 @@
   #:use-module (guix-qa-frontpage view util)
   #:export (issue-view))
 
-(define (issue-view issue-number series derivation-changes
+(define (issue-view issue-number series mumi-tags
+                    derivation-changes
                     change-details comparison-details)
 
   (define comparison-link
@@ -78,6 +79,13 @@ td.bad {
           (lambda (patch)
             `(li ,(assoc-ref patch "name")))
           (assoc-ref series "patches")))
+
+      "Tags"
+      (ul
+       ,@(map
+          (lambda (tag)
+            `(li ,tag))
+          mumi-tags))
 
       (div
        (table

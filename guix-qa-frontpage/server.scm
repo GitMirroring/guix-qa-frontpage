@@ -33,6 +33,7 @@
   #:use-module ((guix-build-coordinator utils) #:select (get-gc-metrics-updater))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage guix-data-service)
@@ -148,7 +149,13 @@
                                 'latest-patchwork-series-by-issue
                                 latest-patchwork-series-by-issue
                                 #:ttl 1200)
-                               (string->number number))))
+                               (string->number number)))
+             (mumi-tags (with-sqlite-cache
+                         database
+                         'mumi-issue-tags
+                         mumi-issue-tags
+                         #:args (list number)
+                         #:ttl 60)))
          (if series
              (let ((derivation-changes
                     change-details
@@ -183,6 +190,7 @@
                (render-html
                 #:sxml (issue-view number
                                    series
+                                   mumi-tags
                                    derivation-changes
                                    change-details
                                    comparison-details)))
