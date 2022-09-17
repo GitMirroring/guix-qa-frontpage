@@ -2,37 +2,12 @@
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
   #:use-module (guix-qa-frontpage manage-builds)
+  #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
   #:export (issue-view))
 
 (define (issue-view issue-number series derivation-changes
                     change-details comparison-details)
-
-  (define (builds-by-system-excluding-cross-builds side)
-    (fold (lambda (package result)
-            (fold
-             (lambda (change result)
-               (if (string=? (assoc-ref change "target")
-                             "")
-                   (let ((system (assoc-ref change "system")))
-                     `((,system
-                        . ,(append
-                            (map
-                             (lambda (build)
-                               `(,@build
-                                 ("package"
-                                  . (("name" . ,(assoc-ref package "name"))
-                                     ("version" . ,(assoc-ref package "version"))))))
-                             (vector->list (assoc-ref change "builds")))
-                            (or (assoc-ref result system)
-                                '())))
-                       ,@(alist-delete system result)))
-                   result))
-             result
-             (vector->list
-              (assoc-ref package side))))
-          '()
-          derivation-changes))
 
   (define comparison-link
     (and=>
@@ -58,80 +33,6 @@
        (if build-change
            (simple-format #f "&build_change=~A" build-change)
            ""))))
-
-  (define (categorise-builds all-systems builds-by-system)
-    (define (package-eq? a b)
-      (and
-       (string=?
-        (assoc-ref a "name")
-        (assoc-ref b "name"))
-       (string=?
-        (assoc-ref a "version")
-        (assoc-ref b "version"))))
-
-    (define (group-builds-by-package builds)
-      (fold
-       (lambda (build result)
-         (let ((package (assoc-ref build "package")))
-           `((,package . ,(cons
-                           build
-                           (or
-                            (and=> (find (match-lambda
-                                           ((p . _)
-                                            (package-eq? p package)))
-                                         result)
-                                   cdr)
-                            '())))
-             ,@(remove
-                (match-lambda
-                  ((p . _)
-                   (package-eq? p package)))
-                result))))
-       '()
-       builds))
-
-    (define systems
-      (map car builds-by-system))
-
-    (map
-     (match-lambda
-       ((system . builds)
-        (let ((builds-by-package
-               (group-builds-by-package builds)))
-          (cons
-           system
-           (fold
-            (match-lambda*
-              (((package . builds) result)
-               (let* ((build-statuses
-                       (map (lambda (build)
-                              (assoc-ref build "status"))
-                            builds))
-                      (category
-                       (cond
-                        ((member "succeeded" build-statuses)
-                         'succeeding)
-                        ((and (not (member "suceeded" build-statuses))
-                              (member "failed" build-statuses))
-                         'failing)
-                        (else
-                         'unknown))))
-
-                 `((,category . ,(cons
-                                  (cons package builds)
-                                  (assq-ref result category)))
-                   ,@(alist-delete category result)))))
-            '((succeeding . ())
-              (failing . ())
-              (unknown . ()))
-            builds-by-package)))))
-
-     (append builds-by-system
-             (map (lambda (system)
-                    (cons system '()))
-                  (filter (lambda (system)
-                            (not (member system systems)))
-                          all-systems)))))
 
   (layout
    #:title (simple-format #f "Issue ~A" issue-number)
@@ -243,9 +144,11 @@ td.bad {
          ,@(if (and comparison-details
                     derivation-changes)
                (let* ((base-builds
-                       (builds-by-system-excluding-cross-builds "base"))
+                       (builds-by-system-excluding-cross-builds
+                        derivation-changes "base"))
                       (target-builds
-                       (builds-by-system-excluding-cross-builds "target"))
+                       (builds-by-system-excluding-cross-builds
+                        derivation-changes "target"))
 
                       (all-systems
                        (delete-duplicates
