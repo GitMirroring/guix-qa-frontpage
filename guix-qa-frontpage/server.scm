@@ -134,7 +134,7 @@
                                        'derivation-changes
                                        patch-series-derivation-changes
                                        #:args (list url)
-                                       #:ttl 6000)))))
+                                       #:ttl 86400)))))
                         (and derivation-changes
                              (issue-patches-overall-status derivation-changes)))))
                 latest-series
