@@ -237,7 +237,8 @@ td.bad {
               "Unknown")
           (th)))
         (tbody
-         ,@(if comparison-details
+         ,@(if (and comparison-details
+                    derivation-changes)
                (let* ((base-builds
                        (builds-by-system-excluding-cross-builds "base"))
                       (target-builds

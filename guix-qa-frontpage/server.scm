@@ -130,23 +130,29 @@
          (if series
              (let ((derivation-changes
                     change-details
-                    (with-sqlite-cache
-                     database
-                     'derivation-changes
-                     patch-series-derivation-changes
-                     #:args
-                     (list (patch-series-derivation-changes-url
-                            series
-                            #:systems %systems-to-submit-builds-for))
-                     #:ttl 6000))
+                    (or
+                     (and=> (patch-series-derivation-changes-url
+                             series
+                             #:systems %systems-to-submit-builds-for)
+                            (lambda (url)
+                              (with-sqlite-cache
+                               database
+                               'derivation-changes
+                               patch-series-derivation-changes
+                               #:args (list url)
+                               #:ttl 6000)))
+                     (values #f #f)))
                    (comparison-details
-                    (with-sqlite-cache
-                     database
-                     'lint-warnings
-                     patch-series-comparison
-                     #:args
-                     (list (patch-series-compare-url series))
-                     #:ttl 6000)))
+                    (and=>
+                     (patch-series-compare-url series)
+                     (lambda (url)
+                       (with-sqlite-cache
+                        database
+                        'lint-warnings
+                        patch-series-comparison
+                        #:args
+                        (list url)
+                        #:ttl 6000)))))
                (render-html
                 #:sxml (issue-view number
                                    series
