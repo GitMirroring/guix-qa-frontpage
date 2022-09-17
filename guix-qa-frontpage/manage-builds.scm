@@ -293,7 +293,6 @@
                              builds-to-submit-count)))
 
         (let ((change (first changes)))
-          (peek "CHANGE" change)
           (if (and (string=? (assoc-ref change "target")
                              "")
                    (member (assoc-ref change "system")
