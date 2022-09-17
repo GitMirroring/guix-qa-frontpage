@@ -33,6 +33,7 @@
   #:use-module ((guix-build-coordinator utils) #:select (get-gc-metrics-updater))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage view util)
@@ -111,15 +112,36 @@
           (branch-view branch
                        derivation-changes))))
       (('GET "patches")
-       (let ((latest-series
-              (with-sqlite-cache
-               database
-               'latest-patchwork-series-by-issue
-               latest-patchwork-series-by-issue
-               #:ttl 1200)))
+       (let* ((latest-series
+               (with-sqlite-cache
+                database
+                'latest-patchwork-series-by-issue
+                latest-patchwork-series-by-issue
+                #:ttl 1200))
+              (statuses
+               (map
+                (lambda (series index)
+                  (if (> index 50)
+                      #f
+                      (let ((derivation-changes
+                             (and=> (patch-series-derivation-changes-url
+                                     series
+                                     #:systems %systems-to-submit-builds-for)
+                                    (lambda (url)
+                                      (with-sqlite-cache
+                                       database
+                                       'derivation-changes
+                                       patch-series-derivation-changes
+                                       #:args (list url)
+                                       #:ttl 6000)))))
+                        (and derivation-changes
+                             (issue-patches-overall-status derivation-changes)))))
+                latest-series
+                (iota (length latest-series)))))
          (render-html
           #:sxml
-          (patches-view latest-series))))
+          (patches-view latest-series
+                        statuses))))
       (('GET "issue" number)
        (let ((series (assq-ref (with-sqlite-cache
                                 database
