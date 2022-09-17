@@ -30,7 +30,7 @@
                            "")
                  (let ((system (assoc-ref change "system")))
                    `((,system
-                      . ,(append
+                      . ,(append!
                           (map
                            (lambda (build)
                              `(,@build
@@ -59,25 +59,18 @@
       (assoc-ref b "version"))))
 
   (define (group-builds-by-package builds)
-    (fold
-     (lambda (build result)
-       (let ((package (assoc-ref build "package")))
-         `((,package . ,(cons
-                         build
-                         (or
-                          (and=> (find (match-lambda
-                                         ((p . _)
-                                          (package-eq? p package)))
-                                       result)
-                                 cdr)
-                          '())))
-           ,@(remove
-              (match-lambda
-                ((p . _)
-                 (package-eq? p package)))
-              result))))
-     '()
-     builds))
+    (let ((result (make-hash-table)))
+      (for-each
+       (lambda (build)
+         (let ((package (assoc-ref build "package")))
+           (hash-set! result
+                      package
+                      (cons build
+                            (or (hash-ref result package)
+                                '())))))
+       builds)
+
+      (hash-map->list cons result)))
 
   (define systems
     (map car builds-by-system))
@@ -121,6 +114,3 @@
                 (filter (lambda (system)
                           (not (member system systems)))
                         all-systems)))))
-
-
-
