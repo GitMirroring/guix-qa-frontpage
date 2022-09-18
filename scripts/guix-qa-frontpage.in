@@ -121,6 +121,8 @@
           (setup-database (assq-ref opts 'database)
                           metrics-registry)))
 
+    (start-refresh-data-thread database)
+
     (when (assq-ref opts 'submit-builds)
       (start-submit-patch-builds-thread database
                                         "http://127.0.0.1:8746"

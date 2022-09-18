@@ -20,6 +20,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (srfi srfi-71)
+  #:use-module (ice-9 threads)
   #:use-module (ice-9 match)
   #:use-module (web http)
   #:use-module (web request)
@@ -43,7 +44,9 @@
   #:use-module (guix-qa-frontpage view branches)
   #:use-module (guix-qa-frontpage view branch)
   #:use-module (guix-qa-frontpage view issue)
-  #:export (start-guix-qa-frontpage-web-server))
+  #:export (start-guix-qa-frontpage-web-server
+
+            start-refresh-data-thread))
 
 (define (make-controller assets-directory database metrics-registry)
 
@@ -251,3 +254,54 @@ error: guix-data-service could not start, as it could not bind to port ~A
 Check if it's already running, or whether another process is using that
 port. Also, the port used can be changed by passing the --port option.\n"
                         port)))))))
+
+(define (start-refresh-data-thread database)
+  (define (refresh-data)
+    (simple-format (current-error-port)
+                   "refreshing data...\n")
+    (let* ((latest-series
+            (with-sqlite-cache
+             database
+             'latest-patchwork-series-by-issue
+             latest-patchwork-series-by-issue
+             #:ttl 0))
+           (statuses
+            (map
+             (lambda (series index)
+               (if (> index 100)
+                   #f
+                   (let ((derivation-changes
+                          (and=> (patch-series-derivation-changes-url
+                                  series
+                                  #:systems %systems-to-submit-builds-for)
+                                 (lambda (url)
+                                   (with-sqlite-cache
+                                    database
+                                    'derivation-changes
+                                    patch-series-derivation-changes
+                                    #:args (list url)
+                                    #:ttl (* 60 20))))))
+                     (and derivation-changes
+                          (issue-patches-overall-status derivation-changes)))))
+             latest-series
+             (iota (length latest-series)))))
+      #t))
+
+  (call-with-new-thread
+   (lambda ()
+     (while #t
+       (with-exception-handler
+           (lambda (exn)
+             (simple-format
+              (current-error-port)
+              "exception in data refresh thread: ~A\n"
+              exn))
+         (lambda ()
+           (with-throw-handler #t
+             refresh-data
+             (lambda args
+               (display (backtrace) (current-error-port))
+               (newline (current-error-port)))))
+         #:unwind? #t)
+
+       (sleep 600)))))
