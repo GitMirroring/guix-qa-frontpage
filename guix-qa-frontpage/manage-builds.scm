@@ -39,7 +39,16 @@
                          issue-number)
 
           (let ((derivation-changes-url
-                 (patch-series-derivation-changes-url series)))
+                 (patch-series-derivation-changes-url
+                  (with-sqlite-cache
+                   database
+                   'patchwork-patch-checks
+                   patchwork-patch-checks
+                   #:args (list
+                           (assoc-ref (first (assoc-ref series "patches"))
+                                      "checks"))
+                   #:ttl 0)
+                  #:systems %systems-to-submit-builds-for)))
 
             (if derivation-changes-url
                 (let ((derivation-changes
