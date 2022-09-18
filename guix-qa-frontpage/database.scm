@@ -103,15 +103,20 @@ CREATE TABLE cache (
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
                                  metrics-registry
-                                 "database_read_delay_seconds")))
+                                 "datastore_write_delay_seconds")))
                            (lambda (seconds-delayed)
-                             (metric-observe delay-metric seconds-delayed)
+                             (metric-observe delay-metric
+                                             ;; TODO exact->inexact to work around
+                                             ;; a bug in guile-prometheus where
+                                             ;; the metric sum will output in the
+                                             ;; exact form including the /q
+                                             (exact->inexact seconds-delayed))
+                             (log-delay "datastore write" seconds-delayed)
                              (when (> seconds-delayed 1)
                                (format
                                 (current-error-port)
-                                "warning: database read delayed by ~1,2f seconds~%"
+                                "warning: database write delayed by ~1,2f seconds~%"
                                 seconds-delayed))))))
-
         (writer-thread-channel
          (make-worker-thread-channel
           (lambda ()
@@ -133,13 +138,19 @@ CREATE TABLE cache (
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
                                  metrics-registry
-                                 "database_write_delay_seconds")))
+                                 "datastore_read_delay_seconds")))
                            (lambda (seconds-delayed)
-                             (metric-observe delay-metric seconds-delayed)
+                             (metric-observe delay-metric
+                                             ;; TODO exact->inexact to work around
+                                             ;; a bug in guile-prometheus where
+                                             ;; the metric sum will output in the
+                                             ;; exact form including the /q
+                                             (exact->inexact seconds-delayed))
+                             (log-delay "datastore read" seconds-delayed)
                              (when (> seconds-delayed 1)
                                (format
                                 (current-error-port)
-                                "warning: database write delayed by ~1,2f seconds~%"
+                                "warning: database read delayed by ~1,2f seconds~%"
                                 seconds-delayed)))))))
 
     (make-database database-file
@@ -349,7 +360,9 @@ SELECT data, timestamp FROM cache WHERE key = :key AND version = :version"
               (call-with-worker-thread
                (database-reader-thread-channel database)
                (lambda (db)
-                 (apply proc args))))
+                 (call-with-delay-logging
+                  proc
+                  #:args args))))
           (lambda vals
             (database-call-with-transaction
              database

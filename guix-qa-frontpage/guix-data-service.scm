@@ -20,14 +20,12 @@
             branch-derivation-changes-url
             branch-derivation-changes))
 
-(define* (patch-series-derivation-changes-url series #:key systems)
+(define* (patch-series-derivation-changes-url checks #:key systems)
   (define comparison-check
     (find (lambda (check)
             (string=? (assoc-ref check "context")
                       "comparison"))
-          (patchwork-patch-checks
-           (assoc-ref (first (assoc-ref series "patches"))
-                      "checks"))))
+          checks))
 
   (and comparison-check
        (let ((url-query-params

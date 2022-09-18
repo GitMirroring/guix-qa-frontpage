@@ -31,7 +31,9 @@
   #:use-module (fibers web server)
   #:use-module (guix store)
   #:use-module (guix-data-service web util)
-  #:use-module ((guix-build-coordinator utils) #:select (get-gc-metrics-updater))
+  #:use-module ((guix-build-coordinator utils)
+                #:select (with-time-logging get-gc-metrics-updater
+                          call-with-delay-logging))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage mumi)
@@ -123,25 +125,39 @@
                 latest-patchwork-series-by-issue
                 #:ttl 1200))
               (statuses
-               (map
-                (lambda (series index)
-                  (if (> index 50)
-                      #f
-                      (let ((derivation-changes
-                             (and=> (patch-series-derivation-changes-url
-                                     series
-                                     #:systems %systems-to-submit-builds-for)
-                                    (lambda (url)
+               (call-with-delay-logging
+                (lambda ()
+                  (map
+                   (lambda (series index)
+                     (if (> index 50)
+                         #f
+                         (let ((derivation-changes
+                                (and=>
+                                 (patch-series-derivation-changes-url
+                                  (with-sqlite-cache
+                                   database
+                                   'patchwork-patch-checks
+                                   patchwork-patch-checks
+                                   #:args (list
+                                           (assoc-ref (first (assoc-ref series "patches"))
+                                                      "checks"))
+                                   #:ttl 1200)
+                                  #:systems %systems-to-submit-builds-for)
+                                 (lambda (url)
+                                   (call-with-delay-logging
+                                    (lambda ()
                                       (with-sqlite-cache
                                        database
                                        'derivation-changes
                                        patch-series-derivation-changes
                                        #:args (list url)
-                                       #:ttl 86400)))))
-                        (and derivation-changes
-                             (issue-patches-overall-status derivation-changes)))))
-                latest-series
-                (iota (length latest-series)))))
+                                       #:ttl 86400)))))))
+                           (and derivation-changes
+                                (call-with-delay-logging
+                                 issue-patches-overall-status
+                                 #:args (list derivation-changes))))))
+                   latest-series
+                   (iota (length latest-series)))))))
          (render-html
           #:sxml
           (patches-view latest-series
@@ -268,19 +284,27 @@ port. Also, the port used can be changed by passing the --port option.\n"
            (statuses
             (map
              (lambda (series index)
-               (if (> index 100)
+               (if (> index 60)
                    #f
                    (let ((derivation-changes
-                          (and=> (patch-series-derivation-changes-url
-                                  series
-                                  #:systems %systems-to-submit-builds-for)
-                                 (lambda (url)
-                                   (with-sqlite-cache
-                                    database
-                                    'derivation-changes
-                                    patch-series-derivation-changes
-                                    #:args (list url)
-                                    #:ttl (* 60 20))))))
+                          (and=>
+                           (patch-series-derivation-changes-url
+                            (with-sqlite-cache
+                             database
+                             'patchwork-patch-checks
+                             patchwork-patch-checks
+                             #:args (list
+                                     (assoc-ref (first (assoc-ref series "patches"))
+                                                "checks"))
+                             #:ttl 0)
+                            #:systems %systems-to-submit-builds-for)
+                           (lambda (url)
+                             (with-sqlite-cache
+                              database
+                              'derivation-changes
+                              patch-series-derivation-changes
+                              #:args (list url)
+                              #:ttl (* 60 20))))))
                      (and derivation-changes
                           (issue-patches-overall-status derivation-changes)))))
              latest-series
@@ -297,11 +321,12 @@ port. Also, the port used can be changed by passing the --port option.\n"
               "exception in data refresh thread: ~A\n"
               exn))
          (lambda ()
-           (with-throw-handler #t
-             refresh-data
-             (lambda args
-               (display (backtrace) (current-error-port))
-               (newline (current-error-port)))))
+           (with-time-logging "refreshing data"
+             (with-throw-handler #t
+               refresh-data
+               (lambda args
+                 (display (backtrace) (current-error-port))
+                 (newline (current-error-port))))))
          #:unwind? #t)
 
        (sleep 600)))))
