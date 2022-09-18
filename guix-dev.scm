@@ -60,8 +60,7 @@
   (native-inputs
    (list autoconf
          automake
-         pkg-config
-         ruby-rerun))
+         pkg-config))
   (synopsis "TODO")
   (description "TODO")
   (home-page "TODO")
