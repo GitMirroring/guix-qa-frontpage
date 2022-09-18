@@ -75,7 +75,8 @@
                                                   'issue
                                                   issue-number
                                                   derivation-changes
-                                                  target-commit))))
+                                                  target-commit
+                                                  #:build-limit 100))))
                 (simple-format #t "no derivation changes url for issue ~A\n"
                                issue-number)))))
        (take series 50))))
