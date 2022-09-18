@@ -181,7 +181,14 @@
                     (call-with-values
                         (lambda ()
                           (and=> (patch-series-derivation-changes-url
-                                  series
+                                  (with-sqlite-cache
+                                   database
+                                   'patchwork-patch-checks
+                                   patchwork-patch-checks
+                                   #:args (list
+                                           (assoc-ref (first (assoc-ref series "patches"))
+                                                      "checks"))
+                                   #:ttl 1200)
                                   #:systems %systems-to-submit-builds-for)
                                  (lambda (url)
                                    (with-sqlite-cache
