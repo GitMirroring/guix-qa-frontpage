@@ -29,16 +29,3 @@
     (vector->list
      (assoc-ref (cdr (first response))
                 "tags"))))
-
-
-
-
-
-
-
-
-
-
-
-
-(graphql-http-get "https://issues.guix.gnu.org/graphql" '(document (query (#(issue #:number 36924) title tags))))
