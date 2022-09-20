@@ -75,11 +75,31 @@ CREATE TABLE cache (
 
   (sqlite-exec db schema))
 
+
+(define (update-schema db)
+  (let ((statement
+         (sqlite-prepare
+          db
+          "
+SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
+
+    (sqlite-bind-arguments
+     statement
+     #:name "cache")
+
+    (match (sqlite-step statement)
+      (#f (perform-initial-database-setup db))
+      (_ #f))
+
+    (sqlite-finalize statement)))
+
 (define (setup-database database-file metrics-registry)
   (let ((db (db-open database-file)))
     (sqlite-exec db "PRAGMA journal_mode=WAL;")
     (sqlite-exec db "PRAGMA optimize;")
     (sqlite-exec db "PRAGMA wal_checkpoint(TRUNCATE);")
+
+    (update-schema db)
 
     (sqlite-close db))
 
