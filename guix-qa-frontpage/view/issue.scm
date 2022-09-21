@@ -85,7 +85,7 @@ td.bad {
        ,@(map
           (lambda (tag)
             `(li ,tag))
-          mumi-tags))
+          (or mumi-tags '())))
 
       (div
        (table

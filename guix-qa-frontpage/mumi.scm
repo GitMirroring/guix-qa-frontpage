@@ -22,10 +22,19 @@
   #:export (mumi-issue-tags))
 
 (define (mumi-issue-tags number)
-  (let ((response
-         (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                           `(document (query (#(issue #:number ,number) tags))))))
-    (peek "RESPONSE" response)
-    (vector->list
-     (assoc-ref (cdr (first response))
-                "tags"))))
+  (with-exception-handler
+      (lambda (exn)
+        (simple-format
+         (current-error-port)
+         "exception when fetching issue tags: ~A\n"
+         exn)
+        #f)
+    (lambda ()
+      (let ((response
+             (graphql-http-get "https://issues.guix.gnu.org/graphql"
+                               `(document (query (#(issue #:number ,number) tags))))))
+        (peek "RESPONSE" response)
+        (vector->list
+         (assoc-ref (cdr (first response))
+                    "tags"))))
+    #:unwind? #t))
