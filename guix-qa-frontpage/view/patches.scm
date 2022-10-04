@@ -4,25 +4,23 @@
   #:use-module (guix-qa-frontpage view util)
   #:export (patches-view))
 
-(define (patches-view latest-series statuses)
+(define (patches-view latest-series)
   (layout
    #:title "Patches"
    #:body
    `((main
       (table
        (tbody
-        ,@(map (match-lambda*
-                 (((id . details) status)
+        ,@(map (match-lambda
+                 ((id . details)
                   `(tr
                     (td (a (@ (href ,(simple-format #f "/issue/~A" id)))
                            ,id))
                     (td
-                     (@ (style "vertical-align: middle;"))
-                     ,@(if (eq? status 'important-checks-passing)
-                           `((span (@ (aria-label "status: green")
-                                      (class "green-dot"))))
-                           '()))
+                     (img (@ (style "vertical-align: middle;")
+                             (src ,(simple-format #f "/issue/~A.svg" id))
+                             (width 22)
+                             (height 22))))
                     (td (@ (style "text-align: left;"))
                         ,(assoc-ref details "name")))))
-               latest-series
-               statuses)))))))
+               latest-series)))))))

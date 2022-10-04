@@ -123,45 +123,37 @@
                 database
                 'latest-patchwork-series-by-issue
                 latest-patchwork-series-by-issue
-                #:ttl 1200))
-              (statuses
-               (call-with-delay-logging
-                (lambda ()
-                  (map
-                   (lambda (series index)
-                     (if (> index 50)
-                         #f
-                         (let ((derivation-changes
-                                (and=>
-                                 (patch-series-derivation-changes-url
-                                  (with-sqlite-cache
-                                   database
-                                   'patchwork-patch-checks
-                                   patchwork-patch-checks
-                                   #:args (list
-                                           (assoc-ref (first (assoc-ref series "patches"))
-                                                      "checks"))
-                                   #:ttl 1200)
-                                  #:systems %systems-to-submit-builds-for)
-                                 (lambda (url)
-                                   (call-with-delay-logging
-                                    (lambda ()
-                                      (with-sqlite-cache
-                                       database
-                                       'derivation-changes
-                                       patch-series-derivation-changes
-                                       #:args (list url)
-                                       #:ttl 86400)))))))
-                           (and derivation-changes
-                                (call-with-delay-logging
-                                 issue-patches-overall-status
-                                 #:args (list derivation-changes))))))
-                   latest-series
-                   (iota (length latest-series)))))))
+                #:ttl 1200)))
          (render-html
           #:sxml
-          (patches-view latest-series
-                        statuses))))
+          (patches-view latest-series))))
+      (('GET "issue" (? (lambda (s) (string-suffix? ".svg" s)) number.svg))
+       (let* ((number
+               (string->number (car (string-split number.svg #\.))))
+              (overall-status
+               (with-sqlite-cache
+                database
+                'issue-patches-overall-status
+                (const #f)
+                #:store-computed-value? #f
+                #:args (list number)
+                #:ttl 3600))
+              (fill
+               (match overall-status
+                 ('important-checks-passing "green")
+                 (#f "grey"))))
+
+       (list (build-response
+              #:code 200
+              #:headers '((content-type . (image/svg+xml))))
+             (lambda (port)
+               (simple-format
+                port
+                "
+<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">
+  <circle cx=\"50\" cy=\"50\" r=\"50\" style=\"fill: ~A;\" />
+</svg>"
+                fill)))))
       (('GET "issue" number)
        (let ((series (assq-ref (with-sqlite-cache
                                 database
@@ -291,7 +283,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
            (statuses
             (map
              (lambda (series index)
-               (if (> index 60)
+               (if (> index 100)
                    #f
                    (let ((derivation-changes
                           (and=>
@@ -313,7 +305,14 @@ port. Also, the port used can be changed by passing the --port option.\n"
                               #:args (list url)
                               #:ttl (* 60 20))))))
                      (and derivation-changes
-                          (issue-patches-overall-status derivation-changes)))))
+                          (with-sqlite-cache
+                           database
+                           'issue-patches-overall-status
+                           (lambda (id)
+                             (issue-patches-overall-status
+                              derivation-changes))
+                           #:args (list (car series))
+                           #:ttl 0)))))
              latest-series
              (iota (length latest-series)))))
       #t))
