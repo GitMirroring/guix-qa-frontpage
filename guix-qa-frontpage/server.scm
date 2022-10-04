@@ -123,10 +123,43 @@
                 database
                 'latest-patchwork-series-by-issue
                 latest-patchwork-series-by-issue
-                #:ttl 1200)))
+                #:ttl 1200))
+              (latest-series-with-overall-statuses
+               (map
+                (lambda (series)
+                  (append series
+                          `((overall-status
+                             .
+                             ,(with-sqlite-cache
+                               database
+                               'issue-patches-overall-status
+                               (const #f)
+                               #:store-computed-value? #f
+                               #:args (list (first series))
+                               #:ttl 3600)))))
+                latest-series))
+              (sorted-latest-series
+               (sort
+                latest-series-with-overall-statuses
+                (lambda (a b)           ; a less than b
+                  (if (eq? (assq-ref a 'overall-status)
+                           'important-checks-passing)
+                      (if (eq? (assq-ref b 'overall-status)
+                               'important-checks-passing)
+                          (< (first a)
+                             (first b))
+                          #t)
+                      (if (eq? (assq-ref b 'overall-status)
+                               'important-checks-passing)
+                          #f
+                          (> (first a)
+                             (first b))))))))
          (render-html
           #:sxml
-          (patches-view latest-series))))
+          (patches-view (if (> (length sorted-latest-series)
+                               200)
+                            (take sorted-latest-series 200)
+                            sorted-latest-series)))))
       (('GET "issue" (? (lambda (s) (string-suffix? ".svg" s)) number.svg))
        (let* ((number
                (string->number (car (string-split number.svg #\.))))
