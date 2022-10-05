@@ -33,7 +33,6 @@
       (let ((response
              (graphql-http-get "https://issues.guix.gnu.org/graphql"
                                `(document (query (#(issue #:number ,number) tags))))))
-        (peek "RESPONSE" response)
         (vector->list
          (assoc-ref (cdr (first response))
                     "tags"))))
