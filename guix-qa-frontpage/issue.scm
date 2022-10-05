@@ -95,14 +95,14 @@
         needs-looking-at-status
         good-status))
 
-  (let ((lowest-status
+  (let ((overall-status
          (list-ref
           %overall-statuses
-          (apply min
+          (apply max
                  (map (lambda (status)
                         (list-index (lambda (x)
                                       (eq? x status))
                                     %overall-statuses))
                       (list builds-status
                             tags-status))))))
-    lowest-status))
+    overall-status))
