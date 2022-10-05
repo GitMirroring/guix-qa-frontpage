@@ -11,6 +11,8 @@
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (%systems-to-submit-builds-for
 
+            builds-missing-for-derivation-changes?
+
             start-submit-patch-builds-thread
             start-submit-branch-builds-thread))
 
@@ -243,6 +245,39 @@
       (value . ,revision)))
    #:canceled #f
    #:processed #f))
+
+(define (builds-missing-for-derivation-changes? derivation-changes)
+  (let loop ((changes
+              (append-map! (lambda (package)
+                             (vector->list
+                              (assoc-ref package "target")))
+                           derivation-changes))
+             (builds-to-submit-details '()))
+
+    (if (null? changes)
+        (if (null? builds-to-submit-details)
+            #f
+            #t)
+
+        (let ((change (first changes)))
+          (if (and (string=? (assoc-ref change "target")
+                             "")
+                   (member (assoc-ref change "system")
+                           %systems-to-submit-builds-for))
+              (loop (cdr changes)
+                    (if (find (lambda (build)
+                                (member (assoc-ref build "status")
+                                        '("scheduled"
+                                          "started"
+                                          "succeeded")))
+                              (vector->list
+                               (assoc-ref change "builds")))
+                        builds-to-submit-details ; build exists
+                        (cons (assoc-ref change "derivation-file-name")
+                              builds-to-submit-details)))
+
+              (loop (cdr changes)
+                    builds-to-submit-details))))))
 
 (define* (submit-builds-for-category build-coordinator
                                      guix-data-service

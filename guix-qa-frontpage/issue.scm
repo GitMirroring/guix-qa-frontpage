@@ -19,6 +19,7 @@
 (define-module (guix-qa-frontpage issue)
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
+  #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:export (%overall-statuses
             status-index
@@ -60,35 +61,37 @@
            (categorised-target-builds-by-system
             (categorise-builds all-systems target-builds)))
 
-      (if (null? target-builds)
-          good-status
-          (or
-           (every
-            (match-lambda
-              ((system . categorised-target-builds)
-               (let ((categorised-base-builds
-                      (assoc-ref categorised-base-builds-by-system
-                                 system)))
-                 (define (count side status)
-                   (length
-                    (assoc-ref
-                     (if (eq? side 'base)
-                         categorised-base-builds
-                         categorised-target-builds)
-                     status)))
+      (if (builds-missing-for-derivation-changes? derivation-changes)
+          unknown-status
+          (if (null? target-builds)
+              good-status
+              (or
+               (every
+                (match-lambda
+                  ((system . categorised-target-builds)
+                   (let ((categorised-base-builds
+                          (assoc-ref categorised-base-builds-by-system
+                                     system)))
+                     (define (count side status)
+                       (length
+                        (assoc-ref
+                         (if (eq? side 'base)
+                             categorised-base-builds
+                             categorised-target-builds)
+                         status)))
 
-                 (if (and (>= (count 'target 'succeeding)
-                              (count 'base 'succeeding))
-                          (> (count 'target 'succeeding)
-                             0)
-                          (<= (count 'target 'failing)
-                              (count 'base 'failing))
-                          (<= (count 'target 'unknown)
-                              (count 'base 'unknown)))
-                     good-status
-                     #f))))
-            categorised-target-builds-by-system)
-           unknown-status))))
+                     (if (and (>= (count 'target 'succeeding)
+                                  (count 'base 'succeeding))
+                              (> (count 'target 'succeeding)
+                                 0)
+                              (<= (count 'target 'failing)
+                                  (count 'base 'failing))
+                              (<= (count 'target 'unknown)
+                                  (count 'base 'unknown)))
+                         good-status
+                         #f))))
+                categorised-target-builds-by-system)
+               unknown-status)))))
 
   (define tags-status
     (if (member "moreinfo" mumi-tags)
