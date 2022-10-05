@@ -48,8 +48,9 @@ the qa-frontpage: https://laminar.cbaines.net/cfg/scripts/
 **** TODO Deleting branches once issues have been closed
 **** TODO Support applying patches to a newer master revision (when signed in)
 
-*** TODO Provide image badges about issue status (for use on issues.guix.gnu.org)
-**** TODO Summarise the information for an issue in to a single status
+*** DONE Provide image badges about issue status (for use on issues.guix.gnu.org)
+**** DONE Summarise the information for an issue in to a single status
+***** TODO Show and describe the overall status on the page for an issue
 
 *** TODO Improve display of package build changes
 **** TODO More clearly list which packages have been broken or fixed
