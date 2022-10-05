@@ -316,7 +316,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
            (statuses
             (map
              (lambda (series index)
-               (if (> index 100)
+               (if (> index 300)
                    #f
                    (let ((derivation-changes
                           (and=>
