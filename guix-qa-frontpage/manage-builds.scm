@@ -25,6 +25,12 @@
 (define (start-submit-patch-builds-thread database
                                           build-coordinator
                                           guix-data-service)
+  (define (priority-for-change change)
+    (if (member (assoc-ref change "system")
+                '("x86_64-linux" "aarch64-linux"))
+        600
+        400))
+
   (define (submit-builds)
     (simple-format #t "submitting patch builds\n")
     (let ((series (with-sqlite-cache
@@ -78,7 +84,8 @@
                                                   issue-number
                                                   derivation-changes
                                                   target-commit
-                                                  #:build-limit 100))))
+                                                  #:build-limit 100
+                                                  #:priority priority-for-change))))
                 (simple-format #t "no derivation changes url for issue ~A\n"
                                issue-number)))))
        (take series 50))))
@@ -106,6 +113,12 @@
                                            build-coordinator
                                            guix-data-service)
   (define (submit-builds)
+    (define (priority-for-change change)
+      (if (member (assoc-ref change "system")
+                  '("x86_64-linux" "aarch64-linux"))
+          100
+          0))
+
     (simple-format #t "submitting branch builds\n")
     (let ((branches '("staging")))
       (for-each
@@ -142,7 +155,8 @@
                                                  'branch
                                                  branch
                                                  derivation-changes
-                                                 target-commit))))
+                                                 target-commit
+                                                 #:priority priority-for-change))))
                (simple-format #t "no derivation changes url for branch ~A\n"
                               branch))))
        branches)))
@@ -285,7 +299,8 @@
                                      category-value
                                      derivation-changes
                                      target-commit
-                                     #:key build-limit)
+                                     #:key build-limit
+                                     priority)
   (define (submit-builds build-details
                          build-ids-to-keep-set)
     (for-each
@@ -353,10 +368,9 @@
                         builds-to-submit-details ; build exists
                         (cons
                          (list (assoc-ref change "derivation-file-name")
-                               (if (member (assoc-ref change "system")
-                                           '("x86_64-linux" "aarch64-linux"))
-                                   -50
-                                   -100))
+                               (if (number? priority)
+                                   priority
+                                   (priority change)))
                          builds-to-submit-details))
                     (fold (lambda (build result)
                             (if (member (assoc-ref build "status")
