@@ -221,8 +221,13 @@
   (let loop ((builds (builds-after #f)))
     (for-each proc builds)
     (unless (null? builds)
-      (loop (builds-after
-             (assoc-ref (last builds) "uuid"))))))
+      (let ((next-builds
+             (builds-after
+              (assoc-ref (last builds) "uuid"))))
+        (loop
+         (if (null? next-builds)
+             (builds-after #f)
+             next-builds))))))
 
 (define (cancel-builds-not-for-revision build-coordinator
                                         category-name
@@ -258,7 +263,8 @@
    `(((key . revision)
       (value . ,revision)))
    #:canceled #f
-   #:processed #f))
+   #:processed #f
+   #:relationship 'no-dependent-builds))
 
 (define (builds-missing-for-derivation-changes? derivation-changes)
   (let loop ((changes
