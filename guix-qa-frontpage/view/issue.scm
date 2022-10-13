@@ -119,7 +119,16 @@ td.bad {
                       (map
                        (lambda (warning)
                          `(tr
-                           (td ,(assoc-ref warning "change"))
+                           (td (@ (style ,(string-join
+                                           `("border-left-width: 0.35em;"
+                                             "border-left-style: solid;"
+                                             ,(string-append
+                                               "border-left-color: "
+                                               (if (string=? (assoc-ref warning "change")
+                                                             "new")
+                                                   "red"
+                                                   "green"))))))
+                               ,(assoc-ref warning "change"))
                            (td ,@(let ((checker (assoc-ref warning "checker")))
                                    `((span (@ (class "monospace")
                                               (style "display: block;"))
