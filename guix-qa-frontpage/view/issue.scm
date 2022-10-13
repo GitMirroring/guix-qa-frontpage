@@ -270,4 +270,22 @@ td.bad {
                                 10)))))))
                '((tr
                   (td (@ (colspan 7))
-                      "Comparison unavailable")))))))))))
+                      "Comparison unavailable")))))))
+
+      (div
+       (h3 "Review checklist")
+       (p "This is just to help anyone reviewing the changes.")
+
+       ,@(map
+          (match-lambda
+            ((id label)
+             `(div
+               (input (@ (type "checkbox")
+                         (id ,id)))
+               (label (@ (for ,id)) ,label))))
+          '(("lint-warnings" "Lint warnings")
+            ("license" "License")
+            ("package-builds" "Package builds")
+            ("package-tests" "Package tests")
+            ("synopsis-and-description" "Synopsis and description")
+            ("commit-messages" "Commit messages"))))))))
