@@ -52,6 +52,20 @@ td.bad {
 
   border: 0.3rem dashed red;
 }
+
+.tag {
+    display: inline-block;
+    padding: 0.25em 0.4em;
+    margin-left: 0.25em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    background-color: var(--color-accent);
+}
 "))
    #:body
    `((main
@@ -72,20 +86,18 @@ td.bad {
                     "View Guix Data Service comparison")))
               '())))
 
-      (h2 ,(assoc-ref series "name"))
+      (h2 ,(assoc-ref series "name")
+          ,@(map
+             (lambda (tag)
+               `(span (@ (class "tag"))
+                      ,tag))
+             (or mumi-tags '())))
 
       (ul
        ,@(map
           (lambda (patch)
             `(li ,(assoc-ref patch "name")))
           (assoc-ref series "patches")))
-
-      "Tags"
-      (ul
-       ,@(map
-          (lambda (tag)
-            `(li ,tag))
-          (or mumi-tags '())))
 
       (div
        (h3 "Lint warnings")
