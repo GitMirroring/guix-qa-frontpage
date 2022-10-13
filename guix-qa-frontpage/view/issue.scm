@@ -88,6 +88,7 @@ td.bad {
           (or mumi-tags '())))
 
       (div
+       (h3 "Lint warnings")
        (table
         (thead
          (tr
@@ -123,6 +124,7 @@ td.bad {
                       "Comparison unavailable")))))))
 
       (div
+       (h3 "Package changes")
        (table
         (@ (style "border-collapse: collapse;"))
         (thead
