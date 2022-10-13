@@ -113,7 +113,9 @@ td.bad {
                         0)
                    `((tr
                       (td (@ (colspan 3))
-                          "No lint warning changes")))
+                          "No lint warning changes"
+                          (br)
+                          (small "(for lint checkers that don't require the network)"))))
                    (append-map
                     (lambda (package-warnings)
                       (map
@@ -194,7 +196,18 @@ td.bad {
                  (if (null? target-builds)
                      `((tr
                         (td (@ (colspan 7))
-                            "No package derivation changes")))
+                            "No package derivation changes"
+                            (br)
+                            (small "(for the following systems: "
+                                   ,@(drop-right
+                                      (append-map
+                                       (lambda (system)
+                                         `((span (@ (style "font-family: monospace;"))
+                                                 ,system)
+                                           ", "))
+                                       %systems-to-submit-builds-for)
+                                      1)
+                                   ")"))))
                      (map
                       (match-lambda
                         ((system . categorised-target-builds)
