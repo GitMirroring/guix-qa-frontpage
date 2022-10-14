@@ -82,8 +82,6 @@
 
                      (if (and (>= (count 'target 'succeeding)
                                   (count 'base 'succeeding))
-                              (> (count 'target 'succeeding)
-                                 0)
                               (<= (count 'target 'failing)
                                   (count 'base 'failing))
                               (<= (count 'target 'unknown)
