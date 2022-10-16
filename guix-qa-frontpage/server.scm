@@ -204,7 +204,7 @@
                 'issue-patches-overall-status
                 (const #f)
                 #:store-computed-value? #f
-                #:args (list number)
+                #:args (list (string->number number))
                 #:ttl 3600))
               (params
                (let ((unknown-params
