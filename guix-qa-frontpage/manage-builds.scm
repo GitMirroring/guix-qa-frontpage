@@ -120,7 +120,7 @@
           0))
 
     (simple-format #t "submitting branch builds\n")
-    (let ((branches '("staging")))
+    (let ((branches '()))
       (for-each
        (lambda (branch)
          (simple-format #t
