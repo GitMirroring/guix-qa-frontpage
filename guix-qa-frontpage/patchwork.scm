@@ -9,6 +9,7 @@
   #:use-module (web request)
   #:use-module (web response)
   #:use-module (guix-build-coordinator utils)
+  #:use-module (guix-qa-frontpage mumi)
   #:export (%patchwork-instance
 
             patchwork-patches
@@ -150,11 +151,20 @@
                   ("patches" . (,patch))))))))
      (patchwork-patches #:patchwork patchwork))
 
-    (sort!
-     (hash-map->list cons result)
-     (lambda (a b)
-       (> (first a)
-          (first b))))))
+    (let* ((data (hash-map->list cons result))
+           (mumi-data (mumi-bulk-issues
+                       (map first data))))
+      (sort!
+       (filter-map (lambda (data mumi)
+                     (if (assq-ref mumi 'open?)
+                         `(,@data
+                           (mumi . ,mumi))
+                         #f))
+                   data
+                   mumi-data)
+       (lambda (a b)
+         (> (first a)
+            (first b)))))))
 
 (define (patchwork-patch-checks checks-url)
   ;; Patchwork uses http URIs, so convert here to avoid the redirect

@@ -18,8 +18,13 @@
 
 (define-module (guix-qa-frontpage mumi)
   #:use-module (srfi srfi-1)
+  #:use-module (ice-9 match)
   #:use-module (kolam http)
-  #:export (mumi-issue-tags))
+  #:use-module ((guix-data-service utils) #:select (chunk-for-each!))
+  #:export (mumi-issue-tags
+            mumi-issue-open?
+
+            mumi-bulk-issues))
 
 (define (mumi-issue-tags number)
   (with-exception-handler
@@ -37,3 +42,43 @@
          (assoc-ref (cdr (first response))
                     "tags"))))
     #:unwind? #t))
+
+(define (mumi-issue-open? number)
+  (let ((response
+         (graphql-http-get "https://issues.guix.gnu.org/graphql"
+                           `(document (query (#(issue #:number ,number) open))))))
+    (assoc-ref (cdr (first response))
+               "open")))
+
+(define (mumi-bulk-issues numbers)
+  (let ((number-to-data
+         (make-hash-table)))
+
+    (chunk-for-each!
+     (lambda (chunk)
+       (let ((response
+              (graphql-http-get
+               "https://issues.guix.gnu.org/graphql"
+               `(document
+                 ,@(map (lambda (number)
+                          `(query (#(issue #:number ,number)
+                                   number title open severity tags)))
+                        chunk)))))
+
+         (for-each
+          (lambda (res)
+            (let ((data (cdr res)))
+              (hash-set! number-to-data
+                         (assoc-ref data "number")
+                         `((title . ,(assoc-ref data "title"))
+                           (open? . ,(assoc-ref data "open"))
+                           (tags . ,(vector->list
+                                     (assoc-ref data "tags")))
+                           (severity . ,(assoc-ref data "severity"))))))
+          response)))
+     30
+     (list-copy numbers))
+
+    (map (lambda (number)
+           (hash-ref number-to-data number))
+         numbers)))

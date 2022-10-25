@@ -283,13 +283,7 @@
                                 'latest-patchwork-series-by-issue
                                 latest-patchwork-series-by-issue
                                 #:ttl 1200)
-                               (string->number number)))
-             (mumi-tags (with-sqlite-cache
-                         database
-                         'mumi-issue-tags
-                         mumi-issue-tags
-                         #:args (list number)
-                         #:ttl 60)))
+                               (string->number number))))
          (if series
              (let ((derivation-changes
                     change-details
@@ -331,7 +325,8 @@
                (render-html
                 #:sxml (issue-view number
                                    series
-                                   mumi-tags
+                                   (assq-ref (assq-ref series 'mumi)
+                                             'tags)
                                    derivation-changes
                                    change-details
                                    comparison-details)))
@@ -426,23 +421,17 @@ port. Also, the port used can be changed by passing the --port option.\n"
                               'derivation-changes
                               patch-series-derivation-changes
                               #:args (list url)
-                              #:ttl (* 60 20)))))
-                         (mumi-tags
-                          (with-sqlite-cache
-                           database
-                           'mumi-issue-tags
-                           mumi-issue-tags
-                           #:args (list (car series))
-                           #:ttl 60)))
+                              #:ttl (* 60 20))))))
 
                      (and derivation-changes
-                          mumi-tags
                           (with-sqlite-cache
                            database
                            'issue-patches-overall-status
                            (lambda (id)
-                             (issue-patches-overall-status derivation-changes
-                                                           mumi-tags))
+                             (issue-patches-overall-status
+                              derivation-changes
+                              (assq-ref (assq-ref series 'mumi)
+                                        'tags)))
                            #:args (list (car series))
                            #:ttl 0)))))
              latest-series
