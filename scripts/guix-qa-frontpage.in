@@ -34,6 +34,7 @@
              (prometheus)
              (guix-qa-frontpage database)
              (guix-qa-frontpage manage-builds)
+             (guix-qa-frontpage manage-patch-branches)
              (guix-qa-frontpage server))
 
 (define %options
@@ -63,7 +64,10 @@
                               result)))
         (option '("submit-builds") #f #f
                 (lambda (opt name _ result)
-                  (alist-cons 'submit-builds #t result)))))
+                  (alist-cons 'submit-builds #t result)))
+        (option '("manage-patch-branches") #f #f
+                (lambda (opt name _ result)
+                  (alist-cons 'manage-patch-branches #t result)))))
 
 (define %default-options
   ;; Alist of default option values
@@ -79,7 +83,8 @@
                                 dev-dir)))
     (database . ,(string-append (getcwd)
                                 "/guix_qa_frontpage.db"))
-    (submit-builds . #f)))
+    (submit-builds . #f)
+    (manage-patch-branches . #f)))
 
 (define (parse-options args)
   (args-fold
@@ -94,14 +99,6 @@
 (setvbuf (current-error-port) 'line)
 
 (let ((opts (parse-options (cdr (program-arguments)))))
-  (when (assq-ref opts 'repl)
-    ((@@ (ice-9 top-repl) call-with-sigint)
-     (lambda ()
-       (with-postgresql-connection-per-thread
-        "repl"
-        start-repl)))
-    (exit 0))
-
   (let ((pid-file (assq-ref opts 'pid-file)))
     (when pid-file
       (call-with-output-file pid-file
@@ -130,6 +127,9 @@
       (start-submit-branch-builds-thread database
                                          "http://127.0.0.1:8746"
                                          "https://data.qa.guix.gnu.org"))
+
+    (when (assq-ref opts 'manage-patch-branches)
+      (start-manage-patch-branches-thread))
 
     (start-guix-qa-frontpage-web-server
      (assq-ref opts 'port)

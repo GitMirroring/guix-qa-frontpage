@@ -36,6 +36,7 @@ SOURCES =									\
   guix-qa-frontpage/mumi.scm							\
   guix-qa-frontpage/derivation-changes.scm					\
   guix-qa-frontpage/manage-builds.scm						\
+  guix-qa-frontpage/manage-patch-branches.scm					\
   guix-qa-frontpage/view/util.scm						\
   guix-qa-frontpage/view/home.scm						\
   guix-qa-frontpage/view/branches.scm						\
