@@ -1,6 +1,7 @@
 (define-module (guix-qa-frontpage view issue)
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
+  #:use-module (web uri)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
@@ -84,7 +85,20 @@ td.bad {
               `((li
                  (a (@ (href ,comparison-link))
                     "View Guix Data Service comparison")))
-              '())))
+              '())
+        (li
+         (a (@ (href
+                ,(string-append
+                  "mailto:control@debbugs.gnu.org?"
+                  "subject="
+                  (uri-encode
+                   (simple-format #f "tag ~A moreinfo" issue-number))
+                  "&body="
+                  (uri-encode
+                   (string-append
+                    (simple-format #f "tags ~A + moreinfo" issue-number)
+                    "\nquit\n")))))
+            "Mark as moreinfo"))))
 
       (h2 ,(assoc-ref series "name")
           ,@(map
