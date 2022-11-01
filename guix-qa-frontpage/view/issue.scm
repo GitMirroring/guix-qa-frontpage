@@ -36,6 +36,9 @@
            (simple-format #f "&build_change=~A" build-change)
            ""))))
 
+  (define tagged-as-moreinfo?
+    (member "moreinfo" mumi-tags))
+
   (layout
    #:title (simple-format #f "Issue ~A" issue-number)
    #:head
@@ -96,9 +99,15 @@ td.bad {
                   "&body="
                   (uri-encode
                    (string-append
-                    (simple-format #f "tags ~A + moreinfo" issue-number)
+                    (simple-format #f "tags ~A ~A moreinfo"
+                                   issue-number
+                                   (if tagged-as-moreinfo?
+                                       "-"
+                                       "+"))
                     "\nquit\n")))))
-            "Mark as moreinfo"))))
+            ,(if tagged-as-moreinfo?
+                 "Remove moreinfo tag"
+                 "Mark as moreinfo")))))
 
       (h2 ,(assoc-ref series "name")
           ,@(map
