@@ -5,7 +5,7 @@ Guix. That is maintaining and improving the quality of many aspects of
 Guix, like packages for example.
 
 * Ideas
-** TODO General functionality
+** General functionality
 
 *** TODO Support signing in via email
 *** TODO Expose prometheus metrics for tracking trends and app performance
@@ -39,14 +39,10 @@ directly going to data.guix.gnu.org or data.qa.guix.gnu.org.
 
 ** TODO Show information about patches
 
-*** TODO Move functionality from Laminar jobs in to the qa-frontpage
-
-Some of this is in Guile already, but would be better if brought in to
-the qa-frontpage: https://laminar.cbaines.net/cfg/scripts/
-
-**** TODO Applying patches and creating branches
-**** TODO Deleting branches once issues have been closed
-**** TODO Support applying patches to a newer master revision (when signed in)
+*** DONE Move functionality from Laminar jobs in to the qa-frontpage
+**** DONE Applying patches and creating branches
+**** DONE Deleting branches once issues have been closed
+*** TODO Support applying patches to a newer master revision (when signed in)
 
 *** DONE Provide image badges about issue status (for use on issues.guix.gnu.org)
 **** DONE Summarise the information for an issue in to a single status
