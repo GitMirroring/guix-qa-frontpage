@@ -440,20 +440,30 @@ port. Also, the port used can be changed by passing the --port option.\n"
 
   (call-with-new-thread
    (lambda ()
-     (while #t
-       (with-exception-handler
-           (lambda (exn)
-             (simple-format
-              (current-error-port)
-              "exception in data refresh thread: ~A\n"
-              exn))
-         (lambda ()
-           (with-time-logging "refreshing data"
-             (with-throw-handler #t
-               refresh-data
-               (lambda args
-                 (display (backtrace) (current-error-port))
-                 (newline (current-error-port))))))
-         #:unwind? #t)
+     (define frequency
+       (* 10 60))
 
-       (sleep 600)))))
+     (while #t
+       (let ((start-time (current-time)))
+         (with-exception-handler
+             (lambda (exn)
+               (simple-format
+                (current-error-port)
+                "exception in data refresh thread: ~A\n"
+                exn))
+           (lambda ()
+             (with-time-logging "refreshing data"
+               (with-throw-handler #t
+                 refresh-data
+                 (lambda args
+                   (display (backtrace) (current-error-port))
+                   (newline (current-error-port))))))
+           #:unwind? #t)
+
+         (let ((time-taken
+                (- (current-time) start-time)))
+           (if (>= time-taken frequency)
+               (simple-format (current-error-port)
+                              "warning: refreshing data is behind\n")
+               (sleep
+                (- frequency time-taken)))))))))
