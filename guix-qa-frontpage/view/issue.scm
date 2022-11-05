@@ -314,7 +314,7 @@ td.bad {
             ("commit-messages" "Commit messages"))))
 
       (div
-       (h3 "Badges (work in progress")
+       (h3 "Badges (work in progress)")
        (img
         (@ (src ,(simple-format #f "/issue/~A/status-badge-medium.svg"
                                 issue-number)))))))))
