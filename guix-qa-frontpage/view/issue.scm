@@ -316,6 +316,6 @@ td.bad {
       (div
        (h3 "Badges (work in progress")
        (img
-        (src ,(simple-format #f "/issue/~A/status-badge-medium.svg"
-                             issue-number))))))))
+        (@ (src ,(simple-format #f "/issue/~A/status-badge-medium.svg"
+                                issue-number)))))))))
 
