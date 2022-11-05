@@ -311,4 +311,11 @@ td.bad {
             ("package-builds" "Package builds")
             ("package-tests" "Package tests")
             ("synopsis-and-description" "Synopsis and description")
-            ("commit-messages" "Commit messages"))))))))
+            ("commit-messages" "Commit messages"))))
+
+      (div
+       (h3 "Badges (work in progress")
+       (img
+        (src ,(simple-format #f "/issue/~A/status-badge-medium.svg"
+                             issue-number))))))))
+
