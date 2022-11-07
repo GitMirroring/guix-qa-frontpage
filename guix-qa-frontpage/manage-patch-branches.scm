@@ -214,7 +214,7 @@
 
                        (simple-format
                         (current-error-port)
-                        "Commit hashes match, so no patches have been applied")
+                        "Commit hashes match, so no patches have been applied\n")
 
                        (begin
                          (system* "git" "push" "--delete" "patches" base-tag)
