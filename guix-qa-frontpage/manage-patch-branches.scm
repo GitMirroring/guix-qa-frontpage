@@ -1,5 +1,6 @@
 (define-module (guix-qa-frontpage manage-patch-branches)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-19)
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 popen)
@@ -82,6 +83,22 @@
                      (issue-number-match
                       (cons (match:substring issue-number-match 1)
                             branches))))))))))
+
+(define (get-git-branch-head-committer-date branch)
+  (with-bare-git-repository
+   (lambda ()
+     (let ((pipe (open-pipe* OPEN_READ
+                             "git" "show" "-s" "--format=%ci" branch "--")))
+       (let loop ((line (read-line pipe))
+                  (lines '()))
+         (if (eof-object? line)
+             (begin
+               (close-pipe pipe)
+
+               (string->date (first lines)
+                             "~Y-~m-~d ~H:~M:~S ~z"))
+             (loop (read-line pipe)
+                   (cons line lines))))))))
 
 (define* (pwclient-check-create
           patch-id
@@ -274,9 +291,20 @@
       (for-each
        (match-lambda
          ((issue-number . patchwork-series)
-          (unless (member (number->string issue-number)
-                          issue-numbers
-                          string=?)
+          (when (or (not
+                     (member (number->string issue-number)
+                             issue-numbers
+                             string=?))
+
+                    ;; Does the branch need re-creating with a new series?
+                    (time<?
+                     (date->time-utc
+                      (get-git-branch-head-committer-date
+                       (simple-format #f "patches/issue-~A" issue-number)))
+                     (date->time-utc
+                      (string->date
+                       (assoc-ref patchwork-series "date")
+                       "~Y-~m-~dT~H:~M:~S"))))
             (create-branch-for-issue issue-number
                                      (number->string
                                       (assoc-ref patchwork-series
