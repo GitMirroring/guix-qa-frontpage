@@ -113,7 +113,7 @@
   (define (patch->issue-number patch)
     (string->number
      (match:substring
-      (string-match "\\[bug#([0-9]*).*\\]"
+      (string-match "\\[?bug#([0-9]*)(,|:|\\])"
                     (assoc-ref patch "name"))
       1)))
 
