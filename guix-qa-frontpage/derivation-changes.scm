@@ -86,8 +86,14 @@
           (match-lambda*
             (((package . builds) result)
              (let* ((build-statuses
+                     ;; Invent a new status here "blocked"
                      (map (lambda (build)
-                            (assoc-ref build "status"))
+                            (let ((status
+                                   (assoc-ref build "status")))
+                              (if (and (string=? status "scheduled")
+                                       (assoc-ref build "potentially_blocked"))
+                                  "blocked"
+                                  status)))
                           builds))
                     (category
                      (cond
@@ -96,6 +102,8 @@
                       ((and (not (member "suceeded" build-statuses))
                             (member "failed" build-statuses))
                        'failing)
+                      ((member "blocked" build-statuses)
+                       'blocked)
                       (else
                        'unknown))))
 
@@ -105,6 +113,7 @@
                  ,@(alist-delete category result)))))
           '((succeeding . ())
             (failing . ())
+            (blocked . ())
             (unknown . ()))
           builds-by-package)))))
 

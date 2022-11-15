@@ -84,6 +84,8 @@
                                   (count 'base 'succeeding))
                               (<= (count 'target 'failing)
                                   (count 'base 'failing))
+                              (<= (count 'target 'blocked)
+                                  (count 'base 'blocked))
                               (<= (count 'target 'unknown)
                                   (count 'base 'unknown)))
                          good-status
