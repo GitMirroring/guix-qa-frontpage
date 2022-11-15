@@ -2,6 +2,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
   #:use-module (web uri)
+  #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
@@ -204,7 +205,9 @@ td.bad {
                 (th)))))
         (tbody
          ,@(if (and comparison-details
-                    derivation-changes)
+                    derivation-changes
+                    (not (builds-missing-for-derivation-changes?
+                          derivation-changes)))
                (let* ((base-builds
                        (builds-by-system-excluding-cross-builds
                         derivation-changes "base"))
