@@ -404,24 +404,35 @@ port. Also, the port used can be changed by passing the --port option.\n"
                (if (> index 300)
                    #f
                    (let ((derivation-changes
-                          (and=>
-                           (patch-series-derivation-changes-url
-                            (with-sqlite-cache
-                             database
-                             'patchwork-patch-checks
-                             patchwork-patch-checks
-                             #:args (list
-                                     (assoc-ref (first (assoc-ref series "patches"))
-                                                "checks"))
-                             #:ttl 0)
-                            #:systems %systems-to-submit-builds-for)
-                           (lambda (url)
-                             (with-sqlite-cache
-                              database
-                              'derivation-changes
-                              patch-series-derivation-changes
-                              #:args (list url)
-                              #:ttl (* 60 20))))))
+                          (with-exception-handler
+                              (lambda (exn)
+                                (simple-format
+                                 (current-error-port)
+                                 "failed fetching derivation changes for issue ~A: ~A\n"
+                                 (car series)
+                                 exn)
+
+                                #f)
+                            (lambda ()
+                              (and=>
+                               (patch-series-derivation-changes-url
+                                (with-sqlite-cache
+                                 database
+                                 'patchwork-patch-checks
+                                 patchwork-patch-checks
+                                 #:args (list
+                                         (assoc-ref (first (assoc-ref series "patches"))
+                                                    "checks"))
+                                 #:ttl 0)
+                                #:systems %systems-to-submit-builds-for)
+                               (lambda (url)
+                                 (with-sqlite-cache
+                                  database
+                                  'derivation-changes
+                                  patch-series-derivation-changes
+                                  #:args (list url)
+                                  #:ttl (* 60 20)))))
+                            #:unwind? #t)))
 
                      (and derivation-changes
                           (with-sqlite-cache
