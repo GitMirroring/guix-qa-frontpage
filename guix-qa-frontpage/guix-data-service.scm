@@ -69,8 +69,8 @@
                                      "derivation_changes"))
                          (alist-delete "derivation_changes"
                                        json-body)))))))
-   #:times 6
-   #:delay 30))
+   #:times 2
+   #:delay 5))
 
 (define (patch-series-compare-url series)
   (define comparison-check
@@ -110,7 +110,7 @@
                  #f
                  json-body)))))
    #:times 6
-   #:delay 30))
+   #:delay 5))
 
 (define (list-branches-url repository-id)
   (simple-format #f "https://data.qa.guix.gnu.org/repository/~A.json"
@@ -131,7 +131,7 @@
                  (vector->list
                   (assoc-ref json-body "branches")))))))
    #:times 6
-   #:delay 30))
+   #:delay 5))
 
 (define* (branch-derivation-changes-url branch #:key systems)
   (string-append
@@ -164,7 +164,7 @@
                          (alist-delete "derivation_changes"
                                        json-body)))))))
    #:times 6
-   #:delay 30))
+   #:delay 5))
 
 (define (get-latest-processed-branch-revision branch)
   (retry-on-error
@@ -182,4 +182,4 @@
           (assoc-ref json-body "revision")
           "commit"))))
    #:times 5
-   #:delay 30))
+   #:delay 5))
