@@ -395,6 +395,8 @@ port. Also, the port used can be changed by passing the --port option.\n"
                         port)))))))
 
 (define (start-refresh-data-thread database)
+  (define number-of-series-to-refresh 300)
+
   (define (refresh-data)
     (simple-format (current-error-port)
                    "refreshing data...\n")
@@ -404,56 +406,57 @@ port. Also, the port used can be changed by passing the --port option.\n"
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
              #:ttl 0))
-           (statuses
-            (map
-             (lambda (series index)
-               (if (> index 300)
-                   #f
-                   (let ((derivation-changes
-                          (with-exception-handler
-                              (lambda (exn)
-                                (simple-format
-                                 (current-error-port)
-                                 "failed fetching derivation changes for issue ~A: ~A\n"
-                                 (car series)
-                                 exn)
+           (series-to-refresh
+            (if (> (length latest-series)
+                   number-of-series-to-refresh)
+                (take latest-series number-of-series-to-refresh)
+                latest-series)))
+      (n-par-for-each
+       2
+       (lambda (series)
+         (let ((derivation-changes
+                (with-exception-handler
+                    (lambda (exn)
+                      (simple-format
+                       (current-error-port)
+                       "failed fetching derivation changes for issue ~A: ~A\n"
+                       (car series)
+                       exn)
 
-                                #f)
-                            (lambda ()
-                              (and=>
-                               (patch-series-derivation-changes-url
-                                (with-sqlite-cache
-                                 database
-                                 'patchwork-patch-checks
-                                 patchwork-patch-checks
-                                 #:args (list
-                                         (assoc-ref (first (assoc-ref series "patches"))
-                                                    "checks"))
-                                 #:ttl 0)
-                                #:systems %systems-to-submit-builds-for)
-                               (lambda (url)
-                                 (with-sqlite-cache
-                                  database
-                                  'derivation-changes
-                                  patch-series-derivation-changes
-                                  #:args (list url)
-                                  #:ttl (* 60 20)))))
-                            #:unwind? #t)))
+                      #f)
+                  (lambda ()
+                    (and=>
+                     (patch-series-derivation-changes-url
+                      (with-sqlite-cache
+                       database
+                       'patchwork-patch-checks
+                       patchwork-patch-checks
+                       #:args (list
+                               (assoc-ref (first (assoc-ref series "patches"))
+                                          "checks"))
+                       #:ttl 0)
+                      #:systems %systems-to-submit-builds-for)
+                     (lambda (url)
+                       (with-sqlite-cache
+                        database
+                        'derivation-changes
+                        patch-series-derivation-changes
+                        #:args (list url)
+                        #:ttl (* 60 20)))))
+                  #:unwind? #t)))
 
-                     (and derivation-changes
-                          (with-sqlite-cache
-                           database
-                           'issue-patches-overall-status
-                           (lambda (id)
-                             (issue-patches-overall-status
-                              derivation-changes
-                              (assq-ref (assq-ref series 'mumi)
-                                        'tags)))
-                           #:args (list (car series))
-                           #:ttl 0)))))
-             latest-series
-             (iota (length latest-series)))))
-      #t))
+           (and derivation-changes
+                (with-sqlite-cache
+                 database
+                 'issue-patches-overall-status
+                 (lambda (id)
+                   (issue-patches-overall-status
+                    derivation-changes
+                    (assq-ref (assq-ref series 'mumi)
+                              'tags)))
+                 #:args (list (car series))
+                 #:ttl 0))))
+       series-to-refresh)))
 
   (call-with-new-thread
    (lambda ()
