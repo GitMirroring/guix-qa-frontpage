@@ -74,13 +74,7 @@
                      400)
                   (assoc-ref json-body "error"))
               (raise-exception
-               (make-exception-with-message
-                (simple-format
-                 #f
-                 "error fetching patch series derivation changes: ~A (response code: ~A): ~A"
-                 url
-                 (response-code response)
-                 (assoc-ref json-body "error"))))
+               (make-guix-data-service-error json-body))
               (values (vector->list
                        (assoc-ref json-body
                                   "derivation_changes"))
