@@ -77,7 +77,8 @@
                             patch-series-derivation-changes
                             #:args
                             (list derivation-changes-url)
-                            #:ttl 6000)))))
+                            #:ttl 6000))
+                         #:unwind? #t)))
 
                   (when derivation-changes
                     (let ((target-commit
