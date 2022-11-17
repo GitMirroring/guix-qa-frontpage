@@ -145,21 +145,27 @@
                   (let* ((a-overall-status (or (assq-ref a 'overall-status)
                                                'unknown))
                          (b-overall-status (or (assq-ref b 'overall-status)
-                                               'unknown))
-
-                         (a-overall-status-index (status-index a-overall-status))
-                         (b-overall-status-index (status-index b-overall-status)))
-
-                    (if (eq? a-overall-status-index
-                             b-overall-status-index)
+                                               'unknown)))
+                    (if (eq? a-overall-status
+                             b-overall-status)
                         (if (eq? a-overall-status
                                  'important-checks-passing)
                             (< (first a)
                                (first b))
                             (> (first a)
                                (first b)))
-                        (< a-overall-status-index
-                           b-overall-status-index)))))))
+                        (cond
+                         ((eq? a-overall-status 'important-checks-passing)
+                          #t)
+                         ((eq? b-overall-status 'important-checks-passing)
+                          #f)
+                         ((eq? a-overall-status 'unknown)
+                          #f)
+                         ((eq? b-overall-status 'unknown)
+                          #t)
+                         (else
+                          (< (first a)
+                             (first b))))))))))
          (render-html
           #:sxml
           (patches-view (if (> (length sorted-latest-series)

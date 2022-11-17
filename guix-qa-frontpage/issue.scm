@@ -33,14 +33,18 @@
 
 (define %overall-statuses
   (list good-status
+        unknown-status
         needs-looking-at-status
-        bad-status
-        unknown-status))
+        bad-status))
 
 (define (status-index status)
   (list-index (lambda (s)
                 (eq? s status))
               %overall-statuses))
+
+(define (worst-status statuses)
+  (list-ref %overall-statuses
+            (apply max (map status-index statuses))))
 
 (define (issue-patches-overall-status derivation-changes mumi-tags)
   (define builds-status
@@ -65,8 +69,8 @@
           unknown-status
           (if (null? target-builds)
               good-status
-              (or
-               (every
+              (worst-status
+               (map
                 (match-lambda
                   ((system . categorised-target-builds)
                    (let ((categorised-base-builds
@@ -83,15 +87,12 @@
                      (if (and (>= (count 'target 'succeeding)
                                   (count 'base 'succeeding))
                               (<= (count 'target 'failing)
-                                  (count 'base 'failing))
-                              (<= (count 'target 'blocked)
-                                  (count 'base 'blocked))
-                              (<= (count 'target 'unknown)
-                                  (count 'base 'unknown)))
+                                  (count 'base 'failing)))
                          good-status
-                         #f))))
-                categorised-target-builds-by-system)
-               unknown-status)))))
+                         (if (= (count 'target 'unknown) 0)
+                             bad-status
+                             unknown-status)))))
+                categorised-target-builds-by-system))))))
 
   (define tags-status
     (if (member "moreinfo" mumi-tags)
@@ -99,13 +100,6 @@
         good-status))
 
   (let ((overall-status
-         (list-ref
-          %overall-statuses
-          (apply max
-                 (map (lambda (status)
-                        (list-index (lambda (x)
-                                      (eq? x status))
-                                    %overall-statuses))
-                      (list builds-status
-                            tags-status))))))
+         (worst-status (list builds-status
+                             tags-status))))
     overall-status))
