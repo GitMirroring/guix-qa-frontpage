@@ -306,12 +306,22 @@
                                    #:ttl 1200)
                                   #:systems %systems-to-submit-builds-for)
                                  (lambda (url)
-                                   (with-sqlite-cache
-                                    database
-                                    'derivation-changes
-                                    patch-series-derivation-changes
-                                    #:args (list url)
-                                    #:ttl 6000))))
+                                   (with-exception-handler
+                                       (lambda (exn)
+                                         (simple-format
+                                          (current-error-port)
+                                          "exception fetching derivation changes: ~A\n"
+                                          exn)
+
+                                         (values #f #f))
+                                     (lambda ()
+                                       (with-sqlite-cache
+                                        database
+                                        'derivation-changes
+                                        patch-series-derivation-changes
+                                        #:args (list url)
+                                        #:ttl 6000))
+                                     #:unwind? #t))))
                       (lambda res
                         (match res
                           ((#f)
