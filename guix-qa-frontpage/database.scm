@@ -32,6 +32,7 @@
   #:use-module (guix derivations)
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-build-coordinator utils fibers)
+  #:use-module (guix-qa-frontpage guix-data-service)
   #:export (setup-database
 
             database-optimize
@@ -136,7 +137,10 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
                                (format
                                 (current-error-port)
                                 "warning: database write delayed by ~1,2f seconds~%"
-                                seconds-delayed))))))
+                                seconds-delayed))))
+          #:log-exception?
+          (lambda (exn)
+            (not (guix-data-service-error? exn)))))
         (writer-thread-channel
          (make-worker-thread-channel
           (lambda ()
