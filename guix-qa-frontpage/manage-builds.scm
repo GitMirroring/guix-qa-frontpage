@@ -369,20 +369,16 @@
                    (member (assoc-ref change "system")
                            %systems-to-submit-builds-for))
               (loop (cdr changes)
-                    (if (find (lambda (build)
-                                (member (assoc-ref build "status")
-                                        '("scheduled"
-                                          "started"
-                                          "succeeded")))
-                              (vector->list
-                               (assoc-ref change "builds")))
-                        builds-to-submit-details ; build exists
+                    (if (= (vector-length
+                            (assoc-ref change "builds"))
+                           0)
                         (cons
                          (list (assoc-ref change "derivation-file-name")
                                (if (number? priority)
                                    priority
                                    (priority change)))
-                         builds-to-submit-details))
+                         builds-to-submit-details)
+                        builds-to-submit-details) ; build exists
                     (fold (lambda (build result)
                             (if (member (assoc-ref build "status")
                                         '("scheduled" "started"))
