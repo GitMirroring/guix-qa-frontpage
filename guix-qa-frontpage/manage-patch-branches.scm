@@ -273,22 +273,74 @@
 
 
 (define (start-manage-patch-branches-thread)
+  (define (dig alist . parts)
+    (if (list? alist)
+        (match parts
+          ((part . rest)
+           (if (list? alist)
+               (dig
+                (assoc-ref alist part)
+                (cdr parts))
+               #f))
+          ((part)
+           (assoc-ref alist part)))
+        #f))
+
   (define (perform-pass)
     (let ((issue-numbers
-           (issue-numbers-for-branches)))
+           (issue-numbers-for-branches))
+          (patchwork-series
+           (latest-patchwork-series-by-issue)))
       (with-bare-git-repository
        (lambda ()
+         (simple-format #t "checking for branches to delete\n")
          (for-each
           (lambda (issue-number)
-            (unless (mumi-issue-open? issue-number)
-              (simple-format (current-error-port)
-                             "Removing ~A, issue closed\n"
-                             issue-number)
+            (when (or (if (not (mumi-issue-open? issue-number))
+                          (begin (simple-format (current-error-port)
+                                                "Removing ~A, issue closed\n"
+                                                issue-number)
+                                 #t)
+                          #f)
+                      (let* ((series
+                              (assq-ref patchwork-series
+                                        (string->number issue-number)))
+                             (comparison-url
+                              (and series
+                                   (patch-series-compare-url series))))
+                        (with-exception-handler
+                            (lambda (exn)
+                              (if (and
+                                   (guix-data-service-error? exn)
+                                   (and=>
+                                    (dig
+                                     (guix-data-service-error-response-body exn)
+                                     '("query_parameters"
+                                       "base_commit"
+                                       "message"))
+                                    (lambda (message)
+                                      (string=? message "unknown commit"))))
+                                  (begin
+                                    (simple-format
+                                     (current-error-port)
+                                     "Removing ~A, base revision gone\n"
+                                     issue-number)
+                                    #t)
+                                  #f))
+                          (lambda ()
+                            (if comparison-url
+                                (patch-series-comparison comparison-url)
+                                #f)
+                            #f)
+                          #:unwind? #t)))
+
               (run "git" "push" "patches" "--delete"
                    (string-append "base-for-issue-" issue-number))
               (run "git" "push" "patches" "--delete"
                    (string-append "issue-" issue-number))))
           issue-numbers)))
+
+      (simple-format #t "finished checking for branches to delete\n")
 
       (for-each
        (match-lambda
@@ -299,19 +351,22 @@
                              string=?))
 
                     ;; Does the branch need re-creating with a new series?
-                    (time<?
-                     (date->time-utc
-                      (get-git-branch-head-committer-date
-                       (simple-format #f "patches/issue-~A" issue-number)))
-                     (date->time-utc
-                      (string->date
-                       (assoc-ref patchwork-series "date")
-                       "~Y-~m-~dT~H:~M:~S"))))
+                    (let ((branch-committer-date
+                           (get-git-branch-head-committer-date
+                            (simple-format #f "patches/issue-~A" issue-number))))
+                      (if branch-committer-date
+                          (time<?
+                           (date->time-utc branch-committer-date)
+                           (date->time-utc
+                            (string->date
+                             (assoc-ref patchwork-series "date")
+                             "~Y-~m-~dT~H:~M:~S")))
+                          #f)))
             (create-branch-for-issue issue-number
                                      (number->string
                                       (assoc-ref patchwork-series
                                                  "id"))))))
-       (take (latest-patchwork-series-by-issue)
+       (take patchwork-series
              100)))
 
     (simple-format (current-error-port)
@@ -330,6 +385,11 @@
               (current-error-port)
               "exception in manage patch branches thread: ~A\n"
               exn))
-         perform-pass
+         (lambda ()
+           (with-throw-handler #t
+             perform-pass
+             (lambda args
+               (display (backtrace) (current-error-port))
+               (newline (current-error-port)))))
          #:unwind? #t)))))
 
