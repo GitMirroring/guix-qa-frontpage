@@ -4,6 +4,7 @@
   #:use-module (web uri)
   #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage manage-builds)
+  #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
   #:export (issue-view))
@@ -132,7 +133,8 @@ td.bad {
           (th "Linter")
           (th "Message")))
         (tbody
-         ,@(if comparison-details
+         ,@(if (and comparison-details
+                    (not (guix-data-service-error? comparison-details)))
                (if (eq? (vector-length (assoc-ref comparison-details "lint_warnings"))
                         0)
                    `((tr
@@ -210,6 +212,7 @@ td.bad {
                 (th)))))
         (tbody
          ,@(if (and comparison-details
+                    (not (guix-data-service-error? comparison-details))
                     derivation-changes
                     (not (builds-missing-for-derivation-changes?
                           derivation-changes)))

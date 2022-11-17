@@ -10,7 +10,11 @@
   #:use-module (json)
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-qa-frontpage patchwork)
-  #:export (patch-series-derivation-changes-url
+  #:export (&guix-data-service-error
+            guix-data-service-error?
+            guix-data-service-error-response-body
+
+            patch-series-derivation-changes-url
             patch-series-derivation-changes
 
             patch-series-compare-url
@@ -23,6 +27,11 @@
             branch-derivation-changes
 
             get-latest-processed-branch-revision))
+
+(define-exception-type &guix-data-service-error &error
+  make-guix-data-service-error
+  guix-data-service-error?
+  (response-body guix-data-service-error-response-body))
 
 (define* (patch-series-derivation-changes-url checks #:key systems)
   (define comparison-check
@@ -113,10 +122,12 @@
            (let ((json-body
                   (json-string->scm (utf8->string body))))
              (if (assoc-ref json-body "error")
-                 #f
+                 (raise-exception
+                  (make-guix-data-service-error json-body))
                  json-body)))))
    #:times 6
-   #:delay 5))
+   #:delay 5
+   #:ignore guix-data-service-error?))
 
 (define (list-branches-url repository-id)
   (simple-format #f "https://data.qa.guix.gnu.org/repository/~A.json"

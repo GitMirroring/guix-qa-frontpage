@@ -331,13 +331,20 @@
                     (and=>
                      (patch-series-compare-url series)
                      (lambda (url)
-                       (with-sqlite-cache
-                        database
-                        'lint-warnings
-                        patch-series-comparison
-                        #:args
-                        (list url)
-                        #:ttl 6000)))))
+                       (with-exception-handler
+                           (lambda (exn)
+                             (if (guix-data-service-error? exn)
+                                 exn
+                                 (raise-exception exn)))
+                         (lambda ()
+                           (with-sqlite-cache
+                            database
+                            'lint-warnings
+                            patch-series-comparison
+                            #:args
+                            (list url)
+                            #:ttl 6000))
+                         #:unwind? #t)))))
                (render-html
                 #:sxml (issue-view number
                                    series
