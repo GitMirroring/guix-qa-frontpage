@@ -274,16 +274,16 @@
 
 (define (start-manage-patch-branches-thread)
   (define (dig alist . parts)
-    (if (list? alist)
+    (if (pair? alist)
         (match parts
+          ((part)
+           (assoc-ref alist part))
           ((part . rest)
            (if (list? alist)
-               (dig
-                (assoc-ref alist part)
-                (cdr parts))
-               #f))
-          ((part)
-           (assoc-ref alist part)))
+               (apply dig
+                      (assoc-ref alist part)
+                      (cdr parts))
+               #f)))
         #f))
 
   (define (perform-pass)
@@ -315,9 +315,9 @@
                                    (and=>
                                     (dig
                                      (guix-data-service-error-response-body exn)
-                                     '("query_parameters"
-                                       "base_commit"
-                                       "message"))
+                                     "query_parameters"
+                                     "base_commit"
+                                     "message")
                                     (lambda (message)
                                       (string=? message "unknown commit"))))
                                   (begin
