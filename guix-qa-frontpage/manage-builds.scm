@@ -77,7 +77,7 @@
                             patch-series-derivation-changes
                             #:args
                             (list derivation-changes-url)
-                            #:ttl 6000))
+                            #:ttl (* 60 20)))
                          #:unwind? #t)))
 
                   (when derivation-changes
