@@ -87,7 +87,8 @@
                      (if (and (>= (count 'target 'succeeding)
                                   (count 'base 'succeeding))
                               (<= (count 'target 'failing)
-                                  (count 'base 'failing)))
+                                  (count 'base 'failing))
+                              (= (count 'target 'unknown) 0))
                          good-status
                          (if (= (count 'target 'unknown) 0)
                              bad-status
