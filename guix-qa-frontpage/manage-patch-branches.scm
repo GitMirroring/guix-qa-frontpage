@@ -95,8 +95,10 @@
              (begin
                (close-pipe pipe)
 
-               (string->date (first lines)
-                             "~Y-~m-~d ~H:~M:~S ~z"))
+               (if (null? lines)
+                   #f
+                   (string->date (first lines)
+                                 "~Y-~m-~d ~H:~M:~S ~z")))
              (loop (read-line pipe)
                    (cons line lines))))))))
 
