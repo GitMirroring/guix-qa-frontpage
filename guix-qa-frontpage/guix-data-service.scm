@@ -2,6 +2,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 exceptions)
   #:use-module (web uri)
   #:use-module (web client)
   #:use-module (web response)
@@ -53,24 +54,29 @@
           "&field=builds&limit_results=&all_results=on"))))
 
 (define (patch-series-derivation-changes url)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url))))
-       (if (eq? (response-code response)
-                404)
-           (values #f #f)
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (values #f #f)
-                 (values (vector->list
-                          (assoc-ref json-body
-                                     "derivation_changes"))
-                         (alist-delete "derivation_changes"
-                                       json-body)))))))
-   #:times 2
-   #:delay 5))
+  (let-values (((response body)
+                (http-get (string->uri url))))
+    (if (eq? (response-code response)
+             404)
+        (values #f #f)
+        (let ((json-body
+               (json-string->scm (utf8->string body))))
+          (if (or (> (response-code response)
+                     400)
+                  (assoc-ref json-body "error"))
+              (raise-exception
+               (make-exception-with-message
+                (simple-format
+                 #f
+                 "error fetching patch series derivation changes: ~A (response code: ~A): ~A"
+                 url
+                 (response-code response)
+                 (assoc-ref json-body "error"))))
+              (values (vector->list
+                       (assoc-ref json-body
+                                  "derivation_changes"))
+                      (alist-delete "derivation_changes"
+                                    json-body)))))))
 
 (define (patch-series-compare-url series)
   (define comparison-check
