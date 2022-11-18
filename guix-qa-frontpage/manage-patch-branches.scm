@@ -210,7 +210,7 @@
                                     #:context "applying patch"
                                     #:status "fail")
 
-                                   (invoke "git" "am" "--skip"))
+                                   (system* "git" "am" "--skip"))
                                (lambda ()
                                  (simple-format #t "applying ~A\n" patch-file)
                                  (invoke "git" "am" "--empty=drop" "--3way" patch-file)
