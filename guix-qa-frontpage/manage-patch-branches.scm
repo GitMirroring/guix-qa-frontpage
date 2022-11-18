@@ -287,10 +287,13 @@
         #f))
 
   (define (perform-pass)
-    (let ((issue-numbers
-           (issue-numbers-for-branches))
-          (patchwork-series
-           (latest-patchwork-series-by-issue)))
+    (let* ((issue-numbers
+            (issue-numbers-for-branches))
+           (all-patchwork-series
+            (latest-patchwork-series-by-issue))
+           (series-to-create-branches-for
+            (take all-patchwork-series
+                  100)))
       (with-bare-git-repository
        (lambda ()
          (simple-format #t "checking for branches to delete\n")
@@ -303,7 +306,7 @@
                                  #t)
                           #f)
                       (let* ((series
-                              (assq-ref patchwork-series
+                              (assq-ref all-patchwork-series
                                         (string->number issue-number)))
                              (comparison-url
                               (and series
@@ -367,12 +370,11 @@
                                      (number->string
                                       (assoc-ref patchwork-series
                                                  "id"))))))
-       (take patchwork-series
-             100))
+       series-to-create-branches-for)
 
       (simple-format (current-error-port)
                      "finished processing patch branches (last issue: ~A)\n"
-                     (car (last patchwork-series))))
+                     (car (last series-to-create-branches-for))))
     (sleep 3600))
 
   (setenv "GIT_SSH_COMMAND"
