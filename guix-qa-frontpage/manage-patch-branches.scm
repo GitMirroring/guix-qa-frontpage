@@ -293,7 +293,7 @@
             (latest-patchwork-series-by-issue))
            (series-to-create-branches-for
             (take all-patchwork-series
-                  200)))
+                  150)))
       (with-bare-git-repository
        (lambda ()
          (simple-format #t "checking for branches to delete\n")
