@@ -375,7 +375,9 @@ SELECT data, timestamp FROM cache WHERE key = :key AND version = :version"
                        'noval
                        (call-with-input-string data read))))))))))
 
-    (when (eq? cached-values 'noval)
+    ;; Don't log cache misses for now
+    (when (and #f
+               (eq? cached-values 'noval))
       (simple-format (current-error-port)
                      "cache miss: ~A\n" string-key))
 
