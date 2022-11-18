@@ -362,6 +362,7 @@
                              (assoc-ref patchwork-series "date")
                              "~Y-~m-~dT~H:~M:~S")))
                           #f)))
+            (simple-format #t "creating branch for issue ~A\n" issue-number)
             (create-branch-for-issue issue-number
                                      (number->string
                                       (assoc-ref patchwork-series
@@ -370,7 +371,8 @@
              100)))
 
     (simple-format (current-error-port)
-                   "finished processing patch branches\n")
+                   "finished processing patch branches (last issue: ~A)\n"
+                   (car (last patchwork-series)))
     (sleep 3600))
 
   (setenv "GIT_SSH_COMMAND"
