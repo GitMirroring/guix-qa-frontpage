@@ -366,10 +366,23 @@
                              "~Y-~m-~dT~H:~M:~S")))
                           #f)))
             (simple-format #t "creating branch for issue ~A\n" issue-number)
-            (create-branch-for-issue issue-number
-                                     (number->string
-                                      (assoc-ref patchwork-series
-                                                 "id"))))))
+            (with-exception-handler
+                (lambda (exn)
+                  (simple-format
+                   (current-error-port)
+                   "exception when creating branch for ~A: ~A\n"
+                   issue-number
+                   exn))
+              (lambda ()
+                (with-throw-handler #t
+                  (lambda ()
+                    (create-branch-for-issue issue-number
+                                             (number->string
+                                              (assoc-ref patchwork-series
+                                                         "id"))))
+                  (lambda args
+                    (display (backtrace) (current-error-port))
+                    (newline (current-error-port)))))))))
        series-to-create-branches-for)
 
       (simple-format (current-error-port)
