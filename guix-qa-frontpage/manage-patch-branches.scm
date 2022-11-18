@@ -368,11 +368,11 @@
                                       (assoc-ref patchwork-series
                                                  "id"))))))
        (take patchwork-series
-             100)))
+             100))
 
-    (simple-format (current-error-port)
-                   "finished processing patch branches (last issue: ~A)\n"
-                   (car (last patchwork-series)))
+      (simple-format (current-error-port)
+                     "finished processing patch branches (last issue: ~A)\n"
+                     (car (last patchwork-series))))
     (sleep 3600))
 
   (setenv "GIT_SSH_COMMAND"
