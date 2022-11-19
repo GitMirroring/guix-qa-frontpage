@@ -412,7 +412,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
                         port)))))))
 
 (define (start-refresh-data-thread database)
-  (define number-of-series-to-refresh 300)
+  (define number-of-series-to-refresh 250)
 
   (define (refresh-data)
     (simple-format (current-error-port)
