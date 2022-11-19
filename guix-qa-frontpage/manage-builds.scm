@@ -99,7 +99,7 @@
                                                   #:priority priority-for-change))))
                 (simple-format #t "no derivation changes url for issue ~A\n"
                                issue-number)))))
-       (take series 50))))
+       (take series 150))))
 
   (call-with-new-thread
    (lambda ()
