@@ -69,7 +69,11 @@
              404)
         (values #f #f)
         (let ((json-body
-               (json-string->scm (utf8->string body))))
+               (with-exception-handler
+                   (lambda _ #f)
+                 (lambda ()
+                   (json-string->scm (utf8->string body)))
+                 #:unwind? #t)))
           (if (or (> (response-code response)
                      400)
                   (assoc-ref json-body "error"))
