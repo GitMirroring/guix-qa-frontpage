@@ -12,7 +12,9 @@
   #:use-module (git structs)
   #:use-module (guix build utils)
   #:use-module ((guix build utils) #:select (with-directory-excursion))
-  #:export (ensure-repository-exists!
+  #:export (%git-repository-location
+
+            ensure-repository-exists!
             update-repository!
             with-bare-git-repository
             with-git-worktree
@@ -21,18 +23,21 @@
 
             get-git-branch-head-committer-date))
 
-(define* (guix.git-excursion thunk #:optional (dir "guix.git"))
+(define %git-repository-location
+  (make-parameter #f))
+
+(define* (guix.git-excursion thunk #:optional dir)
   (monitor
-   (with-directory-excursion dir
+   (with-directory-excursion (or dir (%git-repository-location))
      (thunk))))
 
 (define (ensure-repository-exists!)
   (monitor
-   (unless (file-exists? "guix.git")
+   (unless (file-exists? (%git-repository-location))
      (invoke "git" "clone"
              "--bare"
              "https://git.savannah.gnu.org/git/guix.git"
-             "guix.git")
+             (%git-repository-location))
 
      (guix.git-excursion
       (lambda ()
