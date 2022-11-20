@@ -10,6 +10,7 @@
   #:use-module (json)
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (&guix-data-service-error
             guix-data-service-error?
             guix-data-service-error-response-body
@@ -33,34 +34,21 @@
   guix-data-service-error?
   (response-body guix-data-service-error-response-body))
 
-(define* (patch-series-derivation-changes-url checks #:key systems)
-  (define comparison-check
-    (match (sort (filter (lambda (check)
-                           (string=? (assoc-ref check "context")
-                                     "comparison"))
-                         checks)
-                 (lambda (a b)
-                   (string>? (assoc-ref a "date")
-                             (assoc-ref b "date"))))
-      ((first . rest) first)
-      (() #f)))
-
-  (and comparison-check
-       (let ((url-query-params
-              (uri-query
-               (string->uri
-                (assoc-ref comparison-check "target_url")))))
-
-         (string-append
-          "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
-          url-query-params
-          (string-join
-           (map (lambda (system)
-                  (simple-format #f "&system=~A" system))
-                (or systems '()))
-           "")
-          "&target=none"
-          "&field=builds&limit_results=&all_results=on"))))
+(define* (patch-series-derivation-changes-url issue-number #:key systems)
+  (and=>
+   (get-issue-branch-base-and-target-refs issue-number)
+   (lambda (base-and-target)
+     (string-append
+      "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
+      "base_commit=" (assq-ref base-and-target 'base)
+      "&target_commit=" (assq-ref base-and-target 'target)
+      (string-join
+       (map (lambda (system)
+              (simple-format #f "&system=~A" system))
+            (or systems '()))
+       "")
+      "&target=none"
+      "&field=builds&limit_results=&all_results=on"))))
 
 (define (patch-series-derivation-changes url)
   (let-values (((response body)
@@ -85,29 +73,14 @@
                       (alist-delete "derivation_changes"
                                     json-body)))))))
 
-(define (patch-series-compare-url series)
-  (define comparison-check
-    (match (sort (filter (lambda (check)
-                           (string=? (assoc-ref check "context")
-                                     "comparison"))
-                         (patchwork-patch-checks
-                          (assoc-ref (first (assoc-ref series "patches"))
-                                     "checks")))
-                 (lambda (a b)
-                   (string>? (assoc-ref a "date")
-                             (assoc-ref b "date"))))
-      ((first . rest) first)
-      (() #f)))
-
-  (and comparison-check
-       (let ((url-query-params
-              (uri-query
-               (string->uri
-                (assoc-ref comparison-check "target_url")))))
-
-         (string-append
-          "https://data.qa.guix.gnu.org/compare.json?"
-          url-query-params))))
+(define (patch-series-compare-url issue-number)
+  (and=>
+   (get-issue-branch-base-and-target-refs issue-number)
+   (lambda (base-and-target)
+     (string-append
+      "https://data.qa.guix.gnu.org/compare.json?"
+      "base_commit=" (assq-ref base-and-target 'base)
+      "&target_commit=" (assq-ref base-and-target 'target)))))
 
 (define (patch-series-comparison url)
   (retry-on-error

@@ -53,6 +53,7 @@
          guile-json-4
          guile-fibers-1.1
          guile-kolam
+         guile-git
          guile-readline
          guile-prometheus
          guix-build-coordinator

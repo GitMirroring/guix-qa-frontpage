@@ -19,7 +19,9 @@
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage guix-data-service)
-  #:export (start-manage-patch-branches-thread))
+  #:export (start-manage-patch-branches-thread
+
+            get-issue-branch-base-and-target-refs))
 
 (define (run . args)
   (simple-format (current-error-port)
@@ -49,6 +51,21 @@
                      (issue-number-match
                       (cons (match:substring issue-number-match 1)
                             branches))))))))))
+
+(define (get-issue-branch-base-and-target-refs issue)
+  (define base-tag
+    (simple-format #f "base-for-issue-~A" issue))
+
+  (define target-branch
+    (simple-format #f "patches/issue-~A" issue))
+
+  (let ((base (get-commit base-tag))
+        (target (get-commit target-branch)))
+
+    (and base
+         target
+         `((base   . ,base)
+           (target . ,target)))))
 
 (define* (pwclient-check-create
           patch-id
@@ -268,7 +285,7 @@
                                         (string->number issue-number)))
                              (comparison-url
                               (and series
-                                   (patch-series-compare-url series))))
+                                   (patch-series-compare-url issue-number))))
                         (with-exception-handler
                             (lambda (exn)
                               (if (and

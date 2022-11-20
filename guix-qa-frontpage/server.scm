@@ -38,6 +38,7 @@
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage issue)
+  #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage view util)
@@ -296,14 +297,7 @@
                     (call-with-values
                         (lambda ()
                           (and=> (patch-series-derivation-changes-url
-                                  (with-sqlite-cache
-                                   database
-                                   'patchwork-patch-checks
-                                   patchwork-patch-checks
-                                   #:args (list
-                                           (assoc-ref (first (assoc-ref series "patches"))
-                                                      "checks"))
-                                   #:ttl 1200)
+                                  number
                                   #:systems %systems-to-submit-builds-for)
                                  (lambda (url)
                                    (with-exception-handler
@@ -329,7 +323,7 @@
                           (_ (apply values res))))))
                    (comparison-details
                     (and=>
-                     (patch-series-compare-url series)
+                     (patch-series-compare-url number)
                      (lambda (url)
                        (with-exception-handler
                            (lambda (exn)
@@ -428,6 +422,9 @@ port. Also, the port used can be changed by passing the --port option.\n"
                    number-of-series-to-refresh)
                 (take latest-series number-of-series-to-refresh)
                 latest-series)))
+
+      (update-repository!)
+
       (n-par-for-each
        2
        (lambda (series)
@@ -456,14 +453,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
                   (lambda ()
                     (and=>
                      (patch-series-derivation-changes-url
-                      (with-sqlite-cache
-                       database
-                       'patchwork-patch-checks
-                       patchwork-patch-checks
-                       #:args (list
-                               (assoc-ref (first (assoc-ref series "patches"))
-                                          "checks"))
-                       #:ttl 0)
+                      (car series)
                       #:systems %systems-to-submit-builds-for)
                      (lambda (url)
                        (with-sqlite-cache
