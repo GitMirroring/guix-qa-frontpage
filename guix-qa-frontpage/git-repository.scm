@@ -21,6 +21,11 @@
 
             get-git-branch-head-committer-date))
 
+(define* (guix.git-excursion thunk #:optional (dir "guix.git"))
+  (monitor
+   (with-directory-excursion dir
+     (thunk))))
+
 (define (ensure-repository-exists!)
   (monitor
    (unless (file-exists? "guix.git")
@@ -29,12 +34,13 @@
              "https://git.savannah.gnu.org/git/guix.git"
              "guix.git")
 
-     (with-directory-excursion "guix.git"
-       (invoke "git" "remote" "add" "patches"
-               "git@git.guix-patches.cbaines.net:guix-patches")
+     (guix.git-excursion
+      (lambda ()
+        (invoke "git" "remote" "add" "patches"
+                "git@git.guix-patches.cbaines.net:guix-patches")
 
-       (invoke "git" "config" "user.name" "Guix Patches Tester")
-       (invoke "git" "config" "user.email" "")))))
+        (invoke "git" "config" "user.name" "Guix Patches Tester")
+        (invoke "git" "config" "user.email" ""))))))
 
 (define (update-repository!)
   (with-bare-git-repository
@@ -45,9 +51,7 @@
 (define (with-bare-git-repository thunk)
   (ensure-repository-exists!)
 
-  (monitor
-   (with-directory-excursion "guix.git"
-     (thunk))))
+  (guix.git-excursion thunk))
 
 (define* (with-git-worktree name commit thunk
                             #:key remove-after?)
@@ -58,8 +62,7 @@
              "-b" name
              commit)))
 
-  (with-directory-excursion name
-    (thunk))
+  (guix.git-excursion thunk name)
 
   (when remove-after?
     (with-bare-git-repository
