@@ -16,44 +16,10 @@
   #:use-module ((guix build download) #:select (http-fetch))
   #:use-module ((guix build utils) #:select (with-directory-excursion))
   #:use-module (guix-qa-frontpage mumi)
+  #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (start-manage-patch-branches-thread))
-
-(define (with-bare-git-repository thunk)
-  (unless (file-exists? "guix.git")
-    (invoke "git" "clone"
-            "--bare"
-            "https://git.savannah.gnu.org/git/guix.git"
-            "guix.git")
-
-    (with-directory-excursion "guix.git"
-      (invoke "git" "remote" "add" "patches"
-              "git@git.guix-patches.cbaines.net:guix-patches")
-
-      (invoke "git" "config" "user.name" "Guix Patches Tester")
-      (invoke "git" "config" "user.email" "")))
-
-  (with-directory-excursion "guix.git"
-    (thunk)))
-
-(define* (with-git-worktree name commit thunk
-                            #:key remove-after?)
-  (with-bare-git-repository
-   (lambda ()
-     (invoke "git" "worktree" "add"
-             (string-append "../" name)
-             "-b" name
-             commit)))
-
-  (with-directory-excursion name
-    (thunk))
-
-  (when remove-after?
-    (with-bare-git-repository
-     (lambda ()
-       (system* "git" "worktree" "remove" "--force" name)
-       (system* "git" "branch" "-D" name)))))
 
 (define (run . args)
   (simple-format (current-error-port)
@@ -83,24 +49,6 @@
                      (issue-number-match
                       (cons (match:substring issue-number-match 1)
                             branches))))))))))
-
-(define (get-git-branch-head-committer-date branch)
-  (with-bare-git-repository
-   (lambda ()
-     (let ((pipe (open-pipe* OPEN_READ
-                             "git" "show" "-s" "--format=%ci" branch "--")))
-       (let loop ((line (read-line pipe))
-                  (lines '()))
-         (if (eof-object? line)
-             (begin
-               (close-pipe pipe)
-
-               (if (null? lines)
-                   #f
-                   (string->date (first lines)
-                                 "~Y-~m-~d ~H:~M:~S ~z")))
-             (loop (read-line pipe)
-                   (cons line lines))))))))
 
 (define* (pwclient-check-create
           patch-id
