@@ -21,7 +21,8 @@
     "i686-linux"
     "aarch64-linux"
     "armhf-linux"
-    "powerpc64le-linux"))
+    "powerpc64le-linux"
+    "i586-gnu"))
 
 (define (start-submit-patch-builds-thread database
                                           build-coordinator
