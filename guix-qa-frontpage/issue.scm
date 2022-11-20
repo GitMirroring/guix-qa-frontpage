@@ -47,6 +47,12 @@
             (apply max (map status-index statuses))))
 
 (define (issue-patches-overall-status derivation-changes mumi-tags)
+  (define %systems-to-consider
+    '("x86_64-linux"
+      "i686-linux"
+      "aarch64-linux"
+      "armhf-linux"))
+
   (define builds-status
     (let* ((base-builds
             (builds-by-system-excluding-cross-builds
@@ -93,7 +99,11 @@
                          (if (= (count 'target 'unknown) 0)
                              bad-status
                              unknown-status)))))
-                categorised-target-builds-by-system))))))
+                (filter
+                 (lambda (builds-by-system)
+                   (member (car builds-by-system)
+                           %systems-to-consider))
+                 categorised-target-builds-by-system)))))))
 
   (define tags-status
     (if (member "moreinfo" mumi-tags)
