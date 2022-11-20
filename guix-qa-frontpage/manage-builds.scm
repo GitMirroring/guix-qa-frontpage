@@ -95,7 +95,9 @@
                                                   issue-number
                                                   derivation-changes
                                                   target-commit
-                                                  #:build-limit 200
+                                                  #:build-limit
+                                                  (* (length %systems-to-submit-builds-for)
+                                                     200)
                                                   #:priority priority-for-change))))
                 (simple-format #t "no derivation changes url for issue ~A\n"
                                issue-number)))))
