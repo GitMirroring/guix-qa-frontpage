@@ -145,6 +145,33 @@ header {
   display: inline-block;
 }
 
+.orange-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: orange;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.red-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: red;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.grey-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: grey;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 ")
       ,@head)
      (body (header

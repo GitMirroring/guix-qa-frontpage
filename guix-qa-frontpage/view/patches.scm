@@ -17,14 +17,25 @@ will appear first.")
        (tbody
         ,@(map (match-lambda
                  ((id . details)
-                  `(tr
-                    (td (a (@ (href ,(simple-format #f "/issue/~A" id)))
-                           ,id))
-                    (td
-                     (img (@ (style "vertical-align: middle;")
-                             (src ,(simple-format #f "/issue/~A.svg" id))
-                             (width 22)
-                             (height 22))))
-                    (td (@ (style "text-align: left;"))
-                        ,(assoc-ref details "name")))))
+                  (let ((status (assq-ref details 'overall-status)))
+                    `(tr
+                      (td (a (@ (href ,(simple-format #f "/issue/~A" id)))
+                             ,id))
+                      (td
+                       (@ (style "vertical-align: middle;"))
+                       ,@(cond
+                          ((eq? status 'important-checks-passing)
+                           `((span (@ (aria-label "status: green")
+                                      (class "green-dot")))))
+                          ((eq? status 'important-checks-failing)
+                           `((span (@ (aria-label "status: red")
+                                      (class "red-dot")))))
+                          ((eq? status 'needs-looking-at)
+                           `((span (@ (aria-label "status: orange")
+                                      (class "orange-dot")))))
+                          (else
+                           `((span (@ (aria-label "status: grey")
+                                      (class "grey-dot")))))))
+                      (td (@ (style "text-align: left;"))
+                          ,(assoc-ref details "name"))))))
                latest-series)))))))
