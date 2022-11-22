@@ -159,9 +159,24 @@ td.bad {
                         (assoc-ref package-warnings "warnings"))))
                     (vector->list
                      (assoc-ref comparison-details "lint_warnings"))))
-               '((tr
-                  (td (@ (colspan 3))
-                      "Comparison unavailable")))))))
+               `((tr
+                  (td (@ (colspan 3)
+                         (class "bad"))
+                      "Comparison unavailable"
+                      ,@(or (and=> (and (guix-data-service-error? comparison-details)
+                                        (assoc-ref (guix-data-service-error-response-body
+                                                    comparison-details)
+                                                   "target_job"))
+                                   (lambda (target-job)
+                                     `((p
+                                        "Yet to process "
+                                        (a (@ (href ,(string-append
+                                                      "https://data.qa.guix.gnu.org/revision/"
+                                                      (assoc-ref target-job "commit"))))
+                                           "revivion")
+                                        ", job "
+                                        ,(assoc-ref target-job "state")))))
+                            '()))))))))
 
       (div
        (h3 "Package changes")
@@ -304,9 +319,24 @@ td.bad {
                                    (string=? (car b) s))
                                  %systems-to-submit-builds-for)
                                 10)))))))
-               '((tr
-                  (td (@ (colspan 10))
-                      "Comparison unavailable")))))))
+               `((tr
+                  (td (@ (colspan 10)
+                         (class "bad"))
+                      "Comparison unavailable"
+                      ,@(or (and=> (and (guix-data-service-error? comparison-details)
+                                        (assoc-ref (guix-data-service-error-response-body
+                                                    comparison-details)
+                                                   "target_job"))
+                                   (lambda (target-job)
+                                     `((p
+                                        "Yet to process "
+                                        (a (@ (href ,(string-append
+                                                      "https://data.qa.guix.gnu.org/revision/"
+                                                      (assoc-ref target-job "commit"))))
+                                           "revivion")
+                                        ", job "
+                                        ,(assoc-ref target-job "state")))))
+                            '()))))))))
 
       (div
        (h3 "Review checklist")
