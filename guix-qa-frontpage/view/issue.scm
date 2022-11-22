@@ -10,18 +10,9 @@
   #:export (issue-view))
 
 (define (issue-view issue-number series mumi-tags
+                    comparison-link
                     derivation-changes
                     change-details comparison-details)
-
-  (define comparison-link
-    (and=>
-     (assoc-ref change-details "revisions")
-     (lambda (revisions)
-       (simple-format #f "https://data.qa.guix.gnu.org/compare?base_commit=~A&target_commit=~A"
-                      (assoc-ref (assoc-ref revisions "base")
-                                 "commit")
-                      (assoc-ref (assoc-ref revisions "target")
-                                 "commit")))))
 
   (define* (package-derivations-comparison-link system
                                                 #:key build-change)

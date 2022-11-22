@@ -344,6 +344,7 @@
                                    series
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
+                                   (patch-series-compare-url number #:json? #f)
                                    derivation-changes
                                    change-details
                                    comparison-details)))

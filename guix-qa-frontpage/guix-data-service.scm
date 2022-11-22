@@ -73,12 +73,14 @@
                       (alist-delete "derivation_changes"
                                     json-body)))))))
 
-(define (patch-series-compare-url issue-number)
+(define* (patch-series-compare-url issue-number #:key (json? #t))
   (and=>
    (get-issue-branch-base-and-target-refs issue-number)
    (lambda (base-and-target)
      (string-append
-      "https://data.qa.guix.gnu.org/compare.json?"
+      "https://data.qa.guix.gnu.org/compare"
+      (if json? ".json" "")
+      "?"
       "base_commit=" (assq-ref base-and-target 'base)
       "&target_commit=" (assq-ref base-and-target 'target)))))
 
