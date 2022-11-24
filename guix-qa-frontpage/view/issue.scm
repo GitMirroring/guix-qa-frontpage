@@ -241,7 +241,7 @@ td.bad {
 
                  (if (null? target-builds)
                      `((tr
-                        (td (@ (colspan 7))
+                        (td (@ (colspan 10))
                             "No package derivation changes"
                             (br)
                             (small "(for the following systems: "
