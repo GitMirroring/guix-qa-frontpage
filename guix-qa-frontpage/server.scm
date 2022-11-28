@@ -427,7 +427,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
       (update-repository!)
 
       (n-par-for-each
-       2
+       4
        (lambda (series)
          (let ((derivation-changes
                 (with-exception-handler
