@@ -116,10 +116,9 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
             (sqlite-close db))
           #:lifetime 50000
 
-          ;; Use a minimum of 8 and a maximum of 64 threads
           #:parallelism
           (min (max (current-processor-count)
-                    8)
+                    16)
                64)
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
