@@ -243,7 +243,7 @@
                               (and series
                                    (and=>
                                     (get-issue-branch-base-and-target-refs
-                                     issue-number)
+                                     (string->number issue-number))
                                     patch-series-compare-url))))
                         (with-exception-handler
                             (lambda (exn)
