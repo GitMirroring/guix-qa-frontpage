@@ -9,6 +9,7 @@
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage guix-data-service)
+  #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (%systems-to-submit-builds-for
 
             builds-missing-for-derivation-changes?
@@ -49,9 +50,12 @@
                          issue-number)
 
           (let ((derivation-changes-url
-                 (patch-series-derivation-changes-url
-                  issue-number
-                  #:systems %systems-to-submit-builds-for)))
+                 (and=>
+                  (get-issue-branch-base-and-target-refs issue-number)
+                  (lambda (base-and-target-refs)
+                    (patch-series-derivation-changes-url
+                     base-and-target-refs
+                     #:systems %systems-to-submit-builds-for)))))
 
             (if derivation-changes-url
                 (let ((derivation-changes

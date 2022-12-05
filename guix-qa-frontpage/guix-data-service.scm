@@ -34,21 +34,18 @@
   guix-data-service-error?
   (response-body guix-data-service-error-response-body))
 
-(define* (patch-series-derivation-changes-url issue-number #:key systems)
-  (and=>
-   (get-issue-branch-base-and-target-refs issue-number)
-   (lambda (base-and-target)
-     (string-append
-      "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
-      "base_commit=" (assq-ref base-and-target 'base)
-      "&target_commit=" (assq-ref base-and-target 'target)
-      (string-join
-       (map (lambda (system)
-              (simple-format #f "&system=~A" system))
-            (or systems '()))
-       "")
-      "&target=none"
-      "&field=builds&limit_results=&all_results=on"))))
+(define* (patch-series-derivation-changes-url base-and-target-refs #:key systems)
+  (string-append
+   "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
+   "base_commit=" (assq-ref base-and-target-refs 'base)
+   "&target_commit=" (assq-ref base-and-target-refs 'target)
+   (string-join
+    (map (lambda (system)
+           (simple-format #f "&system=~A" system))
+         (or systems '()))
+    "")
+   "&target=none"
+   "&field=builds&limit_results=&all_results=on"))
 
 (define (patch-series-derivation-changes url)
   (let-values (((response body)
