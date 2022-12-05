@@ -242,6 +242,27 @@
     <text x=\"90\" y=\"14\" fill=\"#000\">succeeding</text>
   </g>
 </svg>")
+                   ((eq? overall-status 'needs-looking-at)
+                    "
+<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"20\">
+  <clipPath id=\"clip\">
+    <rect width=\"140\" height=\"20\" rx=\"4\"/>
+  </clipPath>
+  <linearGradient id=\"job\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"#666\" />
+    <stop offset=\"1\" stop-color=\"#333\" />
+  </linearGradient>
+  <linearGradient id=\"status\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"orange\" />
+    <stop offset=\"1\" stop-color=\"darkorange\" />
+  </linearGradient>
+  <g clip-path=\"url(#clip)\" font-family=\"DejaVu Sans,Verdana,sans-serif\" font-size=\"12\" text-anchor=\"middle\">
+    <rect width=\"40\" height=\"20\" fill=\"url(#job)\"/>
+    <text x=\"20\" y=\"14\" fill=\"#fff\">QA</text>
+    <rect x=\"40\" width=\"100\" height=\"20\" fill=\"url(#status)\"/>
+    <text x=\"90\" y=\"14\" fill=\"#000\">investigate</text>
+  </g>
+</svg>")
                    ((eq? overall-status 'important-checks-failing)
                     "
 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"20\">
