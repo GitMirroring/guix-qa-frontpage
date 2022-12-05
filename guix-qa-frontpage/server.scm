@@ -314,62 +314,74 @@
                                 #:ttl 1200)
                                (string->number number))))
          (if series
-             (let ((derivation-changes
-                    change-details
-                    (call-with-values
-                        (lambda ()
-                          (and=>
-                           (get-issue-branch-base-and-target-refs number)
-                           (lambda (base-and-target-refs)
-                             (with-exception-handler
-                                 (lambda (exn)
-                                   (simple-format
-                                    (current-error-port)
-                                    "exception fetching derivation changes: ~A\n"
-                                    exn)
-
-                                   (values #f #f))
-                               (lambda ()
-                                 (with-sqlite-cache
-                                  database
-                                  'derivation-changes
-                                  patch-series-derivation-changes
-                                  #:args
-                                  (list
-                                   (patch-series-derivation-changes-url
-                                    base-and-target-refs
-                                    #:systems %systems-to-submit-builds-for))
-                                  #:ttl 6000))
-                               #:unwind? #t))))
-                      (lambda res
-                        (match res
-                          ((#f)
-                           (values #f #f))
-                          (_ (apply values res))))))
-                   (comparison-details
-                    (and=>
-                     (patch-series-compare-url number)
-                     (lambda (url)
-                       (with-exception-handler
-                           (lambda (exn)
-                             (if (guix-data-service-error? exn)
-                                 exn
-                                 (raise-exception exn)))
+             (let* ((derivation-changes
+                     change-details
+                     (call-with-values
                          (lambda ()
-                           (with-sqlite-cache
-                            database
-                            'lint-warnings
-                            patch-series-comparison
-                            #:args
-                            (list url)
-                            #:ttl 6000))
-                         #:unwind? #t)))))
+                           (and=>
+                            (with-sqlite-cache
+                             database
+                             'issue-branch-base-and-target-refs
+                             get-issue-branch-base-and-target-refs
+                             #:args (list (string->number number))
+                             #:ttl 1200)
+                            (lambda (base-and-target-refs)
+                              (with-exception-handler
+                                  (lambda (exn)
+                                    (simple-format
+                                     (current-error-port)
+                                     "exception fetching derivation changes: ~A\n"
+                                     exn)
+
+                                    (values #f #f))
+                                (lambda ()
+                                  (with-sqlite-cache
+                                   database
+                                   'derivation-changes
+                                   patch-series-derivation-changes
+                                   #:args
+                                   (list
+                                    (patch-series-derivation-changes-url
+                                     base-and-target-refs
+                                     #:systems %systems-to-submit-builds-for))
+                                   #:ttl 6000))
+                                #:unwind? #t))))
+                       (lambda res
+                         (match res
+                           ((#f)
+                            (values #f #f))
+                           (_ (apply values res))))))
+                    (base-and-target-refs
+                     (get-issue-branch-base-and-target-refs
+                      (string->number number)))
+                    (comparison-details
+                     (and=>
+                      base-and-target-refs
+                      (lambda (base-and-target-refs)
+                        (with-exception-handler
+                            (lambda (exn)
+                              (if (guix-data-service-error? exn)
+                                  exn
+                                  (raise-exception exn)))
+                          (lambda ()
+                            (with-sqlite-cache
+                             database
+                             'lint-warnings
+                             patch-series-comparison
+                             #:args
+                             (list (patch-series-compare-url
+                                    base-and-target-refs))
+                             #:ttl 6000))
+                          #:unwind? #t)))))
                (render-html
                 #:sxml (issue-view number
                                    series
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
-                                   (patch-series-compare-url number #:json? #f)
+                                   (and base-and-target-refs
+                                        (patch-series-compare-url
+                                         base-and-target-refs
+                                         #:json? #f))
                                    derivation-changes
                                    change-details
                                    comparison-details)))
@@ -478,7 +490,12 @@ port. Also, the port used can be changed by passing the --port option.\n"
                       #f)
                   (lambda ()
                     (and=>
-                     (get-issue-branch-base-and-target-refs (car series))
+                     (with-sqlite-cache
+                      database
+                      'issue-branch-base-and-target-refs
+                      get-issue-branch-base-and-target-refs
+                      #:args (list (car series))
+                      #:ttl 1200)
                      (lambda (base-and-target-refs)
                        (with-sqlite-cache
                         database

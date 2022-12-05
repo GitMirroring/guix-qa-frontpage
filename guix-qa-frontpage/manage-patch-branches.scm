@@ -54,10 +54,10 @@
 
 (define (get-issue-branch-base-and-target-refs issue)
   (define base-tag
-    (simple-format #f "base-for-issue-~A" issue))
+    (string-append "base-for-issue-" (number->string issue)))
 
   (define target-branch
-    (simple-format #f "patches/issue-~A" issue))
+    (string-append "patches/issue-" (number->string issue)))
 
   (let ((base (get-commit base-tag))
         (target (get-commit target-branch)))
@@ -241,7 +241,10 @@
                                         (string->number issue-number)))
                              (comparison-url
                               (and series
-                                   (patch-series-compare-url issue-number))))
+                                   (and=>
+                                    (get-issue-branch-base-and-target-refs
+                                     issue-number)
+                                    patch-series-compare-url))))
                         (with-exception-handler
                             (lambda (exn)
                               (if (and

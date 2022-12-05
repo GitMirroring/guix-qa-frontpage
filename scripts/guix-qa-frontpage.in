@@ -112,15 +112,14 @@
                  (assq-ref opts 'host)
                  (assq-ref opts 'port))
 
-  (let* ((metrics-registry (make-metrics-registry
-                           #:namespace
-                           "guixqafrontpage"))
-         (database
-          (setup-database (assq-ref opts 'database)
-                          metrics-registry)))
-
-    (parameterize
-        ((%git-repository-location (string-append (getcwd) "/guix.git")))
+  (parameterize
+      ((%git-repository-location (string-append (getcwd) "/guix.git")))
+    (let* ((metrics-registry (make-metrics-registry
+                              #:namespace
+                              "guixqafrontpage"))
+           (database
+            (setup-database (assq-ref opts 'database)
+                            metrics-registry)))
 
       (start-refresh-data-thread database)
 
