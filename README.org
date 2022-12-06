@@ -10,6 +10,9 @@ Guix, like packages for example.
 *** TODO Support signing in via email
 *** TODO Expose prometheus metrics for tracking trends and app performance
 
+** TODO Add package and system service to maintenance.git
+
+For use on bayfront.
 
 ** TODO Show information about the master branch
 
