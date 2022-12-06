@@ -75,6 +75,18 @@ td.bad {
                                      issue-number)))
             "View issue on issues.guix.gnu.org"))
         (li
+         (a (@ (href
+                ,(let ((branch-name
+                        (simple-format #f "issue-~A" issue-number))
+                       (base-tag
+                        (simple-format #f "base-for-issue-~A" issue-number)))
+                   (simple-format
+                    #f
+                    "~A/log/?h=~A&qt=range&q=~A..~A"
+                    "https://git.guix-patches.cbaines.net/guix-patches"
+                    branch-name base-tag branch-name))))
+            "View Git branch"))
+        (li
          (a (@ (href ,(assoc-ref series "web_url")))
             "View series on Patchwork"))
         ,@(if comparison-link
