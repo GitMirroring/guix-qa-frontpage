@@ -132,7 +132,7 @@
                                            "https://data.qa.guix.gnu.org"))
 
       (when (assq-ref opts 'manage-patch-branches)
-        (start-manage-patch-branches-thread))
+        (start-manage-patch-branches-thread database))
 
       (start-guix-qa-frontpage-web-server
        (assq-ref opts 'port)
