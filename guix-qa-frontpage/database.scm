@@ -40,6 +40,7 @@
 
             database-call-with-transaction
 
+            clear-sqlite-cache-entry
             with-sqlite-cache))
 
 (define-record-type <database>
@@ -327,6 +328,34 @@ PRAGMA optimize;")))
       (sqlite-reset statement)
 
       id)))
+
+(define* (clear-sqlite-cache-entry
+          database
+          key
+          #:key (args '()))
+
+  (define string-key
+    (call-with-output-string
+      (lambda (port)
+        (write key port)
+        (display ": " port)
+        (write args port))))
+
+  (database-call-with-transaction
+   database
+   (lambda (db)
+     (let ((cleanup-statement
+            (sqlite-prepare
+             db
+             "
+DELETE FROM cache WHERE key = :key"
+             #:cache? #t)))
+
+       (sqlite-bind-arguments
+        cleanup-statement
+        #:key string-key)
+       (sqlite-step cleanup-statement)
+       (sqlite-reset cleanup-statement)))))
 
 (define* (with-sqlite-cache
           database
