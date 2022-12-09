@@ -302,14 +302,17 @@
                     ;; Does the branch need re-creating with a new series?
                     (let ((branch-committer-date
                            (get-git-branch-head-committer-date
-                            (simple-format #f "patches/issue-~A" issue-number))))
-                      (if branch-committer-date
+                            (simple-format #f "patches/issue-~A" issue-number)))
+                          (patchwork-series-date
+                           (assoc-ref patchwork-series "date")))
+                      (if (and branch-committer-date
+                               patchwork-series-date)
                           (let* ((branch-committer-time
                                   (date->time-utc branch-committer-date))
                                  (patchwork-series-time
                                   (date->time-utc
                                    (string->date
-                                    (assoc-ref patchwork-series "date")
+                                    patchwork-series-date
                                     "~Y-~m-~dT~H:~M:~S")))
                                  (recreate-branch?
                                   (time<? branch-committer-time
