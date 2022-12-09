@@ -339,8 +339,10 @@
                   (simple-format
                    (current-error-port)
                    "deleting tag and branch for issue\n")
-                  (system* "git" "push" "--delete" "patches" base-tag)
-                  (system* "git" "push" "--progress" "patches" "--delete" branch-name))
+                  (system* "git" "push" "--delete" "patches"
+                           (simple-format #f "base-for-issue-~A" issue-number))
+                  (system* "git" "push" "--progress" "patches" "--delete"
+                           (simple-format #f "issue-~A" issue-number)))
               (lambda ()
                 (with-throw-handler #t
                   (lambda ()
