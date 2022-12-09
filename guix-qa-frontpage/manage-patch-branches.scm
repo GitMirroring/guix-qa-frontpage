@@ -334,7 +334,13 @@
                    (current-error-port)
                    "exception when creating branch for ~A: ~A\n"
                    issue-number
-                   exn))
+                   exn)
+
+                  (simple-format
+                   (current-error-port)
+                   "deleting tag and branch for issue\n")
+                  (system* "git" "push" "--delete" "patches" base-tag)
+                  (system* "git" "push" "--progress" "patches" "--delete" branch-name))
               (lambda ()
                 (with-throw-handler #t
                   (lambda ()
