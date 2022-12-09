@@ -419,7 +419,9 @@ SELECT data, timestamp FROM cache WHERE key = :key AND version = :version"
                   proc
                   #:args args))))
           (lambda vals
-            (when store-computed-value?
+            (when (if (procedure? store-computed-value?)
+                      (apply store-computed-value? vals)
+                      store-computed-value?)
               (database-call-with-transaction
                database
                (lambda (db)
