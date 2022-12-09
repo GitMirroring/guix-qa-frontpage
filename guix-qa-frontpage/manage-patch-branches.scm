@@ -293,12 +293,25 @@
                            (get-git-branch-head-committer-date
                             (simple-format #f "patches/issue-~A" issue-number))))
                       (if branch-committer-date
-                          (time<?
-                           (date->time-utc branch-committer-date)
-                           (date->time-utc
-                            (string->date
-                             (assoc-ref patchwork-series "date")
-                             "~Y-~m-~dT~H:~M:~S")))
+                          (let* ((branch-committer-time
+                                  (date->time-utc branch-committer-date))
+                                 (patchwork-series-time
+                                  (date->time-utc
+                                   (string->date
+                                    (assoc-ref patchwork-series "date")
+                                    "~Y-~m-~dT~H:~M:~S")))
+                                 (recreate-branch?
+                                  (time<? branch-committer-time
+                                          patchwork-series-time)))
+                            (simple-format
+                             #t
+                             "considering recreating branch for issue ~A (~A, ~A, ~A)\n"
+                             issue-number
+                             branch-committer-time
+                             patchwork-series-time
+                             recreate-branch?)
+                            (time<? branch-committer-time
+                                    patchwork-series-time))
                           #f)))
             (simple-format #t "creating branch for issue ~A\n" issue-number)
             (with-exception-handler
