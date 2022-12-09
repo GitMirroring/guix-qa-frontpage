@@ -224,8 +224,19 @@
            (all-patchwork-series
             (latest-patchwork-series-by-issue))
            (series-to-create-branches-for
-            (take all-patchwork-series
-                  150)))
+            (let ((recent-series
+                   (take all-patchwork-series
+                         150)))
+              (append
+               recent-series
+               (filter-map
+                (lambda (issue-number)
+                  (if (assq-ref recent-series issue-number)
+                      #f
+                      (cons issue-number
+                            (assq-ref all-patchwork-series
+                                      issue-number))))
+                issue-numbers)))))
       (with-bare-git-repository
        (lambda ()
          (simple-format #t "checking for branches to delete\n")
