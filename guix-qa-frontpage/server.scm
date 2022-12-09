@@ -320,7 +320,8 @@
                       'issue-branch-base-and-target-refs
                       get-issue-branch-base-and-target-refs
                       #:args (list (string->number number))
-                      #:ttl 1200))
+                      #:ttl 1200
+                      #:store-computed-value? list?))
                     (derivation-changes
                      change-details
                      (call-with-values
@@ -492,7 +493,8 @@ port. Also, the port used can be changed by passing the --port option.\n"
                       'issue-branch-base-and-target-refs
                       get-issue-branch-base-and-target-refs
                       #:args (list (car series))
-                      #:ttl 0)
+                      #:ttl 0
+                      #:store-computed-value? list?)
                      (lambda (base-and-target-refs)
                        (with-sqlite-cache
                         database
