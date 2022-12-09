@@ -220,7 +220,7 @@
 
   (define (perform-pass)
     (let* ((issue-numbers
-            (issue-numbers-for-branches))
+            (map string->number (issue-numbers-for-branches)))
            (all-patchwork-series
             (latest-patchwork-series-by-issue))
            (series-to-create-branches-for
@@ -239,12 +239,12 @@
                           #f)
                       (let* ((series
                               (assq-ref all-patchwork-series
-                                        (string->number issue-number)))
+                                        issue-number))
                              (comparison-url
                               (and series
                                    (and=>
                                     (get-issue-branch-base-and-target-refs
-                                     (string->number issue-number))
+                                     issue-number)
                                     patch-series-compare-url))))
                         (with-exception-handler
                             (lambda (exn)
@@ -273,9 +273,9 @@
                           #:unwind? #t)))
 
               (run "git" "push" "patches" "--delete"
-                   (string-append "base-for-issue-" issue-number))
+                   (simple-format #f "base-for-issue-~A" issue-number))
               (run "git" "push" "patches" "--delete"
-                   (string-append "issue-" issue-number))))
+                   (simple-format #f "issue-~A" issue-number))))
           issue-numbers)))
 
       (simple-format #t "finished checking for branches to delete\n")
@@ -284,9 +284,9 @@
        (match-lambda
          ((issue-number . patchwork-series)
           (when (or (not
-                     (member (number->string issue-number)
+                     (member issue-number
                              issue-numbers
-                             string=?))
+                             =))
 
                     ;; Does the branch need re-creating with a new series?
                     (let ((branch-committer-date
