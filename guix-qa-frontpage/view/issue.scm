@@ -147,26 +147,30 @@ td.bad {
                           (small "(for lint checkers that don't require the network)"))))
                    (append-map
                     (lambda (package-warnings)
-                      (map
+                      (filter-map
                        (lambda (warning)
-                         `(tr
-                           (td (@ (style ,(string-join
-                                           `("border-left-width: 0.35em;"
-                                             "border-left-style: solid;"
-                                             ,(string-append
-                                               "border-left-color: "
-                                               (if (string=? (assoc-ref warning "change")
-                                                             "new")
-                                                   "red"
-                                                   "green"))))))
-                               ,(assoc-ref warning "change"))
-                           (td ,@(let ((checker (assoc-ref warning "checker")))
-                                   `((span (@ (class "monospace")
-                                              (style "display: block;"))
-                                           ,(assoc-ref checker "name"))
-                                     (p (@ (style "font-size: small;"))
-                                        ,(assoc-ref checker "description")))))
-                           (td ,(assoc-ref warning "message"))))
+                         (let ((checker (assoc-ref warning "checker")))
+                           (if (string=? (assoc-ref checker "name")
+                                         "derivation")
+                               #f
+                               `(tr
+                                 (td (@ (style ,(string-join
+                                                 `("border-left-width: 0.35em;"
+                                                   "border-left-style: solid;"
+                                                   ,(string-append
+                                                     "border-left-color: "
+                                                     (if (string=? (assoc-ref warning "change")
+                                                                   "new")
+                                                         "red"
+                                                         "green"))))))
+                                     ,(assoc-ref warning "change"))
+                                 (td
+                                  (span (@ (class "monospace")
+                                           (style "display: block;"))
+                                        ,(assoc-ref checker "name"))
+                                  (p (@ (style "font-size: small;"))
+                                     ,(assoc-ref checker "description")))
+                                 (td ,(assoc-ref warning "message"))))))
                        (vector->list
                         (assoc-ref package-warnings "warnings"))))
                     (vector->list
