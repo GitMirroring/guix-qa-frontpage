@@ -49,7 +49,7 @@
 (define (issue-patches-overall-status derivation-changes mumi-tags)
   (define %systems-to-consider
     '("x86_64-linux"
-      "i686-linux"
+      ;; "i686-linux" disabled while resolving bordeaux build issues
       "aarch64-linux"
       "armhf-linux"))
 
