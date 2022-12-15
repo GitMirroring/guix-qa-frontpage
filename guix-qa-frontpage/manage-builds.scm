@@ -461,7 +461,14 @@
                               (= (vector-length builds) 0))
                      (submit-build build-coordinator
                                    guix-data-service
-                                   (assoc-ref system-test-details "derivation")))))
+                                   (assoc-ref system-test-details "derivation")
+                                   #:tags
+                                   `(((key . category)
+                                      (value . system-test))
+                                     ((key . branch)
+                                      (value . master))
+                                     ((key . revision)
+                                      (value . ,commit)))))))
                system-tests)))
           %systems))
        recent-processed-revision-commits)))
