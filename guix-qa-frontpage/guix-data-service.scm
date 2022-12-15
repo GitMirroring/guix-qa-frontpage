@@ -27,7 +27,13 @@
             branch-derivation-changes-url
             branch-derivation-changes
 
-            get-latest-processed-branch-revision))
+            get-latest-processed-branch-revision
+
+            branch-revisions-url
+            branch-revisions
+
+            revision-system-tests-url
+            revision-system-tests))
 
 (define-exception-type &guix-data-service-error &error
   make-guix-data-service-error
@@ -166,4 +172,52 @@
           (assoc-ref json-body "revision")
           "commit"))))
    #:times 5
+   #:delay 5))
+
+(define (branch-revisions-url repository-id branch-name)
+  (simple-format
+   #f
+   "https://data.qa.guix.gnu.org/repository/~A/branch/~A.json"
+   repository-id
+   branch-name))
+
+(define (branch-revisions url)
+  (retry-on-error
+   (lambda ()
+     (let-values (((response body)
+                   (http-get (string->uri url))))
+       (if (eq? (response-code response)
+                404)
+           #f
+           (let ((json-body
+                  (json-string->scm (utf8->string body))))
+             (if (assoc-ref json-body "error")
+                 #f
+                 (vector->list
+                  (assoc-ref json-body "revisions")))))))
+   #:times 6
+   #:delay 5))
+
+(define* (revision-system-tests-url commit #:key (system "x86_64-linux"))
+  (simple-format
+   #f
+   "https://data.qa.guix.gnu.org/revision/~A/system-tests.json?system=~A"
+   commit
+   system))
+
+(define (revision-system-tests url)
+  (retry-on-error
+   (lambda ()
+     (let-values (((response body)
+                   (http-get (string->uri url))))
+       (if (eq? (response-code response)
+                404)
+           #f
+           (let ((json-body
+                  (json-string->scm (utf8->string body))))
+             (if (assoc-ref json-body "error")
+                 #f
+                 (vector->list
+                  (assoc-ref json-body "system_tests")))))))
+   #:times 6
    #:delay 5))
