@@ -44,3 +44,7 @@ SOURCES =									\
   guix-qa-frontpage/view/patches.scm						\
   guix-qa-frontpage/view/branch.scm						\
   guix-qa-frontpage/view/issue.scm
+
+install-data-local:
+	mkdir -p "$(DESTDIR)$(pkgdatadir)" || exit 1;
+	cp -r assets "$(DESTDIR)$(pkgdatadir)/" || exit 1;
