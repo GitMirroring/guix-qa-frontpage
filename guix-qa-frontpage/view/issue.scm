@@ -189,7 +189,7 @@ td.bad {
                                         (a (@ (href ,(string-append
                                                       "https://data.qa.guix.gnu.org/revision/"
                                                       (assoc-ref target-job "commit"))))
-                                           "revivion")
+                                           "revision")
                                         ", job "
                                         ,(assoc-ref target-job "state")))))
                             '()))))))))
@@ -349,7 +349,7 @@ td.bad {
                                         (a (@ (href ,(string-append
                                                       "https://data.qa.guix.gnu.org/revision/"
                                                       (assoc-ref target-job "commit"))))
-                                           "revivion")
+                                           "revision")
                                         ", job "
                                         ,(assoc-ref target-job "state")))))
                             '()))))))))
