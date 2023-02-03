@@ -141,7 +141,9 @@
                         branch)
 
          (let ((derivation-changes-url
-                (branch-derivation-changes-url branch)))
+                (branch-derivation-changes-url
+                 branch
+                 #:systems %systems-to-submit-builds-for)))
 
            (if derivation-changes-url
                (let ((derivation-changes
