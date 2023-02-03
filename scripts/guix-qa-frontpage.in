@@ -122,6 +122,7 @@
                             metrics-registry)))
 
       (start-refresh-patch-branches-data-thread database)
+      (start-refresh-non-patch-branches-data-thread database)
 
       (when (assq-ref opts 'submit-builds)
         (start-submit-patch-builds-thread database
