@@ -153,7 +153,7 @@
                                      "derivation_changes"))
                          (alist-delete "derivation_changes"
                                        json-body)))))))
-   #:times 6
+   #:times 1
    #:delay 5))
 
 (define (get-latest-processed-branch-revision branch)
