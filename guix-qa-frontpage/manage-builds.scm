@@ -422,7 +422,7 @@
                                                         build-coordinator
                                                         guix-data-service)
   (define %systems
-    '("x86_64-linux" "aarch64-linux"))
+    '("i686-linux"))
 
   (define (submit-builds)
     (simple-format #t "submitting system test builds\n")
