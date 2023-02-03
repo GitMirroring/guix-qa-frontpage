@@ -117,7 +117,8 @@
            (let ((json-body
                   (json-string->scm (utf8->string body))))
              (if (assoc-ref json-body "error")
-                 #f
+                 (raise-exception
+                  (make-guix-data-service-error json-body))
                  (vector->list
                   (assoc-ref json-body "branches")))))))
    #:times 6
@@ -144,15 +145,22 @@
        (if (eq? (response-code response)
                 404)
            (values #f #f)
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (values #f #f)
-                 (values (vector->list
-                          (assoc-ref json-body
-                                     "derivation_changes"))
-                         (alist-delete "derivation_changes"
-                                       json-body)))))))
+        (let ((json-body
+               (with-exception-handler
+                   (lambda _ #f)
+                 (lambda ()
+                   (json-string->scm (utf8->string body)))
+                 #:unwind? #t)))
+          (if (or (> (response-code response)
+                     400)
+                  (assoc-ref json-body "error"))
+              (raise-exception
+               (make-guix-data-service-error json-body))
+              (values (vector->list
+                       (assoc-ref json-body
+                                  "derivation_changes"))
+                      (alist-delete "derivation_changes"
+                                    json-body)))))))
    #:times 1
    #:delay 5))
 
@@ -192,7 +200,8 @@
            (let ((json-body
                   (json-string->scm (utf8->string body))))
              (if (assoc-ref json-body "error")
-                 #f
+                 (raise-exception
+                  (make-guix-data-service-error json-body))
                  (vector->list
                   (assoc-ref json-body "revisions")))))))
    #:times 6
@@ -216,7 +225,8 @@
            (let ((json-body
                   (json-string->scm (utf8->string body))))
              (if (assoc-ref json-body "error")
-                 #f
+                 (raise-exception
+                  (make-guix-data-service-error json-body))
                  (vector->list
                   (assoc-ref json-body "system_tests")))))))
    #:times 6
