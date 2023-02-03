@@ -571,7 +571,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
             #:ttl 0)))
 
       (n-par-for-each
-       2
+       1
        (lambda (branch)
          (let ((branch-name
                 (assoc-ref branch "name")))
