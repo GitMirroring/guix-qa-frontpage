@@ -121,7 +121,7 @@
             (setup-database (assq-ref opts 'database)
                             metrics-registry)))
 
-      (start-refresh-data-thread database)
+      (start-refresh-patch-branches-data-thread database)
 
       (when (assq-ref opts 'submit-builds)
         (start-submit-patch-builds-thread database

@@ -50,7 +50,7 @@
   #:use-module (guix-qa-frontpage view issue)
   #:export (start-guix-qa-frontpage-web-server
 
-            start-refresh-data-thread))
+            start-refresh-patch-branches-data-thread))
 
 (define (make-controller assets-directory database metrics-registry)
 
@@ -441,7 +441,7 @@ Check if it's already running, or whether another process is using that
 port. Also, the port used can be changed by passing the --port option.\n"
                         port)))))))
 
-(define (start-refresh-data-thread database)
+(define (start-refresh-patch-branches-data-thread database)
   (define number-of-series-to-refresh 250)
 
   (define (refresh-data)
