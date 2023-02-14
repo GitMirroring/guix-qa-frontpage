@@ -217,6 +217,25 @@
    #:times 6
    #:delay 5))
 
+(define* (revision-details-url commit)
+  (simple-format
+   #f
+   "https://data.qa.guix.gnu.org/revision/~A.json"
+   commit))
+
+(define (revision-details url)
+  (let-values (((response body)
+                (http-get (string->uri url))))
+    (let ((json-body
+           (json-string->scm (utf8->string body))))
+      (if (or (> (response-code response)
+                 400)
+              (assoc-ref json-body "error"))
+          (raise-exception
+           (make-guix-data-service-error json-body
+                                         (response-code response)))
+          json-body))))
+
 (define* (revision-system-tests-url commit #:key (system "x86_64-linux"))
   (simple-format
    #f
