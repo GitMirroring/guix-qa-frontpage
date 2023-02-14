@@ -87,7 +87,7 @@
             #f
             (raise-exception exn)))
     (lambda ()
-      (let ((repo (repository-open "guix.git")))
+      (let ((repo (repository-open (%git-repository-location))))
         (oid->string (object-id (revparse-single repo ref)))))
     #:unwind? #t))
 
