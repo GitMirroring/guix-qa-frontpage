@@ -272,7 +272,7 @@
            (series-to-create-branches-for
             (let ((recent-series
                    (take all-patchwork-series
-                         150)))
+                         200)))
               (append
                recent-series
                (filter-map
