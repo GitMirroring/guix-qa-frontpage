@@ -126,7 +126,7 @@
       (start-refresh-patch-branches-data-thread
        database
        #:number-of-series-to-refresh
-       (+ patch-issues-to-show 10))
+       (+ patch-issues-to-show 50))
       (start-refresh-non-patch-branches-data-thread database)
 
       (when (assq-ref opts 'submit-builds)
