@@ -571,8 +571,10 @@ port. Also, the port used can be changed by passing the --port option.\n"
             (lambda ()
               (remove
                (lambda (branch)
-                 (string=? (assoc-ref branch "name")
-                           "master"))
+                 (or (string=? (assoc-ref branch "name")
+                               "master")
+                     (string-prefix? "version-"
+                                     (assoc-ref branch "name"))))
                (list-branches
                 (list-branches-url 2))))
             #:ttl 0)))
