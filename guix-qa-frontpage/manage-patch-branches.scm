@@ -204,7 +204,8 @@
          #:unwind? #t))
      #:remove-after? #t)))
 
-(define (start-manage-patch-branches-thread database)
+(define* (start-manage-patch-branches-thread database
+                                             #:key (series-count 200))
   (define (dig alist . parts)
     (if (pair? alist)
         (match parts
@@ -272,7 +273,7 @@
            (series-to-create-branches-for
             (let ((recent-series
                    (take all-patchwork-series
-                         200)))
+                         series-count)))
               (append
                recent-series
                (filter-map

@@ -26,9 +26,10 @@
     "powerpc64le-linux"
     "i586-gnu"))
 
-(define (start-submit-patch-builds-thread database
-                                          build-coordinator
-                                          guix-data-service)
+(define* (start-submit-patch-builds-thread database
+                                           build-coordinator
+                                           guix-data-service
+                                           #:key (series-count 200))
   (define (priority-for-change change)
     (if (member (assoc-ref change "system")
                 '("x86_64-linux" "aarch64-linux"))
@@ -101,7 +102,7 @@
                                                   #:priority priority-for-change))))
                 (simple-format #t "no derivation changes url for issue ~A\n"
                                issue-number)))))
-       (take series 150))))
+       (take series series-count))))
 
   (call-with-new-thread
    (lambda ()
