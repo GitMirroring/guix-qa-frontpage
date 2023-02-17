@@ -161,5 +161,6 @@
                    data
                    mumi-data)
        (lambda (a b)
+         ;; Sort by issue number
          (> (first a)
             (first b)))))))
