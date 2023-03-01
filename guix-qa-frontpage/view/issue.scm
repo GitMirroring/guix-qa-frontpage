@@ -370,7 +370,11 @@ td.bad {
             ("package-builds" "Package builds")
             ("package-tests" "Package tests")
             ("synopsis-and-description" "Synopsis and description")
-            ("commit-messages" "Commit messages"))))
+            ("commit-messages" "Commit messages")))
+
+       (div
+        (label (@ (for "notes")) "Notes")
+        (textarea (@ (id "notes")))))
 
       (div
        (h3 "Badges (work in progress)")
