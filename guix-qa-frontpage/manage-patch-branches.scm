@@ -223,46 +223,52 @@
     (let ((issue-numbers
            (map string->number
                 (issue-numbers-for-branches))))
-      (with-bare-git-repository
-       (lambda ()
-         (simple-format #t "checking for branches to delete\n")
-         (for-each
-          (lambda (issue-number)
-            (when (or (if (not (mumi-issue-open? issue-number))
-                          (begin (simple-format (current-error-port)
-                                                "Removing ~A, issue closed\n"
-                                                issue-number)
+      (simple-format #t "checking for branches to delete (looking at ~A branches)\n"
+                     (length issue-numbers))
+      (for-each
+       (lambda (issue-number)
+         (when (or (if (not (mumi-issue-open? issue-number))
+                       (begin (simple-format (current-error-port)
+                                             "Removing ~A, issue closed\n"
+                                             issue-number)
+                              #t)
+                       #f)
+                   (let ((base-commit
+                          (assq-ref
+                           (get-issue-branch-base-and-target-refs issue-number)
+                           'base)))
+                     (with-exception-handler
+                         (lambda (exn)
+                           (if (and
+                                (guix-data-service-error? exn)
+                                (= (guix-data-service-error-response-code exn)
+                                   404))
+                               (begin
+                                 (simple-format
+                                  (current-error-port)
+                                  "Removing ~A, base revision (~A) gone\n"
+                                  issue-number
+                                  base-commit)
                                  #t)
-                          #f)
-                      (let ((base-commit
-                             (assq-ref
-                              (get-issue-branch-base-and-target-refs issue-number)
-                              'base)))
-                        (with-exception-handler
-                            (lambda (exn)
-                              (if (and
-                                   (guix-data-service-error? exn)
-                                   (= (guix-data-service-error-response-code exn)
-                                      404))
-                                  (begin
-                                    (simple-format
-                                     (current-error-port)
-                                     "Removing ~A, base revision (~A) gone\n"
-                                     issue-number
-                                     base-commit)
-                                    #t)
-                                  #f))
-                          (lambda ()
-                            (revision-details
-                             (revision-details-url base-commit))
-                            #f)
-                          #:unwind? #t)))
+                               (begin
+                                 (simple-format
+                                  (current-error-port)
+                                  "warning: exception when fetching revision details: ~A\n"
+                                  exn)
+                                 #f)))
+                       (lambda ()
+                         (revision-details
+                          (revision-details-url base-commit))
+                         #f)
+                       #:unwind? #t)))
 
+           (with-bare-git-repository
+            (lambda ()
               (run "git" "push" "patches" "--delete"
                    (simple-format #f "base-for-issue-~A" issue-number))
               (run "git" "push" "patches" "--delete"
-                   (simple-format #f "issue-~A" issue-number))))
-          issue-numbers))))
+                   (simple-format #f "issue-~A" issue-number))))))
+       issue-numbers))
     (simple-format #t "finished checking for branches to delete\n")
 
     (let* ((all-patchwork-series
