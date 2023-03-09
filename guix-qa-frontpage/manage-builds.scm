@@ -44,7 +44,8 @@
                    latest-patchwork-series-by-issue
                    #:ttl 3000)))
 
-      (for-each
+      (n-par-for-each
+       4
        (match-lambda
          ((issue-number . series)
           (simple-format #t
