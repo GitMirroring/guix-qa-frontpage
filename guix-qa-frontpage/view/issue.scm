@@ -11,7 +11,8 @@
 
 (define (issue-view issue-number series mumi-tags
                     comparison-link
-                    derivation-changes
+                    derivation-changes-counts
+                    builds-missing?
                     change-details comparison-details)
 
   (define* (package-derivations-comparison-link system
@@ -235,106 +236,68 @@ td.bad {
         (tbody
          ,@(if (and comparison-details
                     (not (guix-data-service-error? comparison-details))
-                    derivation-changes
-                    (not (builds-missing-for-derivation-changes?
-                          derivation-changes)))
-               (let* ((base-builds
-                       (builds-by-system-excluding-cross-builds
-                        derivation-changes "base"))
-                      (target-builds
-                       (builds-by-system-excluding-cross-builds
-                        derivation-changes "target"))
-
-                      (all-systems
-                       (delete-duplicates
-                        (append (map car base-builds)
-                                (map car target-builds))))
-
-                      (categorised-base-builds-by-system
-                       (categorise-builds all-systems base-builds))
-                      (categorised-target-builds-by-system
-                       (categorise-builds all-systems target-builds)))
-
-                 (if (null? target-builds)
-                     `((tr
-                        (td (@ (colspan 10))
-                            "No package derivation changes"
-                            (br)
-                            (small "(for the following systems: "
-                                   ,@(drop-right
-                                      (append-map
-                                       (lambda (system)
-                                         `((span (@ (style "font-family: monospace;"))
-                                                 ,system)
-                                           ", "))
-                                       %systems-to-submit-builds-for)
-                                      1)
-                                   ")"))))
-                     (map
-                      (match-lambda
-                        ((system . categorised-target-builds)
-                         (let ((categorised-base-builds
-                                (assoc-ref categorised-base-builds-by-system
-                                           system))
-                               (highlighed-common
-                                " "))
-                           (define (count side status)
-                             (length
-                              (assoc-ref
-                               (if (eq? side 'base)
-                                   categorised-base-builds
-                                   categorised-target-builds)
-                               status)))
-
-                           `(tr
-                             (td (@ (class "monospace")) ,system)
-                             ,@(map (lambda (status)
-                                      `(td ,(count 'base status)))
-                                    '(succeeding failing blocked unknown))
-                             (td ,@(if (and (>= (count 'target 'succeeding)
-                                                (count 'base 'succeeding))
-                                            (> (count 'target 'succeeding)
-                                               0))
-                                       `((@ (class "good")))
-                                       '())
-                                 ,(count 'target 'succeeding))
-                             ,(if (> (count 'target 'failing)
-                                     (count 'base 'failing))
-                                  `(td (@ (class "bad"))
-                                       (a (@ (href ,(package-derivations-comparison-link
-                                                     system
-                                                     #:build-change "broken")))
-                                          ,(count 'target 'failing)))
-                                  `(td ,(count 'target 'failing)))
-                             ,(if (> (count 'target 'blocked)
-                                     (count 'base 'blocked))
-                                  `(td (@ (class "bad"))
-                                       ,(count 'target 'blocked))
-                                  `(td ,(count 'target 'blocked)))
-                             ,(if (> (count 'target 'unknown)
-                                     (count 'base 'unknown))
-                                  `(td (@ (class "bad"))
-                                       (a (@ (href ,(package-derivations-comparison-link
-                                                     system
-                                                     #:build-change "unknown")))
-                                          ,(count 'target 'unknown)))
-                                  `(td ,(count 'target 'unknown)))
-                             (td (a (@ (href
-                                        ,(package-derivations-comparison-link system)))
-                                    "View comparison"))))))
-                      (sort
-                       categorised-target-builds-by-system
-                       (lambda (a b)
-                         (< (or (list-index
-                                 (lambda (s)
-                                   (string=? (car a) s))
-                                 %systems-to-submit-builds-for)
-                                10)
-                            (or (list-index
-                                 (lambda (s)
-                                   (string=? (car b) s))
-                                 %systems-to-submit-builds-for)
-                                10)))))))
+                    derivation-changes-counts
+                    (not builds-missing?))
+               (if (null? derivation-changes-counts)
+                   `((tr
+                      (td (@ (colspan 10))
+                          "No package derivation changes"
+                          (br)
+                          (small "(for the following systems: "
+                                 ,@(drop-right
+                                    (append-map
+                                     (lambda (system)
+                                       `((span (@ (style "font-family: monospace;"))
+                                               ,system)
+                                         ", "))
+                                     %systems-to-submit-builds-for)
+                                    1)
+                                 ")"))))
+                   (map
+                    (match-lambda
+                      ((system . counts)
+                       (define (count side status)
+                         (assoc-ref (assoc-ref
+                                     counts
+                                     side)
+                                    status))
+                       `(tr
+                         (td (@ (class "monospace")) ,system)
+                         ,@(map (lambda (status)
+                                  `(td ,(count 'base status)))
+                                '(succeeding failing blocked unknown))
+                         (td ,@(if (and (>= (count 'target 'succeeding)
+                                            (count 'base 'succeeding))
+                                        (> (count 'target 'succeeding)
+                                           0))
+                                   `((@ (class "good")))
+                                   '())
+                             ,(count 'target 'succeeding))
+                         ,(if (> (count 'target 'failing)
+                                 (count 'base 'failing))
+                              `(td (@ (class "bad"))
+                                   (a (@ (href ,(package-derivations-comparison-link
+                                                 system
+                                                 #:build-change "broken")))
+                                      ,(count 'target 'failing)))
+                              `(td ,(count 'target 'failing)))
+                         ,(if (> (count 'target 'blocked)
+                                 (count 'base 'blocked))
+                              `(td (@ (class "bad"))
+                                   ,(count 'target 'blocked))
+                              `(td ,(count 'target 'blocked)))
+                         ,(if (> (count 'target 'unknown)
+                                 (count 'base 'unknown))
+                              `(td (@ (class "bad"))
+                                   (a (@ (href ,(package-derivations-comparison-link
+                                                 system
+                                                 #:build-change "unknown")))
+                                      ,(count 'target 'unknown)))
+                              `(td ,(count 'target 'unknown)))
+                         (td (a (@ (href
+                                    ,(package-derivations-comparison-link system)))
+                                "View comparison")))))
+                    derivation-changes-counts))
                `((tr
                   (td (@ (colspan 10)
                          (class "bad"))
