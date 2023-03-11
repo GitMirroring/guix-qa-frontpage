@@ -20,7 +20,8 @@
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
   #:export (builds-by-system-excluding-cross-builds
-            categorise-builds))
+            categorise-builds
+            derivation-changes-counts))
 
 (define (builds-by-system-excluding-cross-builds derivation-changes side)
   (fold (lambda (package result)
@@ -123,3 +124,52 @@
                 (filter (lambda (system)
                           (not (member system systems)))
                         all-systems)))))
+
+(define (derivation-changes-counts derivation-changes all-systems)
+  (let* ((base-builds
+          (builds-by-system-excluding-cross-builds
+           derivation-changes "base"))
+         (target-builds
+          (builds-by-system-excluding-cross-builds
+           derivation-changes "target"))
+
+         (categorised-base-builds-by-system
+          (categorise-builds all-systems base-builds))
+         (categorised-target-builds-by-system
+          (categorise-builds all-systems target-builds)))
+
+    (if (null? target-builds)
+        '()
+        (map
+         (match-lambda
+           ((system . categorised-target-builds)
+            (let ((categorised-base-builds
+                   (assoc-ref categorised-base-builds-by-system
+                              system)))
+              (cons
+               system
+               (map (lambda (side)
+                      (cons side
+                            (map (lambda (status)
+                                   (cons status
+                                         (length
+                                          (assoc-ref
+                                           (if (eq? side 'base)
+                                               categorised-base-builds
+                                               categorised-target-builds)
+                                           status))))
+                                 '(succeeding failing blocked unknown))))
+                    '(base target))))))
+         (sort
+          categorised-target-builds-by-system
+          (lambda (a b)
+            (< (or (list-index
+                    (lambda (s)
+                      (string=? (car a) s))
+                    all-systems)
+                   10)
+               (or (list-index
+                    (lambda (s)
+                      (string=? (car b) s))
+                    all-systems)
+                   10))))))))
