@@ -447,7 +447,9 @@ port. Also, the port used can be changed by passing the --port option.\n"
            (with-exception-handler
                (lambda (exn)
                  (if (guix-data-service-error? exn)
-                     exn
+                     ;; TODO Return some description this error that can be
+                     ;; cached
+                     #f
                      (raise-exception exn)))
              (lambda ()
                (patch-series-comparison
