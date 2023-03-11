@@ -18,7 +18,6 @@
             guix-data-service-error-response-code
 
             patch-series-derivation-changes-url
-            patch-series-derivation-changes
 
             patch-series-compare-url
             patch-series-comparison
@@ -27,7 +26,7 @@
             list-branches
 
             branch-derivation-changes-url
-            branch-derivation-changes
+            derivation-changes
 
             get-latest-processed-branch-revision
 
@@ -90,30 +89,6 @@
     "")
    "&target=none"
    "&field=builds&limit_results=&all_results=on"))
-
-(define (patch-series-derivation-changes url)
-  (let-values (((response body)
-                (http-get (string->uri url))))
-    (if (eq? (response-code response)
-             404)
-        (values #f #f)
-        (let ((json-body
-               (with-exception-handler
-                   (lambda _ #f)
-                 (lambda ()
-                   (json-string->scm (utf8->string body)))
-                 #:unwind? #t)))
-          (if (or (> (response-code response)
-                     400)
-                  (assoc-ref json-body "error"))
-              (raise-exception
-               (make-guix-data-service-error json-body
-                                             (response-code response)))
-              (values (vector->list
-                       (assoc-ref json-body
-                                  "derivation_changes"))
-                      (alist-delete "derivation_changes"
-                                    json-body)))))))
 
 (define* (patch-series-compare-url base-and-target-refs #:key (json? #t))
   (string-append
@@ -178,7 +153,7 @@
    "&target=none"
    "&field=builds&limit_results=&all_results=on"))
 
-(define (branch-derivation-changes url)
+(define (derivation-changes url)
   (retry-on-error
    (lambda ()
      (let ((json-body
