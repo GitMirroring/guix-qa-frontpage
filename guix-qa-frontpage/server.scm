@@ -407,29 +407,22 @@ port. Also, the port used can be changed by passing the --port option.\n"
            number))
          (derivation-changes-data
           change-details
-          (call-with-values
-              (lambda ()
-                (and
-                 base-and-target-refs
-                 (with-exception-handler
-                     (lambda (exn)
-                       (simple-format
-                        (current-error-port)
-                        "exception fetching derivation changes: ~A\n"
-                        exn)
+          (if base-and-target-refs
+              (with-exception-handler
+                  (lambda (exn)
+                    (simple-format
+                     (current-error-port)
+                     "exception fetching derivation changes: ~A\n"
+                     exn)
 
-                       (values #f #f))
-                   (lambda ()
-                     (derivation-changes
-                      (patch-series-derivation-changes-url
-                       base-and-target-refs
-                       #:systems %systems-to-submit-builds-for)))
-                   #:unwind? #t)))
-            (lambda res
-              (match res
-                ((#f)
-                 (values #f #f))
-                (_ (apply values res))))))
+                    (values #f #f))
+                (lambda ()
+                  (derivation-changes
+                   (patch-series-derivation-changes-url
+                    base-and-target-refs
+                    #:systems %systems-to-submit-builds-for)))
+                #:unwind? #t)
+              (values #f #f)))
          (derivation-changes-counts
           (if derivation-changes-data
               (derivation-changes-counts
