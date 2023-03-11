@@ -539,7 +539,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
                      issue-data
                      #:args
                      (list (car series))
-                     #:ttl 6000)))
+                     #:ttl (/ frequency 2))))
 
                (with-sqlite-cache
                 database
