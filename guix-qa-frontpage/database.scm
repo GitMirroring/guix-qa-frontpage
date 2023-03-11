@@ -119,8 +119,8 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
 
           #:parallelism
           (min (max (current-processor-count)
-                    16)
-               64)
+                    32)
+               128)
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
                                  metrics-registry
