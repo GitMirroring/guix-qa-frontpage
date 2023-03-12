@@ -99,7 +99,7 @@
                                                   target-commit
                                                   #:build-limit
                                                   (* (length %systems-to-submit-builds-for)
-                                                     1500)
+                                                     600)
                                                   #:priority priority-for-change
                                                   #:build-count-priority-penalty
                                                   (lambda (build-count)
