@@ -28,6 +28,21 @@
 
   (layout
    #:title (simple-format #f "Branch ~A" branch)
+   #:head
+   '((style "
+td.good {
+  padding: 0.05rem 0.65rem;
+  font-weight: bold;
+
+  border: 0.3rem dashed green;
+}
+
+td.bad {
+  padding: 0.05rem 0.65rem;
+  font-weight: bold;
+
+  border: 0.3rem dashed red;
+}"))
    #:body
    `((main
       (h2 "Substitute availability")
