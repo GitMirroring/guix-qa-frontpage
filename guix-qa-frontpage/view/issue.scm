@@ -276,10 +276,7 @@ td.bad {
                          ,(if (> (count 'target 'failing)
                                  (count 'base 'failing))
                               `(td (@ (class "bad"))
-                                   (a (@ (href ,(package-derivations-comparison-link
-                                                 system
-                                                 #:build-change "broken")))
-                                      ,(count 'target 'failing)))
+                                   ,(count 'target 'failing))
                               `(td ,(count 'target 'failing)))
                          ,(if (> (count 'target 'blocked)
                                  (count 'base 'blocked))
@@ -289,10 +286,7 @@ td.bad {
                          ,(if (> (count 'target 'unknown)
                                  (count 'base 'unknown))
                               `(td (@ (class "bad"))
-                                   (a (@ (href ,(package-derivations-comparison-link
-                                                 system
-                                                 #:build-change "unknown")))
-                                      ,(count 'target 'unknown)))
+                                   ,(count 'target 'unknown))
                               `(td ,(count 'target 'unknown)))
                          (td (a (@ (href
                                     ,(package-derivations-comparison-link system)))
