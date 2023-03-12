@@ -143,7 +143,7 @@
             (setup-database (assq-ref opts 'database)
                             metrics-registry))
 
-           (patch-issues-to-show 200))
+           (patch-issues-to-show 300))
 
       (start-refresh-patch-branches-data-thread
        database
