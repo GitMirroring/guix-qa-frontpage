@@ -18,17 +18,23 @@
        (a (@ (href "mailto:mail@cbaines.net"))
           "mail@cbaines.net")
        ".")
-      ;; (div (@ (class "row"))
-      ;;      (section
-      ;;       (h2 "branch: master")))
-      ;; (h2 "Branches")
-      ;; (div
-      ;;  (@ (class "row two-element-row"))
-      ;;  (section
-      ;;   (h3 "branch: staging"))
-      ;;  (section
-      ;;   (h3 "branch: staging")))
-      (h2 "Patches")
+      (div
+       (@ (class "row"))
+       (section
+        (a (@ (href "/branch/master"))
+           (h2 "branch: master"))))
+
+      (h2 "Branches")
+      (div
+       (@ (class "row two-element-row"))
+       (section
+        (a (@ (href "/branch/staging"))
+           (h3 "branch: staging")))
+       (section
+        (a (@ (href "/branch/core-updates"))
+           (h3 "branch: core-updates"))))
+
+      (h2 ,(gettext "Patches" "guix-qa-frontpage"))
       (a (@ (href "/patches"))
          "List of issues for patches")
       ;; (div

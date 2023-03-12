@@ -37,7 +37,10 @@
             revision-details-url
 
             revision-system-tests-url
-            revision-system-tests))
+            revision-system-tests
+
+            package-substitute-availability-url
+            package-substitute-availability))
 
 (define-exception-type &guix-data-service-error &error
   make-guix-data-service-error
@@ -254,4 +257,21 @@
                  (vector->list
                   (assoc-ref json-body "system_tests")))))))
    #:times 6
+   #:delay 5))
+
+(define* (package-substitute-availability-url commit)
+  (simple-format
+   #f
+   "https://data.qa.guix.gnu.org/revision/~A/package-substitute-availability.json"
+   commit))
+
+(define (package-substitute-availability url)
+  (retry-on-error
+   (lambda ()
+     (let ((json-body
+            (guix-data-service-request url)))
+       (if json-body
+           (assoc-ref json-body "substitute_servers")
+           #f)))
+   #:times 1
    #:delay 5))
