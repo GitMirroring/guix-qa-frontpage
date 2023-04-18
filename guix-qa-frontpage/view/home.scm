@@ -28,9 +28,6 @@
       (div
        (@ (class "row two-element-row"))
        (section
-        (a (@ (href "/branch/staging"))
-           (h3 "branch: staging")))
-       (section
         (a (@ (href "/branch/core-updates"))
            (h3 "branch: core-updates"))))
 
