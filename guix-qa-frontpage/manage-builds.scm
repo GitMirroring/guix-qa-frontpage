@@ -364,17 +364,12 @@
          submit-single
          build-details))
 
-    ;; TODO Don't currently cancel builds
-    ;; I think this approach has some problems and needs more thinking about.
-    ;;
-    ;; (cancel-builds-not-for-revision
-    ;;  build-coordinator
-    ;;  category-name
-    ;;  category-value
-    ;;  target-commit
-    ;;  build-ids-to-keep-set)
-
-    )
+    (cancel-builds-not-for-revision
+     build-coordinator
+     category-name
+     category-value
+     target-commit
+     build-ids-to-keep-set))
 
   (let loop ((changes
               (append-map! (lambda (package)
