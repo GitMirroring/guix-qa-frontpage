@@ -516,7 +516,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
 
   (define (refresh-data)
     (simple-format (current-error-port)
-                   "refreshing data...\n")
+                   "refreshing patch branches data...\n")
     (let* ((latest-series
             (with-sqlite-cache
              database

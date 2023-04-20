@@ -150,8 +150,11 @@
      (patchwork-patches #:patchwork patchwork))
 
     (let* ((data (hash-map->list cons result))
-           (mumi-data (mumi-bulk-issues
-                       (map first data))))
+           (mumi-data
+            (call-with-delay-logging mumi-bulk-issues
+                                     #:args
+                                     (list
+                                      (map first data)))))
       (sort!
        (filter-map (lambda (data mumi)
                      (if (assq-ref mumi 'open?)
