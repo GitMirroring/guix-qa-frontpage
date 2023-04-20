@@ -160,7 +160,7 @@
           0))
 
     (simple-format #t "submitting branch builds\n")
-    (let ((branches '()))
+    (let ((branches '("core-updates")))
       (for-each
        (lambda (branch)
          (simple-format #t
