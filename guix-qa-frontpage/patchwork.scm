@@ -49,7 +49,8 @@
           #:key patchwork
           (archived? #f)
           (order "-id")
-          (states '("1" "2" "7" "11")))
+          (states '("1" "2" "7" "11"))
+          pages)
   (define (set-uri-scheme uri scheme)
     (string->uri
      (simple-format
@@ -74,16 +75,23 @@
                           states)
                      "&"))))
 
-  (define (make-request uri)
+  (define (make-request uri page-count)
     (let-values (((response body)
-                  (http-request uri
-                                #:decode-body? #f)))
+                  (retry-on-error
+                   (lambda ()
+                     (http-request uri
+                                   #:decode-body? #f))
+                   #:times 2
+                   #:delay 3)))
       (append!
        (vector->list
         (json-string->scm (utf8->string body)))
        (or
-        (and=> (assq-ref (response-headers response)
-                         'link)
+        (and=> (if (and pages
+                        (> page-count pages))
+                   #f
+                   (assq-ref (response-headers response)
+                             'link))
                (lambda (link-header)
                  (and=>
                   (find (lambda (link)
@@ -99,12 +107,11 @@
                        ;; avoid the redirect, modify the URI
                        (set-uri-scheme
                         (assq-ref link-details 'uri)
-                        (uri-scheme uri))))))))
+                        (uri-scheme uri))
+                       (+ 1 page-count)))))))
         '()))))
 
-  (retry-on-error (lambda () (make-request initial-uri))
-                  #:times 10
-                  #:delay 5))
+  (make-request initial-uri 1))
 
 (define* (latest-patchwork-series-by-issue
           #:key patchwork)
@@ -147,7 +154,8 @@
                 issue-number
                 `(,@(vector-ref patch-series 0)
                   ("patches" . (,patch))))))))
-     (patchwork-patches #:patchwork patchwork))
+     (patchwork-patches #:patchwork patchwork
+                        #:pages 10))
 
     (let* ((data (hash-map->list cons result))
            (mumi-data
