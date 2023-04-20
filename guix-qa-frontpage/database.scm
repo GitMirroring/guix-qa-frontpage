@@ -69,11 +69,11 @@
     "
 CREATE TABLE cache (
     key TEXT NOT NULL,
-    version INTEGER NOT NULL,
     timestamp INTEGER NOT NULL,
     data TEXT NOT NULL
 );
-")
+
+CREATE UNIQUE INDEX IF NOT EXISTS cache_idx ON cache (key);")
 
   (sqlite-exec db schema))
 
@@ -370,6 +370,8 @@ DELETE FROM cache WHERE key = :key"
     (call-with-output-string
       (lambda (port)
         (write key port)
+        (display "|" port)
+        (write version port)
         (display ": " port)
         (write args port))))
 
@@ -384,13 +386,12 @@ DELETE FROM cache WHERE key = :key"
                    (sqlite-prepare
                     db
                     "
-SELECT data, timestamp FROM cache WHERE key = :key AND version = :version"
+SELECT data, timestamp FROM cache WHERE key = :key"
                     #:cache? #t)))
 
               (sqlite-bind-arguments
                statement
-               #:key string-key
-               #:version version)
+               #:key string-key)
 
               (let ((result (sqlite-step statement)))
                 (sqlite-reset statement)
@@ -435,8 +436,8 @@ DELETE FROM cache WHERE key = :key"
                         (sqlite-prepare
                          db
                          "
-INSERT INTO cache (key, version, timestamp, data)
-VALUES (:key, :version, :timestamp, :data)"
+INSERT INTO cache (key, timestamp, data)
+VALUES (:key, :timestamp, :data)"
                          #:cache? #t)))
 
                    (sqlite-bind-arguments
@@ -448,7 +449,6 @@ VALUES (:key, :version, :timestamp, :data)"
                    (sqlite-bind-arguments
                     insert-statement
                     #:key string-key
-                    #:version version
                     #:timestamp (time-second (current-time))
                     #:data (call-with-output-string
                              (lambda (port)
