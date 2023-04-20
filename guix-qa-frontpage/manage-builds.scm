@@ -198,7 +198,8 @@
                                                  branch
                                                  derivation-changes-data
                                                  target-commit
-                                                 #:priority priority-for-change))))
+                                                 #:priority priority-for-change
+                                                 #:threads 4))))
                (simple-format #t "no derivation changes url for branch ~A\n"
                               branch))))
        branches)))
@@ -335,24 +336,33 @@
                                      target-commit
                                      #:key build-limit
                                      priority
-                                     (build-count-priority-penalty (const 0)))
+                                     (build-count-priority-penalty (const 0))
+                                     (threads 1))
   (define (submit-builds build-details
                          build-ids-to-keep-set)
-    (for-each
-     (match-lambda
-       ((derivation priority)
-        (submit-build build-coordinator
-                      guix-data-service
-                      derivation
-                      #:priority priority
-                      #:tags
-                      `(((key . category)
-                         (value . package))
-                        ((key . ,category-name)
-                         (value . ,category-value))
-                        ((key . revision)
-                         (value . ,target-commit))))))
-     build-details)
+    (define submit-single
+      (match-lambda
+        ((derivation priority)
+         (submit-build build-coordinator
+                       guix-data-service
+                       derivation
+                       #:priority priority
+                       #:tags
+                       `(((key . category)
+                          (value . package))
+                         ((key . ,category-name)
+                          (value . ,category-value))
+                         ((key . revision)
+                          (value . ,target-commit)))))))
+
+    (if (= threads 1)
+        (for-each
+         submit-single
+         build-details)
+        (n-par-for-each
+         threads
+         submit-single
+         build-details))
 
     ;; TODO Don't currently cancel builds
     ;; I think this approach has some problems and needs more thinking about.
