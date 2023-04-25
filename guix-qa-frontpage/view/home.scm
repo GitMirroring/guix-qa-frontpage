@@ -28,8 +28,11 @@
       (div
        (@ (class "row two-element-row"))
        (section
-        (a (@ (href "/branch/core-updates"))
-           (h3 "branch: core-updates"))))
+        (a (@ (href "/branch/gnome-team"))
+           (h3 "branch: gnome-team")))
+       (section
+        (a (@ (href "/branch/rust-team"))
+           (h3 "branch: rust-team"))))
 
       (h2 ,(gettext "Patches" "guix-qa-frontpage"))
       (a (@ (href "/patches"))
