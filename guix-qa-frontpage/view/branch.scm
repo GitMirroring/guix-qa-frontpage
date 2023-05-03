@@ -91,8 +91,12 @@ td.bad {
                                              #f "background-color: ~A;" color)
                                             ""))))
                             ,symbol))))
-                  (vector->list
-                   (assoc-ref details "availability"))))))
+                  (filter
+                   (lambda (details)
+                     (string-null?
+                      (assoc-ref details "target")))
+                   (vector->list
+                    (assoc-ref details "availability")))))))
           (vector->list substitute-availability)))
 
       (h2 "Packages")
@@ -234,6 +238,10 @@ td.bad {
                                              #f "background-color: ~A;" color)
                                             ""))))
                             ,symbol))))
-                  (vector->list
-                   (assoc-ref details "availability"))))))
+                  (filter
+                   (lambda (details)
+                     (string-null?
+                      (assoc-ref details "target")))
+                   (vector->list
+                    (assoc-ref details "availability")))))))
           (vector->list substitute-availability)))))))
