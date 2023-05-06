@@ -199,7 +199,8 @@
           database
           #:number-of-series-to-refresh
           (+ patch-issues-to-show 50))
-         (start-refresh-non-patch-branches-data-thread database)
+         (start-refresh-non-patch-branches-data-thread database
+                                                       metrics-registry)
 
          (when (assq-ref opts 'submit-builds)
            (start-submit-patch-builds-thread database
