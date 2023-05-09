@@ -12,11 +12,11 @@
        "This service is in the very early stages of development. "
        (br)
        "Find the code in "
-       (a (@ (href "https://git.cbaines.net/guix/qa-frontpage/"))
+       (a (@ (href "https://git.savannah.gnu.org/cgit/guix/qa-frontpage.git/"))
           "this git repository")
        " and send patches to "
-       (a (@ (href "mailto:mail@cbaines.net"))
-          "mail@cbaines.net")
+       (a (@ (href "mailto:guix-devel@gnu.org"))
+          "guix-devel@gnu.org")
        ".")
       (div
        (@ (class "row"))
