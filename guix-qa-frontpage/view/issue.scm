@@ -236,8 +236,7 @@ td.bad {
         (tbody
          ,@(if (and comparison-details
                     (not (guix-data-service-error? comparison-details))
-                    derivation-changes-counts
-                    (not builds-missing?))
+                    derivation-changes-counts)
                (if (null? derivation-changes-counts)
                    `((tr
                       (td (@ (colspan 10))
