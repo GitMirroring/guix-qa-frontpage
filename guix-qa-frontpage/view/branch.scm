@@ -69,7 +69,7 @@ td.bad {
                            (color
                             (cond ((> ratio 0.80) "green")
                                   ((< ratio 0.50) "red")
-                                  (else #f)))
+                                  (else           "orange")))
                            (symbol
                             (cond ((> ratio 0.80)
                                    '(*ENTITY* "#9788"))
