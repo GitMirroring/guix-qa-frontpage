@@ -21,7 +21,8 @@
 
             get-commit
 
-            get-git-branch-head-committer-date))
+            get-git-branch-head-committer-date
+            get-git-merge-base))
 
 (define %git-repository-location
   (make-parameter #f))
@@ -106,5 +107,22 @@
                    #f
                    (string->date (first lines)
                                  "~Y-~m-~d ~H:~M:~S ~z")))
+             (loop (read-line pipe)
+                   (cons line lines))))))))
+
+(define (get-git-merge-base a b)
+  (with-bare-git-repository
+   (lambda ()
+     (let ((pipe (open-pipe* OPEN_READ
+                             "git" "merge-base" a b)))
+       (let loop ((line (read-line pipe))
+                  (lines '()))
+         (if (eof-object? line)
+             (begin
+               (close-pipe pipe)
+
+               (if (null? lines)
+                   #f
+                   (first lines)))
              (loop (read-line pipe)
                    (cons line lines))))))))
