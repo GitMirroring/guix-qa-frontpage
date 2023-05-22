@@ -9,7 +9,7 @@
   #:use-module (rnrs bytevectors)
   #:use-module (zlib)
   #:use-module (json)
-  #:use-module (guix-build-coordinator utils)
+  #:use-module ((guix-build-coordinator utils) #:select (retry-on-error))
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (&guix-data-service-error
@@ -17,16 +17,14 @@
             guix-data-service-error-response-body
             guix-data-service-error-response-code
 
-            patch-series-derivation-changes-url
+            revision-derivation-changes-url
+            revision-derivation-changes
 
-            patch-series-compare-url
-            patch-series-comparison
+            revision-comparison-url
+            revision-comparison
 
             list-branches-url
             list-branches
-
-            branch-derivation-changes-url
-            derivation-changes
 
             get-latest-processed-branch-revision
 
@@ -48,39 +46,47 @@
   (response-body guix-data-service-error-response-body)
   (response-code guix-data-service-error-response-code))
 
-(define (guix-data-service-request url)
-  (let-values (((response body)
-                (http-get (string->uri url)
-                          #:headers
-                          '((accept-encoding . ((1 . "gzip"))))
-                          #:streaming? #t)))
-    (if (eq? (response-code response)
-             404)
-        #f
-        (let ((json-body
-               (with-exception-handler
-                   (lambda _ #f)
-                 (lambda ()
-                   (match (response-content-encoding response)
-                     (('gzip)
-                      (call-with-zlib-input-port
-                       body
-                       json->scm
-                       #:format 'gzip))
-                     (_
-                      (json->scm body))))
-                 #:unwind? #t)))
-          (if (or (> (response-code response)
-                     400)
-                  (not json-body)
-                  (assoc-ref json-body "error"))
-              (raise-exception
-               (make-guix-data-service-error json-body
-                                             (response-code response)))
-              (values json-body
-                      response))))))
+(define* (guix-data-service-request url #:key (retry-times 1) (retry-delay 5))
+  (retry-on-error
+   (lambda ()
+     (let-values (((response body)
+                   (http-get (string->uri url)
+                             #:headers
+                             '((accept-encoding . ((1 . "gzip"))))
+                             #:streaming? #t)))
+       (if (eq? (response-code response)
+                404)
+           #f
+           (let ((json-body
+                  (with-exception-handler
+                      (lambda _ #f)
+                    (lambda ()
+                      (match (response-content-encoding response)
+                        (('gzip)
+                         (call-with-zlib-input-port
+                          body
+                          json->scm
+                          #:format 'gzip))
+                        (_
+                         (json->scm body))))
+                    #:unwind? #t)))
+             (if (or (> (response-code response)
+                        400)
+                     (not json-body)
+                     (assoc-ref json-body "error"))
+                 (raise-exception
+                  (make-guix-data-service-error json-body
+                                                (response-code response)))
+                 (values json-body
+                         response))))))
+   #:times retry-times
+   #:delay retry-delay
+   #:ignore (lambda (exn)
+              (and (guix-data-service-error? exn)
+                   (< (guix-data-service-error-response-code exn)
+                      500)))))
 
-(define* (patch-series-derivation-changes-url base-and-target-refs #:key systems)
+(define* (revision-derivation-changes-url base-and-target-refs #:key systems)
   (string-append
    "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
    "base_commit=" (assq-ref base-and-target-refs 'base)
@@ -93,7 +99,18 @@
    "&target=none"
    "&field=builds&limit_results=&all_results=on"))
 
-(define* (patch-series-compare-url base-and-target-refs #:key (json? #t))
+(define (revision-derivation-changes url)
+  (let ((json-body
+         (guix-data-service-request url)))
+    (if json-body
+        (values (vector->list
+                 (assoc-ref json-body
+                            "derivation_changes"))
+                (alist-delete "derivation_changes"
+                              json-body))
+        (values #f #f))))
+
+(define* (revision-comparison-url base-and-target-refs #:key (json? #t))
   (string-append
    "https://data.qa.guix.gnu.org/compare"
    (if json? ".json" "")
@@ -101,93 +118,30 @@
    "base_commit=" (assq-ref base-and-target-refs 'base)
    "&target_commit=" (assq-ref base-and-target-refs 'target)))
 
-(define (patch-series-comparison url)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url))))
-       (if (eq? (response-code response)
-                404)
-           #f
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (raise-exception
-                  (make-guix-data-service-error json-body
-                                                (response-code response)))
-                 json-body)))))
-   #:times 6
-   #:delay 5
-   #:ignore guix-data-service-error?))
+(define (revision-comparison url)
+  (guix-data-service-request url))
 
 (define (list-branches-url repository-id)
   (simple-format #f "https://data.qa.guix.gnu.org/repository/~A.json"
                  repository-id))
 
 (define (list-branches url)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url))))
-       (if (eq? (response-code response)
-                404)
-           #f
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (raise-exception
-                  (make-guix-data-service-error json-body
-                                                (response-code response)))
-                 (vector->list
-                  (assoc-ref json-body "branches")))))))
-   #:times 6
-   #:delay 5))
-
-(define* (branch-derivation-changes-url branch #:key systems)
-  (string-append
-   "https://data.qa.guix.gnu.org/compare-by-datetime/package-derivations.json?"
-   "base_branch=master"
-   "&target_branch=" branch
-   (string-join
-    (map (lambda (system)
-           (simple-format #f "&system=~A" system))
-         (or systems '()))
-    "")
-   "&target=none"
-   "&field=builds&limit_results=&all_results=on"))
-
-(define (derivation-changes url)
-  (retry-on-error
-   (lambda ()
-     (let ((json-body
-            (guix-data-service-request url)))
-       (if json-body
-           (values (vector->list
-                    (assoc-ref json-body
-                               "derivation_changes"))
-                   (alist-delete "derivation_changes"
-                                 json-body))
-           (values #f #f))))
-   #:times 1
-   #:delay 5))
+  (let ((json-body
+         (guix-data-service-request url)))
+    (vector->list
+     (assoc-ref json-body "branches"))))
 
 (define (get-latest-processed-branch-revision branch)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri
-                              (string-append
-                               "https://data.qa.guix.gnu.org"
-                               "/repository/2"
-                               "/branch/" branch
-                               "/latest-processed-revision.json")))))
-       (let ((json-body
-              (json-string->scm (utf8->string body))))
-         (assoc-ref
-          (assoc-ref json-body "revision")
-          "commit"))))
-   #:times 5
-   #:delay 5))
+  (let ((json-body
+         (guix-data-service-request
+          (string-append
+           "https://data.qa.guix.gnu.org"
+           "/repository/2"
+           "/branch/" branch
+           "/latest-processed-revision.json"))))
+    (assoc-ref
+     (assoc-ref json-body "revision")
+     "commit")))
 
 (define (branch-revisions-url repository-id branch-name)
   (simple-format
@@ -197,23 +151,10 @@
    branch-name))
 
 (define (branch-revisions url)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url))))
-       (if (eq? (response-code response)
-                404)
-           #f
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (raise-exception
-                  (make-guix-data-service-error json-body
-                                                (response-code response)))
-                 (vector->list
-                  (assoc-ref json-body "revisions")))))))
-   #:times 6
-   #:delay 5))
+  (let ((json-body
+         (guix-data-service-request url)))
+    (vector->list
+     (assoc-ref json-body "revisions"))))
 
 (define* (revision-details-url commit)
   (simple-format
@@ -222,17 +163,7 @@
    commit))
 
 (define (revision-details url)
-  (let-values (((response body)
-                (http-get (string->uri url))))
-    (let ((json-body
-           (json-string->scm (utf8->string body))))
-      (if (or (> (response-code response)
-                 400)
-              (assoc-ref json-body "error"))
-          (raise-exception
-           (make-guix-data-service-error json-body
-                                         (response-code response)))
-          json-body))))
+  (guix-data-service-request url))
 
 (define* (revision-system-tests-url commit #:key (system "x86_64-linux"))
   (simple-format
@@ -242,22 +173,10 @@
    system))
 
 (define (revision-system-tests url)
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url))))
-       (if (eq? (response-code response)
-                404)
-           #f
-           (let ((json-body
-                  (json-string->scm (utf8->string body))))
-             (if (assoc-ref json-body "error")
-                 (raise-exception
-                  (make-guix-data-service-error json-body))
-                 (vector->list
-                  (assoc-ref json-body "system_tests")))))))
-   #:times 6
-   #:delay 5))
+  (let ((json-body
+         (guix-data-service-request url)))
+    (vector->list
+     (assoc-ref json-body "system_tests"))))
 
 (define* (package-substitute-availability-url commit)
   (simple-format
@@ -266,12 +185,8 @@
    commit))
 
 (define (package-substitute-availability url)
-  (retry-on-error
-   (lambda ()
-     (let ((json-body
-            (guix-data-service-request url)))
-       (if json-body
-           (assoc-ref json-body "substitute_servers")
-           #f)))
-   #:times 1
-   #:delay 5))
+  (let ((json-body
+         (guix-data-service-request url)))
+    (if json-body
+        (assoc-ref json-body "substitute_servers")
+        #f)))

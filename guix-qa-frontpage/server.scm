@@ -117,7 +117,7 @@
           #:sxml
           (master-branch-view substitute-availability))))
       (('GET "branch" branch)
-       (let ((change-details
+       (let ((revisions
               derivation-changes-counts
               substitute-availability
               (with-sqlite-cache
@@ -130,7 +130,7 @@
          (render-html
           #:sxml
           (branch-view branch
-                       change-details
+                       revisions
                        derivation-changes-counts
                        substitute-availability))))
       (('GET "patches")
@@ -346,7 +346,7 @@
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
                                    (and base-and-target-refs
-                                        (patch-series-compare-url
+                                        (revision-comparison-url
                                          base-and-target-refs
                                          #:json? #f))
                                    derivation-changes-counts
@@ -429,8 +429,8 @@ port. Also, the port used can be changed by passing the --port option.\n"
 
                     (values #f #f))
                 (lambda ()
-                  (derivation-changes
-                   (patch-series-derivation-changes-url
+                  (revision-derivation-changes
+                   (revision-derivation-changes-url
                     base-and-target-refs
                     #:systems %systems-to-submit-builds-for)))
                 #:unwind? #t)
@@ -457,8 +457,8 @@ port. Also, the port used can be changed by passing the --port option.\n"
                      #f
                      (raise-exception exn)))
              (lambda ()
-               (patch-series-comparison
-                (patch-series-compare-url
+               (revision-comparison
+                (revision-comparison-url
                  base-and-target-refs)))
              #:unwind? #t))))
 
@@ -470,32 +470,68 @@ port. Also, the port used can be changed by passing the --port option.\n"
      comparison-details)))
 
 (define* (branch-data branch-name)
-  (let* ((derivation-changes-data
-          change-details
-          (derivation-changes
-           (branch-derivation-changes-url
-            branch-name
-            #:systems %systems-to-submit-builds-for)))
+  (let* ((branch-commit
+          (get-commit
+           (string-append "origin/" branch-name)))
+         (merge-base
+          (get-git-merge-base
+           (get-commit "origin/master")
+           branch-commit))
+
+         (revisions
+          `((base   . ,merge-base)
+            (target . ,branch-commit)))
 
          (derivation-changes-counts
-          (derivation-changes-counts
-           derivation-changes-data
-           %systems-to-submit-builds-for))
+          (with-exception-handler
+              (lambda (exn)
+                (if (guix-data-service-error? exn)
+                    `((exception . guix-data-service-invalid-parameters)
+                      (invalid_query_parameters
+                       .
+                       ,(filter-map
+                         (match-lambda
+                           ((param . val)
+                            (and=>
+                             (assoc-ref val "invalid")
+                             (lambda (reason)
+                               (cons
+                                param
+                                ;; Convert the HTML error messages to something
+                                ;; easier to handle
+                                (cond
+                                 ((string-contains reason
+                                                   "failed to process revision")
+                                  'failed-to-process-revision)
+                                 ((string-contains reason
+                                                   "yet to process revision")
+                                  'yet-to-process-revision)
+                                 (else
+                                  reason)))))))
+                         (assoc-ref
+                          (guix-data-service-error-response-body exn)
+                          "query_parameters"))))
+                    `((exception . ,(simple-format #f "~A" exn)))))
+            (lambda ()
+              (let ((derivation-changes-data
+                     change-details
+                     (revision-derivation-changes
+                      (revision-derivation-changes-url
+                       revisions
+                       #:systems %systems-to-submit-builds-for))))
 
-         (target-commit
-          (assoc-ref
-           (assoc-ref
-            (assoc-ref change-details "revisions")
-            "target")
-           "commit"))
+                (derivation-changes-counts
+                 derivation-changes-data
+                 %systems-to-submit-builds-for)))
+            #:unwind? #t))
 
          (substitute-availability
           (package-substitute-availability
            (package-substitute-availability-url
-            target-commit))))
+            branch-commit))))
 
     (values
-     change-details
+     revisions
      derivation-changes-counts
      substitute-availability)))
 
@@ -699,20 +735,24 @@ port. Also, the port used can be changed by passing the --port option.\n"
 
                  #f)
              (lambda ()
-               (let ((change-details
-                      derivation-change-counts
-                      substitute-availability
-                      (with-sqlite-cache
-                       database
-                       'branch-data
-                       branch-data
-                       #:args
-                       (list branch-name)
-                       #:ttl (/ frequency 2))))
+               (with-throw-handler #t
+                 (lambda ()
+                   (let ((revisions
+                          derivation-change-counts
+                          substitute-availability
+                          (with-sqlite-cache
+                           database
+                           'branch-data
+                           branch-data
+                           #:args
+                           (list branch-name)
+                           #:ttl (/ frequency 2))))
 
-                 (update-branch-substitute-availability-metrics
-                  branch-name
-                  substitute-availability)))
+                     (update-branch-substitute-availability-metrics
+                      branch-name
+                      substitute-availability)))
+                 (lambda _
+                   (backtrace))))
              #:unwind? #t))
          #t)
        branches))
