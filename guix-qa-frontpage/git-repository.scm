@@ -34,13 +34,13 @@
 (define (ensure-repository-exists!)
   (monitor
    (unless (file-exists? (%git-repository-location))
-     (invoke "git" "clone"
-             "--bare"
-             "https://git.savannah.gnu.org/git/guix.git"
+     (invoke "git" "init" "--bare"
              (%git-repository-location))
 
      (guix.git-excursion
       (lambda ()
+        (invoke "git" "remote" "add" "origin"
+                "https://git.savannah.gnu.org/git/guix.git")
         (invoke "git" "remote" "add" "patches"
                 "git@git.guix-patches.cbaines.net:guix-patches")
 
