@@ -222,7 +222,10 @@
   (define (perform-pass)
     (let ((issue-numbers
            (map string->number
-                (issue-numbers-for-branches))))
+                (issue-numbers-for-branches)))
+          (latest-master-revision
+           (get-latest-processed-branch-revision "master")))
+
       (simple-format #t "checking for branches to delete (looking at ~A branches)\n"
                      (length issue-numbers))
       (for-each
@@ -239,10 +242,14 @@
                            'base)))
                      (with-exception-handler
                          (lambda (exn)
-                           (if (and
-                                (guix-data-service-error? exn)
-                                (= (guix-data-service-error-response-code exn)
-                                   404))
+                           (if (and (guix-data-service-error? exn)
+                                    (and=>
+                                     (dig
+                                      (guix-data-service-error-response-body exn)
+                                      "query_parameters" "base_commit"
+                                      "invalid")
+                                     (lambda (invalid)
+                                       (string=? invalid "unknown commit"))))
                                (begin
                                  (simple-format
                                   (current-error-port)
@@ -257,9 +264,25 @@
                                   exn)
                                  #f)))
                        (lambda ()
-                         (revision-details
-                          (revision-details-url base-commit))
-                         #f)
+                         (let ((derivation-change-count
+                                (length
+                                 (revision-derivation-changes
+                                  (revision-derivation-changes-url
+                                   `((base   . ,base-commit)
+                                     (target . ,latest-master-revision))
+                                   ;; TODO: Maybe do something smarter here?
+                                   #:systems '("x86_64-linux"))))))
+                           (if (> derivation-change-count 10000)
+                               (begin
+                                 (simple-format
+                                  (current-error-port)
+                                  "Removing ~A, ~A derivation changes between base (~A) and latest master revision (~A)\n"
+                                  issue-number
+                                  derivation-change-count
+                                  base-commit
+                                  latest-master-revision)
+                                 #t)
+                               #f)))
                        #:unwind? #t)))
 
            (with-bare-git-repository
