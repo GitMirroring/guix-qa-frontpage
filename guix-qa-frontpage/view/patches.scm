@@ -17,10 +17,10 @@ will appear first.")
                 (null? systems-with-low-substitute-availability))
             '()
             `((p (@ (style "text-align: center; font-weight: bold;"))
-                 "Builds for new patch series suspended as low "
+                 "Builds for new patch series suspended as "
                  (a (@ (href "/branch/master"))
                     "master branch substitute availability")
-                 " for: "
+                 " is low for: "
                  ,@(append-map
                     (lambda (system)
                       `((span (@ (style "font-family: monospace;"))
