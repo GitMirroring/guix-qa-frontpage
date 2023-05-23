@@ -181,13 +181,26 @@
                           #t)
                          (else
                           (< (first a)
-                             (first b))))))))))
+                             (first b)))))))))
+              (master-branch-substitute-availability
+               (with-sqlite-cache
+                database
+                'master-branch-data
+                master-branch-data
+                #:ttl 6000))
+              (systems-with-low-substitute-availability
+               (get-systems-with-low-substitute-availability
+                master-branch-substitute-availability
+                (delete "i586-gnu"
+                        %systems-to-submit-builds-for
+                        string=?))))
          (render-html
           #:sxml
           (patches-view (if (> (length sorted-latest-series)
                                patch-issues-to-show)
                             (take sorted-latest-series patch-issues-to-show)
-                            sorted-latest-series)))))
+                            sorted-latest-series)
+                        systems-with-low-substitute-availability))))
       (('GET "issue" (? (lambda (s) (string-suffix? ".svg" s)) number.svg))
        (let* ((number
                (string->number (car (string-split number.svg #\.))))
