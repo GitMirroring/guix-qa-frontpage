@@ -8,6 +8,7 @@
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-build-coordinator client-communication)
   #:use-module (guix-qa-frontpage database)
+  #:use-module (guix-qa-frontpage branch)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage guix-data-service)

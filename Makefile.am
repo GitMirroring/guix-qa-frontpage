@@ -32,6 +32,7 @@ SOURCES =									\
   guix-qa-frontpage/database.scm						\
   guix-qa-frontpage/patchwork.scm						\
   guix-qa-frontpage/guix-data-service.scm					\
+  guix-qa-frontpage/branch.scm							\
   guix-qa-frontpage/issue.scm							\
   guix-qa-frontpage/mumi.scm							\
   guix-qa-frontpage/derivation-changes.scm					\

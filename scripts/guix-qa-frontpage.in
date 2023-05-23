@@ -33,6 +33,7 @@
              (guix pki)
              (prometheus)
              (guix-qa-frontpage database)
+             (guix-qa-frontpage branch)
              (guix-qa-frontpage manage-builds)
              (guix-qa-frontpage git-repository)
              (guix-qa-frontpage manage-patch-branches)
