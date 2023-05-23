@@ -8,6 +8,7 @@
   #:use-module (guix-build-coordinator client-communication)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (%systems-to-submit-builds-for
@@ -47,7 +48,7 @@
          (and=>
           (get-issue-branch-base-and-target-refs issue-number)
           (lambda (base-and-target-refs)
-            (patch-series-derivation-changes-url
+            (revision-derivation-changes-url
              base-and-target-refs
              #:systems %systems-to-submit-builds-for)))))
 
@@ -67,7 +68,7 @@
                    (with-sqlite-cache
                     database
                     'derivation-changes
-                    derivation-changes
+                    revision-derivation-changes
                     #:args
                     (list derivation-changes-url)
                     #:ttl (* 60 20)))
@@ -171,10 +172,22 @@
                  "considering submitting builds for branch ~A\n"
                  branch)
 
-  (let ((derivation-changes-url
-         (branch-derivation-changes-url
-          branch
-          #:systems systems)))
+  (let* ((branch-commit
+          (get-commit
+           (string-append "origin/" branch)))
+         (merge-base
+          (get-git-merge-base
+           (get-commit "origin/master")
+           branch-commit))
+
+         (revisions
+          `((base   . ,merge-base)
+            (target . ,branch-commit)))
+
+         (derivation-changes-url
+          (revision-derivation-changes-url
+           revisions
+           #:systems %systems-to-submit-builds-for)))
 
     (if derivation-changes-url
         (let ((derivation-changes-data
@@ -182,7 +195,7 @@
                (with-sqlite-cache
                 database
                 'branch-derivation-changes
-                derivation-changes
+                revision-derivation-changes
                 #:args
                 (list derivation-changes-url)
                 #:ttl 0)))
