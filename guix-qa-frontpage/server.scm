@@ -76,8 +76,14 @@
 
     (match method-and-path-components
       (('GET)
-       (render-html
-        #:sxml (home)))
+       (let ((branches
+              (with-sqlite-cache
+               database
+               'list-non-master-branches
+               list-non-master-branches
+               #:ttl 0)))
+         (render-html
+          #:sxml (home branches))))
       (('GET "assets" rest ...)
        (or (handle-static-assets (string-join rest "/")
                                  (request-headers request))
