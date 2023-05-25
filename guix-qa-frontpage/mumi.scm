@@ -25,6 +25,8 @@
                 #:select (retry-on-error))
   #:export (mumi-search-issues
 
+            mumi-issue-blocking-info
+
             mumi-issue-tags
             mumi-issue-open?
 
@@ -45,6 +47,12 @@
         (assoc-ref response
                    "issues")))
     #:unwind? #t))
+
+(define (mumi-issue-blocking-info number)
+  (let ((response
+         (graphql-http-get "https://issues.guix.gnu.org/graphql"
+                           `(document (query (#(issue #:number ,number) blockedby blocks))))))
+    (cdr (first response))))
 
 (define (mumi-issue-tags number)
   (with-exception-handler
