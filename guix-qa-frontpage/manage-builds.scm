@@ -243,14 +243,21 @@
                                            guix-data-service)
   (define (submit-builds)
     (simple-format #t "submitting branch builds\n")
-    (let ((branches '()))
+    (let ((branches
+           (take (with-sqlite-cache
+                  database
+                  'list-non-master-branches
+                  list-non-master-branches
+                  #:ttl 0)
+                 1)))
       (for-each
-       (lambda (branch)
-         (submit-builds-for-branch
-          database
-          build-coordinator
-          guix-data-service
-          branch))
+       (match-lambda
+         ((branch . details)
+          (submit-builds-for-branch
+           database
+           build-coordinator
+           guix-data-service
+           branch)))
        branches)))
 
   (call-with-new-thread
