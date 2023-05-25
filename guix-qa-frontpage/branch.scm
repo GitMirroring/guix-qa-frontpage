@@ -51,9 +51,14 @@
     (map
      (lambda (issue)
        (let ((branch (issue-title->branch
-                      (assoc-ref issue "title"))))
+                      (assoc-ref issue "title")))
+             (issue-number
+              (assoc-ref issue "number")))
          (cons branch
-               `(("issue_number" . ,(assoc-ref issue "number"))))))
+               `(("issue_number" . ,issue-number)
+                 ("issue_date" . ,(assoc-ref issue "date"))))))
+                 ;; TODO: Mumi doesn't expose this yet
+                 ;; ,@(mumi-issue-blocking-info issue-number)))))
      (vector->list
       (mumi-search-issues
        ;; TODO: Finalise this
@@ -79,7 +84,18 @@
     (stable-sort
      branches
      (lambda (a b)
-       (not (assoc-ref (cdr b) "issue_number"))))))
+       (let ((a-has-issue
+              (->bool (assoc-ref (cdr a) "issue_number")))
+             (b-has-issue
+              (->bool (assoc-ref (cdr b) "issue_number"))))
+         (if (and a-has-issue b-has-issue)
+             ;; TODO: Sort by blocking info
+             (let ((a-date
+                    (assoc-ref (cdr a) "issue_date"))
+                   (b-date
+                    (assoc-ref (cdr b) "issue_date")))
+               (string<? a-date b-date))
+             a-has-issue))))))
 
 (define* (branch-data branch-name)
   (let* ((branch-commit
