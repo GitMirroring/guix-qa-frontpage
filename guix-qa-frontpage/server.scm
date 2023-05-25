@@ -93,7 +93,7 @@
                database
                'list-non-master-branches
                list-non-master-branches
-               #:ttl 0)))
+               #:ttl 300)))
          (render-html
           #:sxml (home branches))))
       (('GET "assets" rest ...)
