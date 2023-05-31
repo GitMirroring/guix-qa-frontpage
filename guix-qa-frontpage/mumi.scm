@@ -27,7 +27,6 @@
 
             mumi-issue-blocking-info
 
-            mumi-issue-tags
             mumi-issue-open?
 
             mumi-bulk-issues))
@@ -53,23 +52,6 @@
          (graphql-http-get "https://issues.guix.gnu.org/graphql"
                            `(document (query (#(issue #:number ,number) blockedby blocks))))))
     (cdr (first response))))
-
-(define (mumi-issue-tags number)
-  (with-exception-handler
-      (lambda (exn)
-        (simple-format
-         (current-error-port)
-         "exception when fetching issue tags: ~A\n"
-         exn)
-        #f)
-    (lambda ()
-      (let ((response
-             (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                               `(document (query (#(issue #:number ,number) tags))))))
-        (vector->list
-         (assoc-ref (cdr (first response))
-                    "tags"))))
-    #:unwind? #t))
 
 (define (mumi-issue-open? number)
   (let ((response
