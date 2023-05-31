@@ -157,7 +157,7 @@
                 database
                 'latest-patchwork-series-by-issue
                 latest-patchwork-series-by-issue
-                #:ttl 1200))
+                #:ttl 1800))
               (latest-series-with-overall-statuses
                (map
                 (lambda (series)
@@ -356,7 +356,7 @@
                                 database
                                 'latest-patchwork-series-by-issue
                                 latest-patchwork-series-by-issue
-                                #:ttl 1200)
+                                #:ttl 1800)
                                (string->number number))))
          (if series
              (let* ((base-and-target-refs
@@ -517,7 +517,7 @@ port. Also, the port used can be changed by passing the --port option.\n"
           #:key
           (number-of-series-to-refresh 250))
   (define frequency
-    (* 10 60))
+    (* 15 60))
 
   (define (refresh-data)
     (simple-format (current-error-port)

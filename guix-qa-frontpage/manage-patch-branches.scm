@@ -303,7 +303,11 @@
     (simple-format #t "finished checking for branches to delete\n")
 
     (let* ((all-patchwork-series
-            (latest-patchwork-series-by-issue))
+            (with-sqlite-cache
+             database
+             'latest-patchwork-series-by-issue
+             latest-patchwork-series-by-issue
+             #:ttl 120))
            (issue-numbers
             (map string->number
                  (issue-numbers-for-branches)))
