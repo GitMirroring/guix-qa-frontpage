@@ -308,7 +308,7 @@
 
 (define (for-each-build build-coordinator proc . criteria)
   (define (process-batch)
-    (stream-for-each
+    (stream-fold
      (lambda (build result)
        (proc build)
        (+1 result))
