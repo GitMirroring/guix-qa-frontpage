@@ -138,6 +138,7 @@
        (let ((revisions
               derivation-changes-counts
               substitute-availability
+              up-to-date-with-master
               (with-sqlite-cache
                database
                'branch-data
@@ -150,7 +151,8 @@
           (branch-view branch
                        revisions
                        derivation-changes-counts
-                       substitute-availability))))
+                       substitute-availability
+                       up-to-date-with-master))))
       (('GET "patches")
        (let* ((latest-series
                (with-sqlite-cache

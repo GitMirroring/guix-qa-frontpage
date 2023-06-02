@@ -110,6 +110,17 @@
           `((base   . ,merge-base)
             (target . ,branch-commit)))
 
+         (up-to-date-with-master?
+          (let ((changes
+                 (length
+                  (revision-derivation-changes
+                   (revision-derivation-changes-url
+                    revisions
+                    ;; TODO: Maybe do something smarter here?
+                    #:systems '("x86_64-linux"))))))
+            `((up-to-date? . ,(< changes 3000))
+              (changes     . ,changes))))
+
          (derivation-changes-counts
           (with-exception-handler
               (lambda (exn)
@@ -161,7 +172,8 @@
     (values
      revisions
      derivation-changes-counts
-     substitute-availability)))
+     substitute-availability
+     up-to-date-with-master?)))
 
 (define* (master-branch-data)
   (let* ((substitute-availability
