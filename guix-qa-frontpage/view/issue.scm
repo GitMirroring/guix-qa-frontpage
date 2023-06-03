@@ -201,8 +201,13 @@ td.bad {
 
        ,@(if (or (not builds-missing?)
                  (eq? #f systems-with-low-substitute-availability)
-                 (null? systems-with-low-substitute-availability))
+                 (null? systems-with-low-substitute-availability)
+                 (not comparison-details)
+                 (guix-data-service-error? comparison-details)
+                 (null? derivation-changes-counts))
              '()
+             ;; TODO: Only show (and apply) this if it relates to these
+             ;; changes. So just look at the systems relevant to the changes.
              `((p (@ (style ,(string-join
                               '("text-align: center;"
                                 "font-weight: bold;"
