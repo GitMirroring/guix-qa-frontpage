@@ -171,13 +171,23 @@
          (substitute-availability
           (package-substitute-availability
            (package-substitute-availability-url
-            branch-commit))))
+            branch-commit)))
+
+         ;; TODO: Only include systems for which derivations are changed by
+         ;; this branch
+         (master-branch-systems-with-low-substitute-availability
+          (get-systems-with-low-substitute-availability
+           (master-branch-data)
+           (delete "i586-gnu"
+                   %systems-to-submit-builds-for
+                   string=?))))
 
     (values
      revisions
      derivation-changes-counts
      substitute-availability
-     up-to-date-with-master?)))
+     up-to-date-with-master?
+     master-branch-systems-with-low-substitute-availability)))
 
 (define* (master-branch-data)
   (let* ((substitute-availability
@@ -312,6 +322,8 @@
                    (let ((revisions
                           derivation-change-counts
                           substitute-availability
+                          up-to-date-with-master?
+                          master-branch-systems-with-low-substitute-availability
                           (with-sqlite-cache
                            database
                            'branch-data

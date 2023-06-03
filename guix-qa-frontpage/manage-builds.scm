@@ -271,7 +271,25 @@
               exn))
          (lambda ()
            (with-throw-handler #t
-             submit-builds
+             (lambda ()
+               (let* ((master-branch-substitute-availability
+                       (with-sqlite-cache
+                        database
+                        'master-branch-data
+                        master-branch-data
+                        #:ttl 6000))
+                      (systems-with-low-substitute-availability
+                       (get-systems-with-low-substitute-availability
+                        master-branch-substitute-availability
+                        (delete "i586-gnu"
+                                %systems-to-submit-builds-for
+                                string=?))))
+
+                 (if (null? systems-with-low-substitute-availability)
+                     (submit-builds)
+                     (simple-format
+                      (current-error-port)
+                      "waiting for master branch substitutes before submitting branch builds\n"))))
              (lambda args
                (display (backtrace) (current-error-port))
                (newline (current-error-port)))))

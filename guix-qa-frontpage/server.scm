@@ -139,6 +139,7 @@
               derivation-changes-counts
               substitute-availability
               up-to-date-with-master
+              master-branch-systems-with-low-substitute-availability
               (with-sqlite-cache
                database
                'branch-data
@@ -152,7 +153,8 @@
                        revisions
                        derivation-changes-counts
                        substitute-availability
-                       up-to-date-with-master))))
+                       up-to-date-with-master
+                       master-branch-systems-with-low-substitute-availability))))
       (('GET "patches")
        (let* ((latest-series
                (with-sqlite-cache

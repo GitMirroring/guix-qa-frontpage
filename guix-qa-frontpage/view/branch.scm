@@ -11,7 +11,8 @@
 
 (define (branch-view branch revisions derivation-changes-counts
                      substitute-availability
-                     up-to-date-with-master)
+                     up-to-date-with-master
+                     master-branch-systems-with-low-substitute-availability)
   (define* (package-derivations-comparison-link system
                                                 #:key build-change)
     (string-append
@@ -121,6 +122,31 @@ td.bad {
              '("Information unavailable")))
 
       (h2 "Packages")
+
+      ,@(if (or (null? master-branch-systems-with-low-substitute-availability)
+                (not derivation-changes-counts)
+                (assq-ref derivation-changes-counts 'exception)
+                (null? derivation-changes-counts))
+            '()
+            `((p (@ (style ,(string-join
+                             '("text-align: center;"
+                               "font-weight: bold;"
+                               "padding: 1rem;"
+                               "max-width: 46rem;"
+                               "border-width: 0.35em;"
+                               "border-style: dashed;"
+                               "border-color: red"))))
+                 "Submitting builds for this branch suspended as "
+                 (a (@ (href "/branch/master"))
+                    "master branch substitute availability")
+                 " is low for: "
+                 ,@(append-map
+                    (lambda (system)
+                      `((span (@ (style "font-family: monospace; white-space: nowrap;"))
+                              ,system
+                              " ")))
+                    master-branch-systems-with-low-substitute-availability))))
+
       (div
        (table
         (@ (style "border-collapse: collapse;"))
