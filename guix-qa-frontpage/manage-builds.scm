@@ -171,13 +171,11 @@
 
        (sleep 300)))))
 
-
 (define (default-branch-priority-for-change change)
   (if (member (assoc-ref change "system")
               '("x86_64-linux" "aarch64-linux"))
-      100
-      0))
-
+      400
+      200))
 
 (define* (submit-builds-for-branch database
                                    build-coordinator
