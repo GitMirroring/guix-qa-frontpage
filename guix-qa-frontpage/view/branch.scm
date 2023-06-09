@@ -53,7 +53,7 @@ td.bad {
                                "border-width: 0.35em;"
                                "border-style: dashed;"
                                "border-color: red"))))
-                 "To many changes ("
+                 "Too many changes ("
                  ,(assq-ref up-to-date-with-master 'changes)
                  " for "
                  (span (@ (style "font-family: monospace;"))
