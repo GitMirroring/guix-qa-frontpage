@@ -48,17 +48,18 @@
      1))
 
   (define merge-issues-by-branch
-    (map
+    (filter-map
      (lambda (issue)
        (let ((branch (issue-title->branch
                       (assoc-ref issue "title")))
              (issue-number
               (assoc-ref issue "number")))
-         (cons branch
-               `(("issue_number" . ,issue-number)
-                 ("issue_date" . ,(assoc-ref issue "date"))))))
-                 ;; TODO: Mumi doesn't expose this yet
-                 ;; ,@(mumi-issue-blocking-info issue-number)))))
+         (when (assoc-ref issue "open")
+           (cons branch
+                 `(("issue_number" . ,issue-number)
+                   ("issue_date" . ,(assoc-ref issue "date")))))))
+       ;; TODO: Mumi doesn't expose this yet
+       ;; ,@(mumi-issue-blocking-info issue-number)))))
      (vector->list
       (mumi-search-issues
        ;; TODO: Finalise this

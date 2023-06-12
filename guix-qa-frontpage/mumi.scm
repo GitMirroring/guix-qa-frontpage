@@ -72,7 +72,7 @@
     (lambda ()
       (let ((response
              (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                               `(document (query (#(issues #:search ,query) number title date))))))
+                               `(document (query (#(issues #:search ,query) number title date open))))))
         (assoc-ref response
                    "issues")))
     #:unwind? #t))
