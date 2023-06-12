@@ -29,8 +29,6 @@
                 #:select (retry-on-error))
   #:export (mumi-search-issues
 
-            mumi-issue-blocking-info
-
             mumi-issue-open?
 
             mumi-bulk-issues))
@@ -72,16 +70,10 @@
     (lambda ()
       (let ((response
              (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                               `(document (query (#(issues #:search ,query) number title date open))))))
+                               `(document (query (#(issues #:search ,query) number title date open (blocked_by number)))))))
         (assoc-ref response
                    "issues")))
     #:unwind? #t))
-
-(define (mumi-issue-blocking-info number)
-  (let ((response
-         (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                           `(document (query (#(issue #:number ,number) blockedby blocks))))))
-    (cdr (first response))))
 
 (define (mumi-issue-open? number)
   (let ((response
