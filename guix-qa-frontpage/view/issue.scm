@@ -139,7 +139,7 @@ td.bad {
           (th "Message")))
         (tbody
          ,@(if (and comparison-details
-                    (not (guix-data-service-error? comparison-details)))
+                    (not (assq-ref comparison-details 'exception)))
                (if (eq? (vector-length (assoc-ref comparison-details "lint_warnings"))
                         0)
                    `((tr
@@ -181,19 +181,32 @@ td.bad {
                   (td (@ (colspan 3)
                          (class "bad"))
                       "Comparison unavailable"
-                      ,@(or (and=> (and (guix-data-service-error? comparison-details)
-                                        (assoc-ref (guix-data-service-error-response-body
-                                                    comparison-details)
-                                                   "target_job"))
-                                   (lambda (target-job)
-                                     `((p
-                                        "Yet to process "
-                                        (a (@ (href ,(string-append
-                                                      "https://data.qa.guix.gnu.org/revision/"
-                                                      (assoc-ref target-job "commit"))))
-                                           "revision")
-                                        ", job "
-                                        ,(assoc-ref target-job "state")))))
+                      ,@(or (and=>
+                             (assq-ref comparison-details 'exception)
+                             (lambda (exception)
+                               (and=>
+                                (assq-ref comparison-details 'invalid_query_parameters)
+                                (lambda (invalid-params)
+                                  (let ((target-commit
+                                         (assoc-ref invalid-params "target_commit")))
+                                    (cond
+                                     (target-commit
+                                      (let ((error (assq-ref target-commit 'error))
+                                            (value (assq-ref target-commit 'value)))
+                                        `((p
+                                           ,(cond
+                                             ((eq? error 'yet-to-process-revision)
+                                              "Yet to process ")
+                                             ((eq? error 'failed-to-process-revision)
+                                              "Failed to process ")
+                                             (else
+                                              "Unknown issue with "))
+                                           (a (@ (href ,(string-append
+                                                         "https://data.qa.guix.gnu.org/revision/"
+                                                         value)))
+                                              "revision")))))
+                                     (else
+                                      #f)))))))
                             '()))))))))
 
       (div
@@ -325,19 +338,33 @@ td.bad {
                   (td (@ (colspan 10)
                          (class "bad"))
                       "Comparison unavailable"
-                      ,@(or (and=> (and (guix-data-service-error? comparison-details)
-                                        (assoc-ref (guix-data-service-error-response-body
-                                                    comparison-details)
-                                                   "target_job"))
-                                   (lambda (target-job)
-                                     `((p
-                                        "Yet to process "
-                                        (a (@ (href ,(string-append
-                                                      "https://data.qa.guix.gnu.org/revision/"
-                                                      (assoc-ref target-job "commit"))))
-                                           "revision")
-                                        ", job "
-                                        ,(assoc-ref target-job "state")))))
+
+                      ,@(or (and=>
+                             (assq-ref comparison-details 'exception)
+                             (lambda (exception)
+                               (and=>
+                                (assq-ref comparison-details 'invalid_query_parameters)
+                                (lambda (invalid-params)
+                                  (let ((target-commit
+                                         (assoc-ref invalid-params "target_commit")))
+                                    (cond
+                                     (target-commit
+                                      (let ((error (assq-ref target-commit 'error))
+                                            (value (assq-ref target-commit 'value)))
+                                        `((p
+                                           ,(cond
+                                             ((eq? error 'yet-to-process-revision)
+                                              "Yet to process ")
+                                             ((eq? error 'failed-to-process-revision)
+                                              "Failed to process ")
+                                             (else
+                                              "Unknown issue with "))
+                                           (a (@ (href ,(string-append
+                                                         "https://data.qa.guix.gnu.org/revision/"
+                                                         value)))
+                                              "revision")))))
+                                     (else
+                                      #f)))))))
                             '()))))))))
 
       (div
