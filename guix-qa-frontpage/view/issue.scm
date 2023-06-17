@@ -216,7 +216,7 @@ td.bad {
                  (eq? #f systems-with-low-substitute-availability)
                  (null? systems-with-low-substitute-availability)
                  (not comparison-details)
-                 (guix-data-service-error? comparison-details)
+                 (assq-ref comparison-details 'exception)
                  (null? derivation-changes-counts))
              '()
              ;; TODO: Only show (and apply) this if it relates to these
@@ -278,7 +278,7 @@ td.bad {
                 (th)))))
         (tbody
          ,@(if (and comparison-details
-                    (not (guix-data-service-error? comparison-details))
+                    (not (assq-ref comparison-details 'exception))
                     derivation-changes-counts)
                (if (null? derivation-changes-counts)
                    `((tr
