@@ -43,6 +43,26 @@ td.bad {
 }"))
    #:body
    `((main
+      (div
+       (@ (class "large-screen-float-right"))
+       (h3 "Links")
+       (ul
+        (li
+         (a (@ (href
+                ,(simple-format
+                  #f
+                  "~A/log/?h=~A&qt=range&q=~A..~A"
+                  "https://git.savannah.gnu.org/cgit/guix.git"
+                  branch
+                  (assq-ref revisions 'base)
+                  (assq-ref revisions 'target))))
+            "View Git branch"))
+        (li
+         (a (@ (href ,(simple-format
+                       #f "https://data.qa.guix.gnu.org/repository/2/branch/~A"
+                       branch)))
+            "View branch with Guix Data Service"))))
+
       ,@(if (assq-ref up-to-date-with-master 'up-to-date?)
             '()
             `((p (@ (style ,(string-join
