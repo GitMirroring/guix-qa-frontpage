@@ -252,7 +252,8 @@ td.bad {
                                 "View comparison")))))
                     derivation-changes-counts))
                `((tr
-                  (td (@ (colspan 10))
+                  (td (@ (colspan 10)
+                         (class "bad"))
                       "Comparison unavailable"
                       ,@(or (and=>
                              (assq-ref derivation-changes-counts
