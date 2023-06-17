@@ -51,6 +51,7 @@
 (define (update-repository!)
   (with-bare-git-repository
    (lambda ()
+     (invoke "git" "prune")
      (invoke "git" "fetch" "--prune" "origin")
      (invoke "git" "fetch" "--prune" "patches"))))
 
