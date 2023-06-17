@@ -8,13 +8,13 @@ Guix, like packages for example.
 ** General functionality
 
 *** TODO Support signing in via email
-*** TODO Expose prometheus metrics for tracking trends and app performance
+*** DONE Expose prometheus metrics for tracking trends and app performance
 
-** TODO Add package and system service to maintenance.git
+** DONE Add package and system service to maintenance.git
 
 For use on bayfront.
 
-** TODO Show information about the master branch
+** DONE Show information about the master branch
 
 *** TODO Broken packages
 *** TODO Broken system tests
@@ -23,10 +23,13 @@ For use on bayfront.
 *** TODO Lint warnings
 
 
-** TODO Show information about non-master branches (staging, core-updates, ...)
+** DONE Show information about non-master branches (staging, core-updates, ...)
 
-*** TODO Support configuing builds for a branch (when signed in)
-*** TODO Show comparison compared to the master branch
+*** DONE Support building branches
+
+Implemented via guix-patches issues.
+
+*** DONE Show comparison compared to the master branch
 **** TODO Broken packages
 **** TODO Broken system tests
 **** TODO Broken fixed output package derivations
@@ -40,7 +43,7 @@ directly going to data.guix.gnu.org or data.qa.guix.gnu.org.
 
 
 
-** TODO Show information about patches
+** DONE Show information about patches
 
 *** DONE Move functionality from Laminar jobs in to the qa-frontpage
 **** DONE Applying patches and creating branches
@@ -84,4 +87,6 @@ Builds are now happening on bordeaux.guix.gnu.org, once it's caught up,
 enabling i586-gnu should be possible. There might be issues with a lack of
 build resources (like x86_64-linux).
 
-*** TODO Support applying patches to a newer master revision (when signed in)
+*** DONE Support applying patches to a newer master revision
+
+This now happens automatically.
