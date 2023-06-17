@@ -191,21 +191,25 @@
                          (match-lambda
                            ((param . val)
                             (and=>
-                             (assoc-ref val "invalid")
-                             (lambda (reason)
-                               (cons
-                                param
-                                ;; Convert the HTML error messages to something
-                                ;; easier to handle
-                                (cond
-                                 ((string-contains reason
-                                                   "failed to process revision")
-                                  'failed-to-process-revision)
-                                 ((string-contains reason
-                                                   "yet to process revision")
-                                  'yet-to-process-revision)
-                                 (else
-                                  reason)))))))
+                             (assoc-ref val "invalid_value")
+                             (lambda (value)
+                               (let ((message
+                                      (assoc-ref val "message")))
+                                 (cons
+                                  param
+                                  `((value . ,value)
+                                    (error
+                                     ;; Convert the HTML error messages
+                                     ;; to something easier to handle
+                                     . ,(cond
+                                         ((string-contains message
+                                                           "failed to process revision")
+                                          'failed-to-process-revision)
+                                         ((string-contains message
+                                                           "yet to process revision")
+                                          'yet-to-process-revision)
+                                         (else
+                                          'unknown))))))))))
                          (assoc-ref
                           (guix-data-service-error-response-body exn)
                           "query_parameters"))))

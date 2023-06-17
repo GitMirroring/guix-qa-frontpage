@@ -240,35 +240,37 @@ td.bad {
                              (lambda (params)
                                (append-map
                                 (match-lambda
-                                  ((param . error)
-                                   (cond
-                                    ((member param '("base_commit"
-                                                     "target_commit"))
-                                     `((br)
-                                       (a
-                                        (@ (href
-                                            ,(string-append
-                                             "https://data.qa.guix.gnu.org"
-                                             "/revision/"
-                                             (assq-ref
-                                              revisions
+                                  ((param . details)
+                                   (let ((error
+                                          (assq-ref details 'error)))
+                                     (cond
+                                      ((member param '("base_commit"
+                                                       "target_commit"))
+                                       `((br)
+                                         (a
+                                          (@ (href
+                                              ,(string-append
+                                                "https://data.qa.guix.gnu.org"
+                                                "/revision/"
+                                                (assq-ref
+                                                 revisions
+                                                 (if (string=? param "base_commit")
+                                                     'base
+                                                     'target)))))
+                                          ,(cond
+                                            ((member error
+                                                     '(yet-to-process-revision
+                                                       failed-to-process-revision))
+                                             (simple-format
+                                              #f "~A to process ~A"
+                                              (if (eq? error 'yet-to-process-revision)
+                                                  "Yet"
+                                                  "Failed")
                                               (if (string=? param "base_commit")
-                                                  'base
-                                                  'target)))))
-                                        ,(cond
-                                          ((member error
-                                                   '(yet-to-process-revision
-                                                     failed-to-process-revision))
-                                           (simple-format
-                                            #f "~A to process ~A"
-                                            (if (eq? error 'yet-to-process-revision)
-                                                "Yet"
-                                                "Failed")
-                                            (if (string=? param "base_commit")
-                                                "base revision (from master branch)"
-                                                (string-append
-                                                 "target revision (from "
-                                                 branch " branch)")))))))))))
+                                                  "base revision (from master branch)"
+                                                  (string-append
+                                                   "target revision (from "
+                                                   branch " branch)"))))))))))))
                                 params)))
                             '()))))))))))))
 
