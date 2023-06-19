@@ -133,7 +133,7 @@
            #:priority priority-for-change
            #:build-limit
            (* (length %systems-to-submit-builds-for)
-              100))))
+              300))))
        (take series series-count))))
 
   (call-with-new-thread
