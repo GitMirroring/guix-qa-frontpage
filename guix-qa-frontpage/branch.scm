@@ -237,9 +237,10 @@
          (master-branch-systems-with-low-substitute-availability
           (get-systems-with-low-substitute-availability
            (master-branch-data)
-           (delete "i586-gnu"
-                   %systems-to-submit-builds-for
-                   string=?))))
+           (lset-difference
+            string=?
+            %systems-to-submit-builds-for
+            %systems-with-expected-low-substitute-availability))))
 
     (values
      revisions

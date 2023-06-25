@@ -211,9 +211,10 @@
               (systems-with-low-substitute-availability
                (get-systems-with-low-substitute-availability
                 master-branch-substitute-availability
-                (delete "i586-gnu"
-                        %systems-to-submit-builds-for
-                        string=?))))
+                (lset-difference
+                 string=?
+                 %systems-to-submit-builds-for
+                 %systems-with-expected-low-substitute-availability))))
          (render-html
           #:sxml
           (patches-view (if (> (length sorted-latest-series)
@@ -382,9 +383,10 @@
                     (systems-with-low-substitute-availability
                      (get-systems-with-low-substitute-availability
                       master-branch-substitute-availability
-                      (delete "i586-gnu"
-                              %systems-to-submit-builds-for
-                              string=?))))
+                      (lset-difference
+                       string=?
+                       %systems-to-submit-builds-for
+                       %systems-with-expected-low-substitute-availability))))
                (render-html
                 #:sxml (issue-view number
                                    series

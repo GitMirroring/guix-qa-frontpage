@@ -14,6 +14,7 @@
   #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (%systems-to-submit-builds-for
+            %systems-with-expected-low-substitute-availability
 
             builds-missing-for-derivation-changes?
 
@@ -33,6 +34,11 @@
     "armhf-linux"
     "powerpc64le-linux"
     "i586-gnu"))
+
+(define %systems-with-expected-low-substitute-availability
+  '("i586-gnu"
+    "riscv64-linux"
+    "powerpc64le-linux"))
 
 (define* (submit-builds-for-issue
           database
@@ -157,9 +163,10 @@
                       (systems-with-low-substitute-availability
                        (get-systems-with-low-substitute-availability
                         master-branch-substitute-availability
-                        (delete "i586-gnu"
-                                %systems-to-submit-builds-for
-                                string=?))))
+                        (lset-difference
+                         string=?
+                         %systems-to-submit-builds-for
+                         %systems-with-expected-low-substitute-availability))))
 
                  (if (null? systems-with-low-substitute-availability)
                      (submit-builds)
@@ -279,9 +286,10 @@
                       (systems-with-low-substitute-availability
                        (get-systems-with-low-substitute-availability
                         master-branch-substitute-availability
-                        (delete "i586-gnu"
-                                %systems-to-submit-builds-for
-                                string=?))))
+                        (lset-difference
+                         string=?
+                         %systems-to-submit-builds-for
+                         %systems-with-expected-low-substitute-availability))))
 
                  (if (null? systems-with-low-substitute-availability)
                      (submit-builds)
