@@ -44,7 +44,7 @@
 (define (list-non-master-branches)
   (define (issue-title->branch title)
     (match:substring
-     (string-match ".* \"([^\"]*)\" .*" title)
+     (string-match ".* \"([^\"]*)\".*" title)
      1))
 
   (define merge-issues-by-branch
@@ -106,8 +106,9 @@
            (initial-ordering-index-by-issue-number
             (filter-map
              (lambda (index branch)
-               (cons (assoc-ref (cdr branch) "issue_number")
-                     index))
+               (and=> (assoc-ref (cdr branch) "issue_number")
+                      (lambda (issue-number)
+                        (cons issue-number index))))
              (iota (length initial-ordered-branches))
              initial-ordered-branches)))
 
@@ -139,18 +140,26 @@
            (<
             (if (null? a-blocked-by)
                 a-initial-ordering-index
-                (apply max
-                       (map (lambda (blocking-issue)
-                              (assq-ref initial-ordering-index-by-issue-number
-                                        (assoc-ref blocking-issue "number")))
-                            a-blocked-by)))
+                (let ((ordering-indexes
+                       (filter-map
+                        (lambda (blocking-issue)
+                          (assq-ref initial-ordering-index-by-issue-number
+                                    blocking-issue))
+                        a-blocked-by)))
+                  (if (null? ordering-indexes)
+                      a-initial-ordering-index
+                      (apply max ordering-indexes))))
             (if (null? b-blocked-by)
                 b-initial-ordering-index
-                (apply max
-                       (map (lambda (blocking-issue)
-                              (assq-ref initial-ordering-index-by-issue-number
-                                        (assoc-ref blocking-issue "number")))
-                            b-blocked-by))))))))))
+                (let ((ordering-indexes
+                       (filter-map
+                        (lambda (blocking-issue)
+                          (assq-ref initial-ordering-index-by-issue-number
+                                    blocking-issue))
+                        b-blocked-by)))
+                  (if (null? ordering-indexes)
+                      b-initial-ordering-index
+                      (apply max ordering-indexes)))))))))))
 
 (define* (branch-data branch-name)
   (let* ((branch-commit
