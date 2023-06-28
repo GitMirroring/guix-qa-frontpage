@@ -60,8 +60,11 @@
            list-non-master-branches
            #:ttl 6000)))
     (find (lambda (branch)
-            (= (assoc-ref (cdr branch) "issue_number")
-               issue-number))
+            (and=>
+             (assoc-ref (cdr branch) "issue_number")
+             (lambda (branch-issue-number)
+               (= branch-issue-number
+                  issue-number))))
           branches)))
 
 (define* (make-controller assets-directory database metrics-registry
@@ -412,7 +415,8 @@
                           #:headers `((location . ,(string->uri
                                                     (string-append
                                                      "https://qa.guix.gnu.org/branch/" name)))))
-                         #f))))
+                         #f))
+                       (_ #f)))
               (render-html
                #:sxml (general-not-found
                        "Issue not found"
