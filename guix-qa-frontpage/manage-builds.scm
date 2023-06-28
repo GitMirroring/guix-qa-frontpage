@@ -254,7 +254,7 @@
                   'list-non-master-branches
                   list-non-master-branches
                   #:ttl 0)
-                 1)))
+                 2)))
       (for-each
        (match-lambda
          ((branch . details)
