@@ -215,13 +215,24 @@
     (if derivation-changes-url
         (let ((derivation-changes-data
                change-details
-               (with-sqlite-cache
-                database
-                'branch-derivation-changes
-                revision-derivation-changes
-                #:args
-                (list derivation-changes-url)
-                #:ttl 0)))
+               (with-exception-handler
+                   (lambda (exn)
+                     (simple-format
+                      (current-error-port)
+                      "failed fetching derivation changes for branch ~A: ~A\n"
+                      branch
+                      exn)
+
+                     (values #f #f))
+                 (lambda ()
+                   (with-sqlite-cache
+                    database
+                    'branch-derivation-changes
+                    revision-derivation-changes
+                    #:args
+                    (list derivation-changes-url)
+                    #:ttl 0))
+                 #:unwind? #t)))
 
           (when derivation-changes-data
             (let ((target-commit
