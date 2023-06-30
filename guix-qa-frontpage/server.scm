@@ -79,6 +79,17 @@
   (define gc-metrics-updater!
     (get-gc-metrics-updater metrics-registry))
 
+  (define guile-time-metrics-updater
+    (let ((internal-real-time
+           (make-gauge-metric metrics-registry "guile_internal_real_time"))
+          (internal-run-time
+           (make-gauge-metric metrics-registry "guile_internal_run_time")))
+      (lambda ()
+        (metric-set internal-real-time
+                    (get-internal-real-time))
+        (metric-set internal-run-time
+                    (get-internal-run-time)))))
+
   (lambda (request
            method-and-path-components
            mime-types
@@ -107,6 +118,7 @@
                    (request-uri request))))))
       (('GET "metrics")
        (gc-metrics-updater!)
+       (guile-time-metrics-updater)
        (list (build-response
               #:code 200
               #:headers '((content-type . (text/plain))
