@@ -48,45 +48,6 @@
   (response-body guix-data-service-error-response-body)
   (response-code guix-data-service-error-response-code))
 
-(define* (guix-data-service-request url #:key (retry-times 1) (retry-delay 5))
-  (retry-on-error
-   (lambda ()
-     (let-values (((response body)
-                   (http-get (string->uri url)
-                             #:headers
-                             '((accept-encoding . ((1 . "gzip"))))
-                             #:streaming? #t)))
-       (if (eq? (response-code response)
-                404)
-           #f
-           (let ((json-body
-                  (with-exception-handler
-                      (lambda _ #f)
-                    (lambda ()
-                      (match (response-content-encoding response)
-                        (('gzip)
-                         (call-with-zlib-input-port
-                          body
-                          json->scm
-                          #:format 'gzip))
-                        (_
-                         (json->scm body))))
-                    #:unwind? #t)))
-             (if (or (> (response-code response)
-                        400)
-                     (not json-body)
-                     (assoc-ref json-body "error"))
-                 (raise-exception
-                  (make-guix-data-service-error json-body
-                                                (response-code response)))
-                 (values json-body
-                         response))))))
-   #:times retry-times
-   #:delay retry-delay
-   #:ignore (lambda (exn)
-              (and (guix-data-service-error? exn)
-                   (< (guix-data-service-error-response-code exn)
-                      500)))))
 (define (guix-data-service-error->sexp exn)
   `((exception . guix-data-service-invalid-parameters)
     (invalid_query_parameters
@@ -118,6 +79,49 @@
         (guix-data-service-error-response-body exn)
         "query_parameters")))))
 
+(define* (guix-data-service-request url #:key (retry-times 0) (retry-delay 5))
+  (define (make-request)
+    (let-values (((response body)
+                  (http-get (string->uri url)
+                            #:headers
+                            '((accept-encoding . ((1 . "gzip"))))
+                            #:streaming? #t)))
+      (if (eq? (response-code response)
+               404)
+          #f
+          (let ((json-body
+                 (with-exception-handler
+                     (lambda _ #f)
+                   (lambda ()
+                     (match (response-content-encoding response)
+                       (('gzip)
+                        (call-with-zlib-input-port
+                         body
+                         json->scm
+                         #:format 'gzip))
+                       (_
+                        (json->scm body))))
+                   #:unwind? #t)))
+            (if (or (> (response-code response)
+                       400)
+                    (not json-body)
+                    (assoc-ref json-body "error"))
+                (raise-exception
+                 (make-guix-data-service-error json-body
+                                               (response-code response)))
+                (values json-body
+                        response))))))
+
+  (if (= 0 retry-times)
+      (make-request)
+      (retry-on-error
+       make-request
+       #:times retry-times
+       #:delay retry-delay
+       #:ignore (lambda (exn)
+                  (and (guix-data-service-error? exn)
+                       (< (guix-data-service-error-response-code exn)
+                          500))))))
 
 (define* (revision-derivation-changes-url base-and-target-refs #:key systems)
   (string-append
