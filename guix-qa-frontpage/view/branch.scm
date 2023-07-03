@@ -63,27 +63,44 @@ td.bad {
                        branch)))
             "View branch with Guix Data Service"))))
 
-      ,@(if (assq-ref up-to-date-with-master 'up-to-date?)
-            '()
-            `((p (@ (style ,(string-join
-                             '("text-align: center;"
-                               "font-weight: bold;"
-                               "padding: 1rem;"
-                               "max-width: 46rem;"
-                               "border-width: 0.35em;"
-                               "border-style: dashed;"
-                               "border-color: red"))))
-                 "Too many changes ("
-                 ,(assq-ref up-to-date-with-master 'changes)
-                 " for "
-                 (span (@ (style "font-family: monospace;"))
-                       "x86_64-linux")
-                 ") between "
-                 (a (@ (href ,(string-append
-                               "https://data.qa.guix.gnu.org/revision/"
-                               (assq-ref revisions 'base))))
-                    "merge base")
-                 " and master, this branch should be rebased or master merged in.")))
+      ,@(cond
+         ((assq-ref up-to-date-with-master 'exception)
+          `((p (@ (style ,(string-join
+                           '("text-align: center;"
+                             "font-weight: bold;"
+                             "padding: 1rem;"
+                             "max-width: 46rem;"
+                             "border-width: 0.35em;"
+                             "border-style: dashed;"
+                             "border-color: red"))))
+               "Exception checking changes between "
+               (a (@ (href ,(string-append
+                             "https://data.qa.guix.gnu.org/revision/"
+                             (assq-ref revisions 'base))))
+                  "merge base")
+               " and master.")))
+         ((assq-ref up-to-date-with-master 'up-to-date?)
+          '())
+         (else
+          `((p (@ (style ,(string-join
+                           '("text-align: center;"
+                             "font-weight: bold;"
+                             "padding: 1rem;"
+                             "max-width: 46rem;"
+                             "border-width: 0.35em;"
+                             "border-style: dashed;"
+                             "border-color: red"))))
+               "Too many changes ("
+               ,(assq-ref up-to-date-with-master 'changes)
+               " for "
+               (span (@ (style "font-family: monospace;"))
+                     "x86_64-linux")
+               ") between "
+               (a (@ (href ,(string-append
+                             "https://data.qa.guix.gnu.org/revision/"
+                             (assq-ref revisions 'base))))
+                  "merge base")
+               " and master, this branch should be rebased or master merged in."))))
 
       (h2 "Substitute availability")
       (div
