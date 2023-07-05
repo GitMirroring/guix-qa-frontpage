@@ -18,70 +18,82 @@
 
 (define-module (guix-qa-frontpage derivation-changes)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-43)
   #:use-module (ice-9 match)
   #:export (categorise-packages
-            derivation-changes-counts))
+            derivation-changes))
 
 (define (categorise-packages derivation-changes side)
-  (fold
-   (match-lambda*
-     ((package result)
-      (fold
-       ;; builds for specific system and target
-       (lambda (details result)
-         (let* ((system (assoc-ref details "system"))
-                (target (assoc-ref details "target"))
-                (build-statuses
-                 ;; Invent a new status here "blocked"
-                 (map (lambda (build)
-                        (let ((status
-                               (assoc-ref build "status")))
-                          (if (and (string=? status "scheduled")
-                                   (assoc-ref build "potentially_blocked"))
-                              "blocked"
-                              status)))
-                      (vector->list
-                       (assoc-ref details "builds"))))
-                (category
-                 (cond
-                  ((member "succeeded" build-statuses)
-                   'succeeding)
-                  ((and (not (member "succeeded" build-statuses))
-                        (member "failed" build-statuses))
-                   'failing)
-                  ((member "blocked" build-statuses)
-                   'blocked)
-                  (else
-                   'unknown))))
+  (define (vector-member? s v)
+    (->bool
+     (vector-index
+      (lambda (e)
+        (string=? e s))
+      v)))
 
-           (let* ((system+target
-                   (if (string-null? target)
-                       system
-                       (cons system target)))
-                  (categorised-packages
-                   (or (assoc-ref result system+target)
-                       '())))
-             `((,system+target
-                .
-                ((,category . ,(cons
-                                (cons (assoc-ref package "name")
-                                      (assoc-ref package "version"))
-                                (or (assq-ref categorised-packages category)
-                                    '())))
-                 ,@(alist-delete category categorised-packages)))
-               ,@(alist-delete system+target result)))))
-       result
-       (vector->list
-        (assoc-ref package side)))))
+  (vector-fold
+   (lambda (_ result package)
+     (vector-fold
+      ;; builds for specific system and target
+      (lambda (_ result details)
+        (let* ((system (assoc-ref details "system"))
+               (target (assoc-ref details "target"))
+               (build-statuses
+                ;; Invent a new status here "blocked"
+                (vector-map
+                 (lambda (_ build)
+                   (let ((status
+                          (assoc-ref build "status")))
+                     (if (and (string=? status "scheduled")
+                              (assoc-ref build "potentially_blocked"))
+                         "blocked"
+                         status)))
+                 (assoc-ref details "builds")))
+               (category
+                (cond
+                 ((vector-member? "succeeded" build-statuses)
+                  'succeeding)
+                 ((and (not (vector-member? "succeeded" build-statuses))
+                       (vector-member? "failed" build-statuses))
+                  'failing)
+                 ((vector-member? "blocked" build-statuses)
+                  'blocked)
+                 (else
+                  'unknown))))
+
+          (let* ((system+target
+                  (if (string-null? target)
+                      system
+                      (cons system target)))
+                 (categorised-packages
+                  (or (assoc-ref result system+target)
+                      '())))
+            `((,system+target
+               .
+               ((,category . ,(cons
+                               (cons (assoc-ref package "name")
+                                     (assoc-ref package "version"))
+                               (or (assq-ref categorised-packages category)
+                                   '())))
+                ,@(alist-delete category categorised-packages)))
+              ,@(alist-delete system+target result)))))
+      result
+      (assoc-ref package side)))
    '()
    derivation-changes))
 
-(define (derivation-changes-counts derivation-changes all-systems)
-  (let* ((categorised-base-packages-by-system
-          (categorise-packages derivation-changes "base"))
-         (categorised-target-packages-by-system
-          (categorise-packages derivation-changes "target")))
+(define (derivation-changes derivation-changes all-systems)
+  (define categorised-base-packages-by-system
+    (categorise-packages (assoc-ref derivation-changes
+                                    "derivation_changes")
+                         "base"))
 
+  (define categorised-target-packages-by-system
+    (categorise-packages (assoc-ref derivation-changes
+                                    "derivation_changes")
+                         "target"))
+
+  (define counts
     (if (null? categorised-target-packages-by-system)
         '()
         (map
@@ -125,4 +137,7 @@
                     (lambda (s)
                       (string=? (car b) s))
                     all-systems)
-                   10))))))))
+                   10)))))))
+
+  `(,@derivation-changes
+    (counts  . ,counts)))

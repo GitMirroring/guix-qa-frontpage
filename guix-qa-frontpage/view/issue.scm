@@ -11,7 +11,7 @@
 
 (define (issue-view issue-number series mumi-tags
                     comparison-link
-                    derivation-changes-counts
+                    derivation-changes
                     builds-missing?
                     change-details comparison-details
                     systems-with-low-substitute-availability)
@@ -33,6 +33,9 @@
 
   (define tagged-as-moreinfo?
     (member "moreinfo" mumi-tags))
+
+  (define derivation-changes-counts
+    (assq-ref derivation-changes 'counts))
 
   (layout
    #:title (simple-format #f "Issue ~A" issue-number)

@@ -31,6 +31,8 @@
   #:use-module (fibers web server)
   #:use-module (guix store)
   #:use-module (guix-data-service web util)
+  #:use-module ((guix-data-service web query-parameters)
+                #:select (parse-query-string))
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging get-gc-metrics-updater
                           call-with-delay-logging))
@@ -149,7 +151,7 @@
           (master-branch-view substitute-availability))))
       (('GET "branch" branch)
        (let ((revisions
-              derivation-changes-counts
+              derivation-changes
               substitute-availability
               up-to-date-with-master
               master-branch-systems-with-low-substitute-availability
@@ -159,15 +161,41 @@
                branch-data
                #:args
                (list branch)
+               #:version 2
                #:ttl 6000)))
          (render-html
           #:sxml
           (branch-view branch
                        revisions
-                       derivation-changes-counts
+                       derivation-changes
                        substitute-availability
                        up-to-date-with-master
                        master-branch-systems-with-low-substitute-availability))))
+      (('GET "branch" branch "package-changes")
+       (let ((revisions
+              derivation-changes
+              substitute-availability
+              up-to-date-with-master
+              master-branch-systems-with-low-substitute-availability
+              (with-sqlite-cache
+               database
+               'branch-data
+               branch-data
+               #:args
+               (list branch)
+               #:version 2
+               #:ttl 6000)))
+         (render-html
+          #:sxml
+          (branch-package-changes-view branch
+                                       revisions
+                                       derivation-changes
+                                       up-to-date-with-master
+                                       (or
+                                        (and=>
+                                         (uri-query (request-uri request))
+                                         parse-query-string)
+                                        '())))))
       (('GET "patches")
        (let* ((latest-series
                (with-sqlite-cache
@@ -378,7 +406,7 @@
                                (string->number number))))
          (if series
              (let* ((base-and-target-refs
-                     derivation-changes-counts
+                     derivation-changes
                      change-details
                      builds-missing?
                      comparison-details
@@ -388,6 +416,7 @@
                       issue-data
                       #:args
                       (list (string->number number))
+                      #:version 2
                       #:ttl 6000))
                     (master-branch-substitute-availability
                      (with-sqlite-cache
@@ -411,7 +440,7 @@
                                         (revision-comparison-url
                                          base-and-target-refs
                                          #:json? #f))
-                                   derivation-changes-counts
+                                   derivation-changes
                                    builds-missing?
                                    change-details
                                    comparison-details

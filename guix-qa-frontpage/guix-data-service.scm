@@ -19,8 +19,8 @@
 
             guix-data-service-error->sexp
 
-            revision-derivation-changes-url
-            revision-derivation-changes
+            compare-package-derivations-url
+            compare-package-derivations
 
             revision-comparison-url
             revision-comparison
@@ -118,7 +118,7 @@
                        (< (guix-data-service-error-response-code exn)
                           500))))))
 
-(define* (revision-derivation-changes-url base-and-target-refs #:key systems)
+(define* (compare-package-derivations-url base-and-target-refs #:key systems)
   (string-append
    "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
    "base_commit=" (assq-ref base-and-target-refs 'base)
@@ -131,16 +131,12 @@
    "&target=none"
    "&field=builds&limit_results=&all_results=on"))
 
-(define (revision-derivation-changes url)
+(define (compare-package-derivations url)
   (let ((json-body
          (guix-data-service-request url)))
     (if json-body
-        (values (vector->list
-                 (assoc-ref json-body
-                            "derivation_changes"))
-                (alist-delete "derivation_changes"
-                              json-body))
-        (values #f #f))))
+        json-body
+        #f)))
 
 (define* (revision-comparison-url base-and-target-refs #:key (json? #t))
   (string-append
