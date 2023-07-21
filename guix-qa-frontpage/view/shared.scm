@@ -236,6 +236,7 @@
    #:title title
    #:body
    `((main
+      (@ (style "max-width: 98%;"))
       (table
        (form
         (@ (id "filter-form")
@@ -246,11 +247,13 @@
           (td "Version")
           ,@(map
              (lambda (system)
-               `(td ,system
+               `(td (span (@ (style "font-size: 1.5em; font-family: monospace;"))
+                          ,system)
                     (select
                      (@ (name
                          ,(simple-format #f "~A-change"
                                          system))
+                        (style "margin-bottom: 0;")
                         (multiple #t))
                      ,@(let ((system-change-selected-options
                               (or (assoc-ref
@@ -272,7 +275,8 @@
                              (cons change change))
                            %changes))))
                     (button
-                     (@ (type "submit"))
+                     (@ (type "submit")
+                        (style "padding: 0; width: 100%;"))
                      "Update")))
              %systems-to-submit-builds-for))))
        (tbody
