@@ -44,6 +44,7 @@ SOURCES =									\
   guix-qa-frontpage/view/branches.scm						\
   guix-qa-frontpage/view/patches.scm						\
   guix-qa-frontpage/view/branch.scm						\
+  guix-qa-frontpage/view/shared.scm						\
   guix-qa-frontpage/view/issue.scm
 
 install-data-local:
