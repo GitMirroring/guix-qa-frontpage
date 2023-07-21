@@ -97,32 +97,37 @@
                  #:verify-certificate? #t)))
       (if (null? chunks)
           (close-port port)
-          (let ((response
-                 (retry-on-error
-                  (lambda ()
-                    (graphql-http-get*
-                     url
-                     `(document
-                       ,@(map (lambda (number)
-                                `(query (#(issue #:number ,number)
-                                         number title open severity tags)))
-                              (car chunks)))
-                     #:keep-alive? #t
-                     #:port port))
-                  #:times 3
-                  #:delay 0)))
+          (begin
+            (with-exception-handler
+                (lambda (exn) #f)
+              (lambda ()
+                (let ((response
+                       (retry-on-error
+                        (lambda ()
+                          (graphql-http-get*
+                           url
+                           `(document
+                             ,@(map (lambda (number)
+                                      `(query (#(issue #:number ,number)
+                                               number title open severity tags)))
+                                    (car chunks)))
+                           #:keep-alive? #t
+                           #:port port))
+                        #:times 1
+                        #:delay 0)))
 
-            (for-each
-             (lambda (res)
-               (let ((data (cdr res)))
-                 (hash-set! number-to-data
-                            (assoc-ref data "number")
-                            `((title . ,(assoc-ref data "title"))
-                              (open? . ,(assoc-ref data "open"))
-                              (tags . ,(vector->list
-                                        (assoc-ref data "tags")))
-                              (severity . ,(assoc-ref data "severity"))))))
-             response)
+                  (for-each
+                   (lambda (res)
+                     (let ((data (cdr res)))
+                       (hash-set! number-to-data
+                                  (assoc-ref data "number")
+                                  `((title . ,(assoc-ref data "title"))
+                                    (open? . ,(assoc-ref data "open"))
+                                    (tags . ,(vector->list
+                                              (assoc-ref data "tags")))
+                                    (severity . ,(assoc-ref data "severity"))))))
+                   response)))
+              #:unwind? #t)
 
             (loop (cdr chunks) port))))
 
