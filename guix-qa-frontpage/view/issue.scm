@@ -231,7 +231,11 @@ td.bad {
                      systems-with-low-substitute-availability))))
 
        ,(package-changes-summary-table
-         (assoc-ref change-details "revisions")
+         (let ((revisions (assoc-ref change-details "revisions")))
+           `((base . ,(assoc-ref (assoc-ref revisions "base")
+                                 "commit"))
+             (target . ,(assoc-ref (assoc-ref revisions "target")
+                                   "commit"))))
          derivation-changes-counts
          (string-append "/issue/" issue-number)))
 
