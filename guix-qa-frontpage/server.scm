@@ -28,6 +28,7 @@
   #:use-module (web uri)
   #:use-module (prometheus)
   #:use-module (system repl error-handling)
+  #:use-module (fibers)
   #:use-module (fibers web server)
   #:use-module (guix store)
   #:use-module (guix-data-service web util)
@@ -521,22 +522,10 @@ has no patches or has been closed.")
     (apply make-controller assets-directory database metrics-registry
            controller-args))
 
-  (call-with-error-handling
+  (run-fibers
    (lambda ()
      (run-server (lambda (request body)
                    (apply values (handler request body controller)))
                  #:host host
                  #:port port))
-   #:on-error 'backtrace
-   #:post-error (lambda (key . args)
-                  (when (eq? key 'system-error)
-                    (match args
-                      (("bind" "~A" ("Address already in use") _)
-                       (simple-format
-                        (current-error-port)
-                        "\n
-error: guix-data-service could not start, as it could not bind to port ~A
-
-Check if it's already running, or whether another process is using that
-port. Also, the port used can be changed by passing the --port option.\n"
-                        port)))))))
+   #:parallelism 2))
