@@ -23,6 +23,8 @@
   #:use-module (ice-9 threads)
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging))
+  #:use-module ((guix build syscalls)
+                #:select (set-thread-name))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage manage-patch-branches)
@@ -291,6 +293,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "data refresh"))
+       (const #t))
+
      (while #t
        (let ((start-time (current-time)))
          (with-exception-handler

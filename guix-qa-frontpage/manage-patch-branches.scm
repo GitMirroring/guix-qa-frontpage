@@ -13,6 +13,8 @@
   #:use-module (guix sets)
   #:use-module (guix memoization)
   #:use-module (guix build utils)
+  #:use-module ((guix build syscalls)
+                #:select (set-thread-name))
   #:use-module (guix-build-coordinator utils)
   #:use-module ((guix build download) #:select (http-fetch))
   #:use-module ((guix build utils) #:select (with-directory-excursion))
@@ -409,6 +411,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "patch branches"))
+       (const #t))
+
      (while #t
        (with-exception-handler
            (lambda (exn)

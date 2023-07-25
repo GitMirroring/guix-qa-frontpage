@@ -6,6 +6,8 @@
   #:use-module (ice-9 streams)
   #:use-module (ice-9 threads)
   #:use-module (guix sets)
+  #:use-module ((guix build syscalls)
+                #:select (set-thread-name))
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-build-coordinator client-communication)
   #:use-module (guix-qa-frontpage database)
@@ -144,6 +146,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "patch builds"))
+       (const #t))
+
      (while #t
        (with-exception-handler
            (lambda (exn)
@@ -279,6 +286,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "branch builds"))
+       (const #t))
+
      (while #t
        (with-exception-handler
            (lambda (exn)
@@ -611,6 +623,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "system test builds"))
+       (const #t))
+
      (while #t
        (with-exception-handler
            (lambda (exn)

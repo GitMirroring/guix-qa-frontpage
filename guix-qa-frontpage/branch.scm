@@ -26,6 +26,8 @@
   #:use-module (prometheus)
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging))
+  #:use-module ((guix build syscalls)
+                #:select (set-thread-name))
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage guix-data-service)
@@ -440,6 +442,11 @@
 
   (call-with-new-thread
    (lambda ()
+     (catch 'system-error
+       (lambda ()
+         (set-thread-name "branch data refresh"))
+       (const #t))
+
      (while #t
        (let ((start-time (current-time)))
          (with-exception-handler
