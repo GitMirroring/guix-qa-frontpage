@@ -116,6 +116,7 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
           (lambda (db)
             (sqlite-close db))
           #:lifetime 50000
+          #:name "db read"
 
           #:parallelism
           (min (max (current-processor-count)
@@ -156,6 +157,7 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
 
             (sqlite-close db))
           #:lifetime 500
+          #:name "db write"
 
           ;; SQLite doesn't support parallel writes
           #:parallelism 1
