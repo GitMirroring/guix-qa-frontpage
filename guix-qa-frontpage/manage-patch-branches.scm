@@ -241,7 +241,7 @@
                `((base   . ,base-commit)
                  (target . ,latest-master-revision))
                ;; TODO: Maybe do something smarter here?
-               #:systems '("x86_64-linux")))
+               #:systems '("i686-linux")))
              "derivation_changes")))))
 
       (simple-format #t "checking for branches to delete (looking at ~A branches)\n"
