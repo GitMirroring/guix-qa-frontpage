@@ -41,7 +41,11 @@
             database-call-with-transaction
 
             clear-sqlite-cache-entry
-            with-sqlite-cache))
+            with-sqlite-cache
+
+            insert-into-builds-to-cancel-later
+            delete-from-builds-to-cancel-later
+            select-from-builds-to-cancel-later))
 
 (define-record-type <database>
   (make-database database-file reader-thread-channel writer-thread-channel
@@ -73,7 +77,12 @@ CREATE TABLE cache (
     data TEXT NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS cache_idx ON cache (key);")
+CREATE UNIQUE INDEX IF NOT EXISTS cache_idx ON cache (key);
+
+CREATE TABLE IF NOT EXISTS builds_to_cancel_later (
+    category_name TEXT NOT NULL,
+    category_value TEXT NOT NULL
+);")
 
   (sqlite-exec db schema))
 
@@ -91,7 +100,17 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = :name")))
 
     (match (sqlite-step statement)
       (#f (perform-initial-database-setup db))
-      (_ #f))
+      (_
+       (sqlite-exec
+        db
+        "
+CREATE TABLE IF NOT EXISTS builds_to_cancel_later (
+    category_name TEXT NOT NULL,
+    category_value TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS builds_to_cancel_later_unique
+  ON builds_to_cancel_later (category_name, category_value);")))
 
     (sqlite-finalize statement)))
 
@@ -461,3 +480,71 @@ VALUES (:key, :timestamp, :data)"
 
             (apply values vals)))
         (apply values cached-values))))
+
+(define (insert-into-builds-to-cancel-later database category-name
+                                            category-value)
+  (database-call-with-transaction
+   database
+   (lambda (db)
+     (let ((statement
+            (sqlite-prepare
+             db
+             "
+INSERT INTO builds_to_cancel_later (category_name, category_value)
+  VALUES (:name, :value)
+ON CONFLICT IGNORE"
+             #:cache? #t)))
+       (sqlite-bind-arguments
+        statement
+        #:name category-name
+        #:value category-value)
+
+       (sqlite-step statement)
+       (sqlite-reset statement))))
+  #t)
+
+(define (delete-from-builds-to-cancel-later database category-name
+                                            category-value)
+  (database-call-with-transaction
+   database
+   (lambda (db)
+     (let ((statement
+            (sqlite-prepare
+             db
+             "
+DELETE FROM builds_to_cancel_later
+WHERE category_name = :name AND category_value = :value"
+             #:cache? #t)))
+       (sqlite-bind-arguments
+        statement
+        #:name category-name
+        #:value category-value)
+
+       (sqlite-step statement)
+       (sqlite-reset statement))))
+  #t)
+
+(define (select-from-builds-to-cancel-later database category-name)
+  (call-with-worker-thread
+   (database-reader-thread-channel database)
+   (lambda (db)
+     (let ((statement
+            (sqlite-prepare
+             db
+             "
+SELECT category_value FROM builds_to_cancel_later
+WHERE category_name = :name"
+             #:cache? #t)))
+
+       (sqlite-bind-arguments
+        statement
+        #:name category-name)
+
+       (let ((result
+              (sqlite-map
+               (match-lambda
+                 (#(val) val))
+               statement)))
+         (sqlite-reset statement)
+
+         result)))))
