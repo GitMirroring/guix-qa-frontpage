@@ -492,7 +492,7 @@ VALUES (:key, :timestamp, :data)"
              "
 INSERT INTO builds_to_cancel_later (category_name, category_value)
   VALUES (:name, :value)
-ON CONFLICT IGNORE"
+ON CONFLICT DO NOTHING"
              #:cache? #t)))
        (sqlite-bind-arguments
         statement
