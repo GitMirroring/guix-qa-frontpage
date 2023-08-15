@@ -134,7 +134,8 @@
            (first-n-series
             (take all-series series-count))
            (first-n-series-issue-numbers
-            (map car first-n-series)))
+            (number->string
+             (map car first-n-series))))
 
       (let* ((issues-with-builds-previously-submitted
               (select-from-builds-to-cancel-later
