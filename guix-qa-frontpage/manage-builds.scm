@@ -132,7 +132,9 @@
              latest-patchwork-series-by-issue
              #:ttl 3000))
            (first-n-series
-            (take all-series series-count)))
+            (take all-series series-count))
+           (first-n-series-issue-numbers
+            (map car first-n-series)))
 
       (let* ((issues-with-builds-previously-submitted
               (select-from-builds-to-cancel-later
@@ -142,7 +144,7 @@
               (lset-difference
                string=?
                issues-with-builds-previously-submitted
-               first-n-series)))
+               first-n-series-issue-numbers)))
         (for-each
          (lambda (issue-number)
            (cancel-builds build-coordinator
@@ -157,18 +159,17 @@
       (simple-format #t "submitting patch builds\n")
       (n-par-for-each
        4
-       (match-lambda
-         ((issue-number . _)
-          (submit-builds-for-issue
-           database
-           build-coordinator
-           guix-data-service
-           issue-number
-           #:priority priority-for-change
-           #:build-limit
-           (* (length %systems-to-submit-builds-for)
-              300))))
-       first-n-series)))
+       (lambda (issue-number)
+         (submit-builds-for-issue
+          database
+          build-coordinator
+          guix-data-service
+          issue-number
+          #:priority priority-for-change
+          #:build-limit
+          (* (length %systems-to-submit-builds-for)
+             300)))
+       first-n-series-issue-numbers)))
 
   (call-with-new-thread
    (lambda ()
