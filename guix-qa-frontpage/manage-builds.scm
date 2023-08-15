@@ -411,7 +411,7 @@
     (stream-fold
      (lambda (build result)
        (proc build)
-       (+1 result))
+       (1+ result))
      0
      (apply request-builds-list
             build-coordinator
