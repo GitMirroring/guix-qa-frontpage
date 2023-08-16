@@ -95,7 +95,7 @@
 
               (insert-into-builds-to-cancel-later database
                                                   "issue"
-                                                  (number->string issue-number))
+                                                  issue-number)
               (submit-builds-for-category build-coordinator
                                           guix-data-service
                                           'issue
