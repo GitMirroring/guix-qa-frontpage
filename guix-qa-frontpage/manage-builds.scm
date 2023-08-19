@@ -441,7 +441,8 @@
      (retry-on-error
       (lambda ()
         (send-cancel-build-request build-coordinator
-                                   (assoc-ref build-details "uuid")))
+                                   (assoc-ref build-details "uuid")
+                                   #:skip-updating-derived-priorities? #t))
       #:times 6
       #:delay 15)
      (simple-format (current-error-port)
@@ -475,7 +476,8 @@
        (retry-on-error
         (lambda ()
           (send-cancel-build-request build-coordinator
-                                     (assoc-ref build-details "uuid")))
+                                     (assoc-ref build-details "uuid")
+                                     #:skip-updating-derived-priorities? #t))
         #:times 6
         #:delay 15)
        (simple-format (current-error-port)
