@@ -340,12 +340,17 @@
            (with-throw-handler #t
              (lambda ()
                (let* ((branches
-                       (take (with-sqlite-cache
-                              database
-                              'list-non-master-branches
-                              list-non-master-branches
-                              #:ttl 0)
-                             2))
+                       (take
+                        (filter
+                         (match-lambda
+                           ((name . details)
+                            (->bool (assoc-ref details "issue_number"))))
+                         (with-sqlite-cache
+                          database
+                          'list-non-master-branches
+                          list-non-master-branches
+                          #:ttl 0))
+                        2))
                       (branch-names
                        (map car branches)))
 
