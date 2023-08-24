@@ -57,7 +57,8 @@
 
   (let ((derivation-changes-url
          (and=>
-          (get-issue-branch-base-and-target-refs issue-number)
+          (get-issue-branch-base-and-target-refs
+           (string->number issue-number))
           (lambda (base-and-target-refs)
             (compare-package-derivations-url
              base-and-target-refs
