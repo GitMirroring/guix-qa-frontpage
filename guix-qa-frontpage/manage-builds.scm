@@ -287,6 +287,11 @@
         (simple-format #t "no derivation changes url for branch ~A\n"
                        branch))))
 
+(define (take* lst n)
+  (if (< (length lst) n)
+      lst
+      (take lst n)))
+
 (define (start-submit-branch-builds-thread database
                                            build-coordinator
                                            guix-data-service)
@@ -340,7 +345,7 @@
            (with-throw-handler #t
              (lambda ()
                (let* ((branches
-                       (take
+                       (take*
                         (filter
                          (match-lambda
                            ((name . details)
