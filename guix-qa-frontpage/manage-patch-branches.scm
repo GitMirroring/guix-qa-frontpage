@@ -299,8 +299,15 @@
 
            (with-bare-git-repository
             (lambda ()
-              (run "git" "push" "patches" "--delete"
-                   (simple-format #f "base-for-issue-~A" issue-number))
+              (let ((tag (simple-format #f "base-for-issue-~A" issue-number)))
+                (with-exception-handler
+                    (lambda (exn)
+                      (simple-format
+                       (current-error-port)
+                       "ignoring exception when deleting tag ~A\n" tag))
+                  (lambda ()
+                    (run "git" "push" "patches" "--delete" tag))
+                  #:unwind? #t))
               (run "git" "push" "patches" "--delete"
                    (simple-format #f "issue-~A" issue-number))))))
        issue-numbers))
