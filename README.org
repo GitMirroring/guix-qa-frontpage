@@ -81,8 +81,8 @@ directly going to data.guix.gnu.org or data.qa.guix.gnu.org.
 
 *** TODO Show and describe the overall status on the page for an issue
 
-*** TODO Improve display of package build changes
-**** TODO More clearly list which packages have been broken or fixed
+*** DONE Improve display of package build changes
+**** DONE More clearly list which packages have been broken or fixed
 *** TODO Improve display of lint warning changes
 **** TODO Say which package the lint warnings apply to
 
