@@ -31,7 +31,6 @@ cached data to use.
 
 * Ideas
 ** General functionality
-
 *** TODO Support signing in via email
 ** For branches
 *** TODO Show broken packages
@@ -43,7 +42,7 @@ cached data to use.
 **** TODO Show broken system tests
 **** TODO Show broken fixed output package derivations
 **** TODO Show new lint warnings
-** TODO Show package reproducibility statistics
+*** TODO Show package reproducibility statistics
 
 This will provide a better URL and faster page load times compared to
 directly going to data.guix.gnu.org or data.qa.guix.gnu.org.
