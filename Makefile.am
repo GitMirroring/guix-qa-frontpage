@@ -55,5 +55,5 @@ install-data-local: README.html
 	mkdir -p "$(DESTDIR)$(pkgdatadir)" || exit 1;
 	cp -r assets "$(DESTDIR)$(pkgdatadir)/" || exit 1;
 	mkdir -p "$(DESTDIR)$(docdir)";
-	cp README "$(DESTDIR)$(docdir)/README"
+	cp README.org "$(DESTDIR)$(docdir)/README.org"
 	cp README.html "$(DESTDIR)$(docdir)/README.html"
