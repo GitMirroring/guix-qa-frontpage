@@ -47,6 +47,13 @@ SOURCES =									\
   guix-qa-frontpage/view/shared.scm						\
   guix-qa-frontpage/view/issue.scm
 
-install-data-local:
+README.html: README.org
+	emacs -q --no-splash -batch -visit README.org \
+		-eval "(progn (require 'org) (let ((org-export-htmlize-output-type 'css)) (org-html-export-to-html nil nil nil t nil)))"
+
+install-data-local: README.html
 	mkdir -p "$(DESTDIR)$(pkgdatadir)" || exit 1;
 	cp -r assets "$(DESTDIR)$(pkgdatadir)/" || exit 1;
+	mkdir -p "$(DESTDIR)$(docdir)";
+	cp README "$(DESTDIR)$(docdir)/README"
+	cp README.html "$(DESTDIR)$(docdir)/README.html"
