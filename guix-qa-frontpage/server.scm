@@ -20,6 +20,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (srfi srfi-71)
+  #:use-module (ice-9 textual-ports)
   #:use-module (ice-9 threads)
   #:use-module (ice-9 match)
   #:use-module (web http)
@@ -73,7 +74,8 @@
           branches)))
 
 (define* (make-controller assets-directory database metrics-registry
-                          #:key (patch-issues-to-show 200))
+                          #:key (patch-issues-to-show 200)
+                          doc-dir)
 
   (define handle-static-assets
     (if (string-prefix? (%store-prefix)
@@ -490,6 +492,17 @@ has no patches or has been closed.")
                                         (uri-query (request-uri request))
                                         parse-query-string)
                                        '())))))
+      (('GET "README")
+       (let ((filename (string-append doc-dir "/README.html")))
+         (if (file-exists? filename)
+             (render-html
+              #:sxml (readme (call-with-input-file filename
+                               get-string-all)))
+             (render-html
+              #:sxml (general-not-found
+                      "README not found"
+                      "The README.html file does not exist")
+              #:code 404))))
       ((method path ...)
        (render-html
         #:sxml (general-not-found

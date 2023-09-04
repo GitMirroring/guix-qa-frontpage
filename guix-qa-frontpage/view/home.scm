@@ -2,7 +2,8 @@
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
   #:use-module (guix-qa-frontpage view util)
-  #:export (home))
+  #:export (home
+            readme))
 
 (define (home branches)
   (layout
@@ -59,3 +60,10 @@
        (a (@ (href "mailto:guix-devel@gnu.org"))
           "guix-devel@gnu.org")
        ".")))))
+
+(define (readme contents)
+  (layout
+   #:description "Guix Quality Assurance"
+   #:body
+   `((main
+      (raw ,contents)))))

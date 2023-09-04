@@ -45,6 +45,15 @@
     (setenv "GC_RETRY_SIGNALS" "0")
     (apply execlp (car (command-line)) (command-line))))
 
+(define doc-dir
+  (let ((install-dir
+         "@prefix@/share/doc/guix-data-service")
+        (dev-dir
+         (getcwd)))
+    (if (file-exists? install-dir)
+        install-dir
+        dev-dir)))
+
 (define %options
   ;; Specifications of the command-line options
   (list (option '("listen-repl") #f #t
@@ -267,4 +276,5 @@
           (assq-ref opts 'assets-directory)
           database
           metrics-registry
-          #:controller-args `(#:patch-issues-to-show ,patch-issues-to-show)))))))
+          #:controller-args `(#:doc-dir ,doc-dir
+                              #:patch-issues-to-show ,patch-issues-to-show)))))))
