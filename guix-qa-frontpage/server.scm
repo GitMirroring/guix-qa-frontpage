@@ -37,6 +37,7 @@
                 #:select (parse-query-string))
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging get-gc-metrics-updater
+                          get-port-metrics-updater
                           call-with-delay-logging))
   #:use-module ((guix-build-coordinator utils fibers)
                 #:select (run-server/patched call-with-sigint))
@@ -86,6 +87,9 @@
   (define gc-metrics-updater!
     (get-gc-metrics-updater metrics-registry))
 
+  (define port-metrics-updater!
+    (get-port-metrics-updater metrics-registry))
+
   (define guile-time-metrics-updater
     (let ((internal-real-time
            (make-gauge-metric metrics-registry "guile_internal_real_time"))
@@ -125,6 +129,7 @@
                    (request-uri request))))))
       (('GET "metrics")
        (gc-metrics-updater!)
+       (port-metrics-updater!)
        (guile-time-metrics-updater)
        (list (build-response
               #:code 200
