@@ -257,14 +257,18 @@
            (start-submit-patch-builds-thread database
                                              "http://127.0.0.1:8746"
                                              "https://data.qa.guix.gnu.org"
+                                             metrics-registry
                                              #:series-count
                                              patch-issues-to-show)
            (start-submit-branch-builds-thread database
                                               "http://127.0.0.1:8746"
-                                              "https://data.qa.guix.gnu.org")
-           (start-submit-master-branch-system-tests-thread database
-                                                           "http://127.0.0.1:8746"
-                                                           "https://data.qa.guix.gnu.org"))
+                                              "https://data.qa.guix.gnu.org"
+                                              metrics-registry)
+           (start-submit-master-branch-system-tests-thread
+            database
+            "http://127.0.0.1:8746"
+            "https://data.qa.guix.gnu.org"
+            metrics-registry))
 
          (when (assq-ref opts 'manage-patch-branches)
            (start-manage-patch-branches-thread database
