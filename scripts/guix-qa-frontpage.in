@@ -244,7 +244,7 @@
                (setup-database (assq-ref opts 'database)
                                metrics-registry))
 
-              (patch-issues-to-show 350))
+              (patch-issues-to-show 250))
 
          (start-refresh-patch-branches-data-thread
           database
