@@ -63,8 +63,9 @@
                    ("blocked_by" . ,(assoc-ref issue "blocked_by")))))))
      (vector->list
       (mumi-search-issues
-       ;; TODO: Finalise this
-       "subject:\"Request for merging\""))))
+       ;; TODO: subject: doesn't seem to work for issues where the
+       ;; subject/title has changed
+       "\"Request for merging\" is:open"))))
 
   (let ((branches
          (map
