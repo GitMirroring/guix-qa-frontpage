@@ -30,8 +30,11 @@
   #:use-module (prometheus)
   #:use-module (system repl error-handling)
   #:use-module (fibers)
+  #:use-module (fibers scheduler)
   #:use-module (fibers conditions)
   #:use-module (guix store)
+  #:use-module ((guix build syscalls)
+                #:select (set-thread-name))
   #:use-module (guix-data-service web util)
   #:use-module ((guix-data-service web query-parameters)
                 #:select (parse-query-string))
@@ -57,7 +60,7 @@
   #:use-module (guix-qa-frontpage view branches)
   #:use-module (guix-qa-frontpage view branch)
   #:use-module (guix-qa-frontpage view issue)
-  #:export (start-guix-qa-frontpage-web-server))
+  #:export (start-guix-qa-frontpage))
 
 (define (branch-for-issue database issue-number)
   (let ((branches
@@ -535,18 +538,55 @@ has no patches or has been closed.")
                   (render-html #:sxml (error-page args)
                                #:code 500))))
 
-(define* (start-guix-qa-frontpage-web-server port host assets-directory
-                                             database metrics-registry
-                                             #:key (controller-args '()))
+(define* (start-guix-qa-frontpage port host assets-directory
+                                  database metrics-registry
+                                  #:key (controller-args '())
+                                  submit-builds?
+                                  patch-issues-to-show)
   (define controller
     (apply make-controller assets-directory database metrics-registry
            controller-args))
 
   (let ((finished? (make-condition)))
+    (call-with-new-thread
+     (lambda ()
+       (catch 'system-error
+         (lambda ()
+           (set-thread-name "maintenance"))
+         (const #t))
+
+       (run-fibers
+        (lambda ()
+          (when submit-builds?
+            (start-submit-patch-builds-fiber database
+                                             "http://127.0.0.1:8746"
+                                             "https://data.qa.guix.gnu.org"
+                                             metrics-registry
+                                             #:series-count
+                                             patch-issues-to-show))
+          (wait finished?))
+        #:parallelism 1)))
+
     (call-with-sigint
      (lambda ()
        (run-fibers
         (lambda ()
+          (let* ((current (current-scheduler))
+                 (schedulers
+                  (cons current (scheduler-remote-peers current))))
+            (for-each
+             (lambda (i sched)
+               (spawn-fiber
+                (lambda ()
+                  (catch 'system-error
+                    (lambda ()
+                      (set-thread-name
+                       (string-append "fibers " (number->string i))))
+                    (const #t)))
+                sched))
+             (iota (length schedulers))
+             schedulers))
+
           (run-server/patched
            (lambda (request body)
              (apply values (handler request body controller)))

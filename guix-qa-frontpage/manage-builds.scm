@@ -5,6 +5,7 @@
   #:use-module (ice-9 match)
   #:use-module (ice-9 streams)
   #:use-module (ice-9 threads)
+  #:use-module (fibers)
   #:use-module (prometheus)
   #:use-module (guix sets)
   #:use-module ((guix build syscalls)
@@ -27,7 +28,7 @@
             default-branch-priority-for-change
             submit-builds-for-branch
 
-            start-submit-patch-builds-thread
+            start-submit-patch-builds-fiber
             start-submit-branch-builds-thread
             start-submit-master-branch-system-tests-thread))
 
@@ -116,11 +117,11 @@
         (simple-format #t "no derivation changes url for issue ~A\n"
                        issue-number))))
 
-(define* (start-submit-patch-builds-thread database
-                                           build-coordinator
-                                           guix-data-service
-                                           metrics-registry
-                                           #:key (series-count 200))
+(define* (start-submit-patch-builds-fiber database
+                                          build-coordinator
+                                          guix-data-service
+                                          metrics-registry
+                                          #:key (series-count 200))
   (define (priority-for-change change)
     (if (member (assoc-ref change "system")
                 '("x86_64-linux" "aarch64-linux"))
@@ -162,8 +163,7 @@
          issues-with-builds-to-cancel))
 
       (simple-format #t "submitting patch builds\n")
-      (n-par-for-each
-       4
+      (for-each
        (lambda (issue-number)
          (submit-builds-for-issue
           database
@@ -176,13 +176,8 @@
              300)))
        first-n-series-issue-numbers)))
 
-  (call-with-new-thread
+  (spawn-fiber
    (lambda ()
-     (catch 'system-error
-       (lambda ()
-         (set-thread-name "patch builds"))
-       (const #t))
-
      (while #t
        (with-exception-handler
            (lambda (exn)
