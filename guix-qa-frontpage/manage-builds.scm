@@ -12,6 +12,7 @@
                 #:select (set-thread-name))
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-build-coordinator client-communication)
+  #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage branch)
   #:use-module (guix-qa-frontpage patchwork)
@@ -411,16 +412,19 @@
   (retry-on-error
    (lambda ()
      (let ((response
-            (send-submit-build-request
-             build-coordinator
-             derivation
-             (list guix-data-service)
-             #f
-             priority
-             #t
-             #t
-             #t
-             tags)))
+            (with-fibers-port-timeouts
+             (lambda ()
+               (send-submit-build-request
+                build-coordinator
+                derivation
+                (list guix-data-service)
+                #f
+                priority
+                #t
+                #t
+                #t
+                tags))
+             #:timeout 60)))
        (let ((no-build-submitted-response
               (assoc-ref response "no-build-submitted")))
          (if no-build-submitted-response
