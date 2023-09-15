@@ -141,7 +141,7 @@
     (let ((timeout-internal
            (+ (get-internal-real-time)
               (* internal-time-units-per-second
-                 (/ timeout 1000)))))
+                 timeout))))
       (let loop ((poll-value
                   (port-poll port mode poll-timeout-ms)))
         (if (= poll-value 0)
