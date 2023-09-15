@@ -459,27 +459,29 @@
                  "canceling builds for ~A ~A\n"
                  category-name
                  category-value)
-  (for-each-build
-   build-coordinator
-   (lambda (build-details)
-     (retry-on-error
-      (lambda ()
-        (send-cancel-build-request build-coordinator
-                                   (assoc-ref build-details "uuid")
-                                   #:skip-updating-derived-priorities? #t))
-      #:times 6
-      #:delay 15)
-     (simple-format (current-error-port)
-                    "canceled ~A\n"
-                    (assoc-ref build-details "uuid")))
-   #:tags
-   `(((key . category)
-      (value . package))
-     ((key . ,category-name)
-      (value . ,category-value)))
-   #:canceled #f
-   #:processed #f
-   #:relationship 'no-dependent-builds))
+  (with-fibers-port-timeouts
+   (lambda ()
+     (for-each-build
+      build-coordinator
+      (lambda (build-details)
+        (retry-on-error
+         (lambda ()
+           (send-cancel-build-request build-coordinator
+                                      (assoc-ref build-details "uuid")
+                                      #:skip-updating-derived-priorities? #t))
+         #:times 6
+         #:delay 15)
+        (simple-format (current-error-port)
+                       "canceled ~A\n"
+                       (assoc-ref build-details "uuid")))
+      #:tags
+      `(((key . category)
+         (value . package))
+        ((key . ,category-name)
+         (value . ,category-value)))
+      #:canceled #f
+      #:processed #f
+      #:relationship 'no-dependent-builds))))
 
 (define (cancel-builds-not-for-revision build-coordinator
                                         category-name
@@ -491,33 +493,36 @@
                  category-name
                  category-value
                  revision)
-  (for-each-build
-   build-coordinator
-   (lambda (build-details)
-     (unless (set-contains?
-              build-ids-to-keep-set
-              (assoc-ref build-details "uuid"))
-       (retry-on-error
-        (lambda ()
-          (send-cancel-build-request build-coordinator
-                                     (assoc-ref build-details "uuid")
-                                     #:skip-updating-derived-priorities? #t))
-        #:times 6
-        #:delay 15)
-       (simple-format (current-error-port)
-                      "canceled ~A\n"
-                      (assoc-ref build-details "uuid"))))
-   #:tags
-   `(((key . category)
-      (value . package))
-     ((key . ,category-name)
-      (value . ,category-value)))
-   #:not-tags
-   `(((key . revision)
-      (value . ,revision)))
-   #:canceled #f
-   #:processed #f
-   #:relationship 'no-dependent-builds))
+  (with-fibers-port-timeouts
+   (lambda ()
+     (for-each-build
+      build-coordinator
+      (lambda (build-details)
+        (unless (set-contains?
+                 build-ids-to-keep-set
+                 (assoc-ref build-details "uuid"))
+          (retry-on-error
+           (lambda ()
+             (send-cancel-build-request build-coordinator
+                                        (assoc-ref build-details "uuid")
+                                        #:skip-updating-derived-priorities? #t))
+           #:times 6
+           #:delay 15)
+          (simple-format (current-error-port)
+                         "canceled ~A\n"
+                         (assoc-ref build-details "uuid"))))
+      #:tags
+      `(((key . category)
+         (value . package))
+        ((key . ,category-name)
+         (value . ,category-value)))
+      #:not-tags
+      `(((key . revision)
+         (value . ,revision)))
+      #:canceled #f
+      #:processed #f
+      #:relationship 'no-dependent-builds))
+   #:timeout 60))
 
 (define (builds-missing-for-derivation-changes? derivation-changes)
   (any
