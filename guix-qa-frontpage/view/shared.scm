@@ -20,6 +20,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-43)
   #:use-module (ice-9 match)
+  #:use-module (web uri)
   #:use-module ((guix-data-service model utils) #:select (group-to-alist))
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage view util)
@@ -213,14 +214,16 @@
                      `(div
                        (a (@ (href ,(string-append
                                      "https://data.qa.guix.gnu.org"
-                                     (assoc-ref derivations "base"))))
+                                     (uri-encode
+                                      (assoc-ref derivations "base")))))
                           "was " ,base-status)))
                 ,(if (eq? target-status 'not-present)
                      `(div "now not present")
                      `(div
                        (a (@ (href ,(string-append
                                      "https://data.qa.guix.gnu.org"
-                                     (assoc-ref derivations "target"))))
+                                     (uri-encode
+                                      (assoc-ref derivations "target")))))
                           "now " ,target-status))))))
         '(td)))
 
