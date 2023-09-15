@@ -406,7 +406,8 @@
                      #:args (list issue-number)))
                   (lambda args
                     (display (backtrace) (current-error-port))
-                    (newline (current-error-port)))))))))
+                    (newline (current-error-port)))))
+              #:unwind? #t))))
        series-to-create-branches-for)
 
       (simple-format (current-error-port)
