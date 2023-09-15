@@ -481,7 +481,8 @@
          (value . ,category-value)))
       #:canceled #f
       #:processed #f
-      #:relationship 'no-dependent-builds))))
+      #:relationship 'no-dependent-builds))
+   #:timeout 60))
 
 (define (cancel-builds-not-for-revision build-coordinator
                                         category-name
