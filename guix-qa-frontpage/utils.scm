@@ -154,6 +154,13 @@
                 (loop (port-poll port mode poll-timeout-ms)))
             poll-value))))
 
+  (unless read-timeout
+    (if timeout
+        (error "unset read-timeout")
+        (error "unset timeout")))
+  (unless write-timeout
+    (error "unset write-timeout"))
+
   (parameterize
       ((current-read-waiter
         (lambda (port)
