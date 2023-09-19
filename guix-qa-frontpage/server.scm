@@ -431,6 +431,10 @@
                       (list (string->number number))
                       #:version 2
                       #:ttl 6000))
+                    (create-branch-for-issue-log
+                     (select-create-branch-for-issue-log
+                      database
+                      number))
                     (master-branch-substitute-availability
                      (with-sqlite-cache
                       database
@@ -449,6 +453,8 @@
                                    series
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
+                                   base-and-target-refs
+                                   create-branch-for-issue-log
                                    (and base-and-target-refs
                                         (revision-comparison-url
                                          base-and-target-refs
