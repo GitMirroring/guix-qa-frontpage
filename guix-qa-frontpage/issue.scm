@@ -40,13 +40,15 @@
             issue-data
             start-refresh-patch-branches-data-thread))
 
+(define reviewed-looks-good-status 'reviewed-looks-good)
 (define good-status 'important-checks-passing)
 (define bad-status 'important-checks-failing)
 (define needs-looking-at-status 'needs-looking-at)
 (define unknown-status 'unknown)
 
 (define %overall-statuses
-  (list good-status
+  (list reviewed-looks-good-status
+        good-status
         unknown-status
         needs-looking-at-status
         bad-status))
@@ -60,7 +62,10 @@
   (list-ref %overall-statuses
             (apply max (map status-index statuses))))
 
-(define (issue-patches-overall-status derivation-changes-counts builds-missing? mumi-tags)
+(define (issue-patches-overall-status derivation-changes-counts
+                                      builds-missing?
+                                      mumi-tags
+                                      debbugs-usertags)
   (define %systems-to-consider
     '("x86_64-linux"
       ;; "i686-linux" disabled while resolving bordeaux build issues
@@ -107,14 +112,17 @@
                derivation-changes-counts))))))
 
   (define tags-status
-    (if (member "moreinfo" mumi-tags)
-        needs-looking-at-status
-        good-status))
+    (cond
+     ((member "reviewed-looks-good" debbugs-usertags) reviewed-looks-good-status)
+     ((member "moreinfo" mumi-tags)                   needs-looking-at-status)
+     (else good-status)))
 
-  (let ((overall-status
-         (worst-status (list builds-status
-                             tags-status))))
-    overall-status))
+  ;; If it's reviewed and looks good, let this override the other status
+  ;; information
+  (if (eq? tags-status reviewed-looks-good-status)
+      reviewed-looks-good-status
+      (worst-status (list builds-status
+                          tags-status))))
 
 (define (issue-data number)
   (let* ((base-and-target-refs
@@ -252,43 +260,45 @@
 
       (n-par-for-each
        5
-       (lambda (series)
-         (with-exception-handler
-             (lambda (exn)
-               (simple-format
-                (current-error-port)
-                "failed fetching derivation changes for issue ~A: ~A\n"
-                (car series)
-                exn)
+       (match-lambda
+         ((issue-number . series-data)
+          (with-exception-handler
+              (lambda (exn)
+                (simple-format
+                 (current-error-port)
+                 "failed updating status for issue ~A: ~A\n"
+                 issue-number
+                 exn)
 
-               #f)
-           (lambda ()
-             (let ((base-and-target-refs
-                    derivation-changes
-                    change-details
+                #f)
+            (lambda ()
+              (let ((base-and-target-refs
+                     derivation-changes
+                     change-details
+                     builds-missing?
+                     comparison-details
+                     (with-sqlite-cache
+                      database
+                      'issue-data
+                      issue-data
+                      #:args
+                      (list issue-number)
+                      #:version 2
+                      #:ttl (/ frequency 2))))
+
+                (with-sqlite-cache
+                 database
+                 'issue-patches-overall-status
+                 (lambda _
+                   (issue-patches-overall-status
+                    (assq-ref derivation-changes 'counts)
                     builds-missing?
-                    comparison-details
-                    (with-sqlite-cache
-                     database
-                     'issue-data
-                     issue-data
-                     #:args
-                     (list (car series))
-                     #:version 2
-                     #:ttl (/ frequency 2))))
-
-               (with-sqlite-cache
-                database
-                'issue-patches-overall-status
-                (lambda (id)
-                  (issue-patches-overall-status
-                   (assq-ref derivation-changes 'counts)
-                   builds-missing?
-                   (assq-ref (assq-ref series 'mumi)
-                             'tags)))
-                #:args (list (car series))
-                #:ttl 0)))
-           #:unwind? #t))
+                    (assq-ref (assq-ref series-data 'mumi)
+                              'tags)
+                    (assq-ref series-data 'usertags)))
+                 #:args (list issue-number)
+                 #:ttl 0)))
+            #:unwind? #t)))
        series-to-refresh)))
 
   (call-with-new-thread

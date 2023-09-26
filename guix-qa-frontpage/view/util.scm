@@ -136,6 +136,15 @@ header {
   }
 }
 
+.darkgreen-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: #006400;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 .green-dot {
   vertical-align: text-bottom;
   height: 23px;

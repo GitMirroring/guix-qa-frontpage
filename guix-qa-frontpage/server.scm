@@ -240,13 +240,18 @@
                                                'unknown)))
                     (if (eq? a-overall-status
                              b-overall-status)
-                        (if (eq? a-overall-status
-                                 'important-checks-passing)
+                        (if (member a-overall-status
+                                    '(important-checks-passing
+                                      reviewed-looks-good))
                             (< (first a)
                                (first b))
                             (> (first a)
                                (first b)))
                         (cond
+                         ((eq? a-overall-status 'reviewed-looks-good)
+                          #t)
+                         ((eq? b-overall-status 'reviewed-looks-good)
+                          #f)
                          ((eq? a-overall-status 'important-checks-passing)
                           #t)
                          ((eq? b-overall-status 'important-checks-passing)
@@ -291,7 +296,8 @@
                 #:ttl 3600))
               (fill
                (or (assq-ref
-                    '((important-checks-passing . "green")
+                    '((reviewed-looks-good      . "darkgreen")
+                      (important-checks-passing . "green")
                       (important-checks-failing . "red")
                       (needs-looking-at         . "orange")
                       (unknown                  . "grey"))
@@ -325,6 +331,27 @@
                (lambda (port)
                  (display
                   (cond
+                   ((eq? overall-status 'reviewed-looks-good)
+                    "
+<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"36\">
+  <clipPath id=\"clip\">
+    <rect width=\"140\" height=\"36\" rx=\"4\"/>
+  </clipPath>
+  <linearGradient id=\"job\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"#666\" />
+    <stop offset=\"1\" stop-color=\"#333\" />
+  </linearGradient>
+  <linearGradient id=\"status\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"green\" />
+    <stop offset=\"1\" stop-color=\"darkgreen\" />
+  </linearGradient>
+  <g clip-path=\"url(#clip)\" font-family=\"DejaVu Sans,Verdana,sans-serif\" font-size=\"14\" text-anchor=\"middle\">
+    <rect width=\"40\" height=\"36\" fill=\"url(#job)\"/>
+    <text x=\"20\" y=\"22\" fill=\"#fff\">QA</text>
+    <rect x=\"40\" width=\"100\" height=\"36\" fill=\"url(#status)\"/>
+    <text x=\"90\" y=\"22\" fill=\"#fff\">Reviewed</text>
+  </g>
+</svg>")
                    ((eq? overall-status 'important-checks-passing)
                     "
 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"36\">

@@ -11,7 +11,7 @@
    `((main
       (p "The aim with this page is that the patches to look at should be towards the
 top.")
-      (p "For issues with the green status (important checks passing), the oldest ones
+      (p "For issues with the green status (reviewed or important checks passing), the oldest ones
 will appear first.")
       ,@(if (or (eq? #f systems-with-low-substitute-availability)
                 (null? systems-with-low-substitute-availability))
@@ -38,6 +38,10 @@ will appear first.")
                       (td
                        (@ (style "vertical-align: middle;"))
                        ,@(cond
+                          ((eq? status 'reviewed-looks-good)
+                           `((span (@ (aria-label "status: darkgreen")
+                                      (class "darkgreen-dot"))
+                                   (*ENTITY* "#10004"))))
                           ((eq? status 'important-checks-passing)
                            `((span (@ (aria-label "status: green")
                                       (class "green-dot"))
