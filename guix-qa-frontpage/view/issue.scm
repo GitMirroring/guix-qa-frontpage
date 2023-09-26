@@ -23,6 +23,9 @@
   (define tagged-as-moreinfo?
     (member "moreinfo" mumi-tags))
 
+  (define debbugs-usertags
+    (assq-ref series 'usertags))
+
   (define derivation-changes-counts
     (assq-ref derivation-changes 'counts))
 
@@ -268,7 +271,13 @@ div.bad {
              (lambda (tag)
                `(span (@ (class "tag"))
                       ,tag))
-             (or mumi-tags '())))
+             (or mumi-tags '()))
+          ,@(map
+             (lambda (tag)
+               `(span (@ (class "tag"))
+                      "(guix) "
+                      ,tag))
+             (or debbugs-usertags '())))
 
       (ul
        ,@(map

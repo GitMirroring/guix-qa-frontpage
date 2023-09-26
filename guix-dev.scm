@@ -54,6 +54,7 @@
          guile-fibers-1.1
          guile-kolam
          guile-git
+         guile-debbugs
          guile-readline
          guile-prometheus
          guix-build-coordinator

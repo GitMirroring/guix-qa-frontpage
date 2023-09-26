@@ -2,6 +2,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (ice-9 regex)
+  #:use-module (ice-9 match)
   #:use-module (rnrs bytevectors)
   #:use-module (json)
   #:use-module (web uri)
@@ -10,6 +11,7 @@
   #:use-module (web response)
   #:use-module (guix-build-coordinator utils)
   #:use-module (guix-qa-frontpage mumi)
+  #:use-module (guix-qa-frontpage debbugs)
   #:export (%patchwork-instance
 
             patchwork-patches
@@ -162,12 +164,34 @@
             (call-with-delay-logging mumi-bulk-issues
                                      #:args
                                      (list
-                                      (map first data)))))
+                                      (map first data))))
+           (debbugs-guix-usertag-data
+            (call-with-delay-logging debbugs-get-issues-with-guix-usertag))
+           (usertag-lookup
+            (let ((hash-table (make-hash-table)))
+              (for-each
+               (match-lambda
+                 ((tag . issues)
+                  (for-each
+                   (lambda (issue)
+                     (hash-set! hash-table
+                                issue
+                                (cons tag
+                                      (or (hash-ref hash-table issue)
+                                          '()))))
+                   (if (pair? issues)
+                       issues
+                       (list issues)))))
+               debbugs-guix-usertag-data)
+              hash-table)))
       (sort!
        (filter-map (lambda (data mumi)
                      (if (assq-ref mumi 'open?)
                          `(,@data
-                           (mumi . ,mumi))
+                           (mumi . ,mumi)
+                           (usertags . ,(or (hash-ref usertag-lookup
+                                                      (car data))
+                                            '())))
                          #f))
                    data
                    mumi-data)
