@@ -533,6 +533,28 @@ has no patches or has been closed.")
                                         (uri-query (request-uri request))
                                         parse-query-string)
                                        '())))))
+      (('GET "issue" number "prepare-review")
+       (let ((revisions
+              derivation-changes
+              substitute-availability
+              up-to-date-with-master
+              master-branch-systems-with-low-substitute-availability
+              (with-sqlite-cache
+               database
+               'issue-data
+               issue-data
+               #:args
+               (list (string->number number))
+               #:version 2
+               #:ttl 6000)))
+         (render-html
+          #:sxml
+          (issue-prepare-review-view number
+                                     (or
+                                      (and=>
+                                       (uri-query (request-uri request))
+                                       parse-query-string)
+                                      '())))))
       (('GET "README")
        (let ((filename (string-append doc-dir "/README.html")))
          (if (file-exists? filename)

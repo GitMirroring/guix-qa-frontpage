@@ -98,7 +98,7 @@ header, main {
     padding: 1rem;
 }
 
-header {
+main > header {
     border-bottom: 2px dashed orange;
 }
 
