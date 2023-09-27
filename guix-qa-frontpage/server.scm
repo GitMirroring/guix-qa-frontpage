@@ -240,9 +240,7 @@
                                                'unknown)))
                     (if (eq? a-overall-status
                              b-overall-status)
-                        (if (member a-overall-status
-                                    '(important-checks-passing
-                                      reviewed-looks-good))
+                        (if (not (eq? a-overall-status 'unknown))
                             (< (first a)
                                (first b))
                             (> (first a)

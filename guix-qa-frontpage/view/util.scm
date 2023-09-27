@@ -163,11 +163,29 @@ main > header {
   display: inline-block;
 }
 
+.yellow-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: yellow;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 .red-dot {
   vertical-align: text-bottom;
   height: 23px;
   width: 23px;
   background-color: red;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.darkred-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: darkred;
   border-radius: 50%;
   display: inline-block;
 }
