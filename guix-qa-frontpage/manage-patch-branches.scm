@@ -203,7 +203,7 @@
                        (name (assoc-ref patch "name"))
                        (id   (assoc-ref patch "id")))
 
-                  (simple-format #t "Running git am --empty=drop --3way \"~A.patch\" (~A)\n" id name)
+                  (simple-format #t "Running git am --ignore-whitespace --empty=drop --3way \"~A.patch\" (~A)\n" id name)
                   (let ((patch-file
                          (simple-format #f "~A.patch" id)))
                     (call-with-output-file patch-file
@@ -218,7 +218,15 @@
                     (let* ((code
                             output
                             (invoke/capture-output
-                             "git" "am" "--empty=drop" "--3way" patch-file))
+                             "git" "am"
+                             "--empty=drop"
+                             ;; As seen in #66110, there's potentially
+                             ;; something going wrong in Patchwork when
+                             ;; handling carriage return characters that need
+                             ;; to be included in the diff, but this option
+                             ;; seems to work around that
+                             "--ignore-whitespace"
+                             "--3way" patch-file))
                            (new-results
                             `(((id . ,id)
                                (name . ,name)
