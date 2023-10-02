@@ -143,6 +143,7 @@ main > header {
   background-color: #006400;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .green-dot {
@@ -152,6 +153,7 @@ main > header {
   background-color: #28a745;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .orange-dot {
@@ -161,6 +163,7 @@ main > header {
   background-color: orange;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .yellow-dot {
@@ -170,6 +173,7 @@ main > header {
   background-color: yellow;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .red-dot {
@@ -179,6 +183,7 @@ main > header {
   background-color: red;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .darkred-dot {
@@ -188,6 +193,7 @@ main > header {
   background-color: darkred;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 .grey-dot {
@@ -197,6 +203,7 @@ main > header {
   background-color: grey;
   border-radius: 50%;
   display: inline-block;
+  text-align: center;
 }
 
 ")

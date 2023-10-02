@@ -216,19 +216,38 @@
                 'latest-patchwork-series-by-issue
                 latest-patchwork-series-by-issue
                 #:ttl 1800))
+              (query-params
+               (or (and=>
+                    (uri-query (request-uri request))
+                    parse-query-string)
+                   '()))
+              (filtered-statuses
+               (filter-map
+                (match-lambda
+                  ((key . val)
+                   (let ((symbol-key (string->symbol key)))
+                     (if (and (member symbol-key %overall-statuses)
+                              (string=? val "on"))
+                         symbol-key
+                         #f))))
+                query-params))
               (latest-series-with-overall-statuses
-               (map
+               (filter-map
                 (lambda (series)
-                  (append series
-                          `((overall-status
-                             .
-                             ,(with-sqlite-cache
-                               database
-                               'issue-patches-overall-status
-                               (const #f)
-                               #:store-computed-value? #f
-                               #:args (list (first series))
-                               #:ttl 3600)))))
+                  (let ((overall-status
+                         (with-sqlite-cache
+                          database
+                          'issue-patches-overall-status
+                          (const 'unknown)
+                          #:store-computed-value? #f
+                          #:args (list (first series))
+                          #:ttl 3600)))
+                    (if (or (null? filtered-statuses)
+                            (member overall-status
+                                    filtered-statuses))
+                        (append series
+                                `((overall-status . ,overall-status)))
+                        #f)))
                 latest-series))
               (sorted-latest-series
                (sort
@@ -280,6 +299,7 @@
                                patch-issues-to-show)
                             (take sorted-latest-series patch-issues-to-show)
                             sorted-latest-series)
+                        filtered-statuses
                         systems-with-low-substitute-availability))))
       (('GET "issue" (? (lambda (s) (string-suffix? ".svg" s)) number.svg))
        (let* ((number
