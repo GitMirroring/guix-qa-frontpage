@@ -75,6 +75,9 @@ Builds are now happening on bordeaux.guix.gnu.org, once it's caught up,
 enabling i586-gnu should be possible. There might be issues with a lack of
 build resources (like x86_64-linux).
 
+*** DONE Improve patches page
+**** DONE Add more statuses
+**** DONE Support filtering by status
 *** TODO Run licensecheck on package sources
 
 And highlight changes or when this doesn't match what's declared in the Guix
@@ -105,3 +108,5 @@ need speeding up a lot to make this feasible.
 This might help speed up getting patches merged, and get more people involved
 in the process. Maybe the QA Frontpage has a part to play in helping this to
 happen.
+
+**** DONE Add mark patches as "reviewed-looks-good" feature
