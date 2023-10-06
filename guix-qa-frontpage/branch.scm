@@ -421,9 +421,10 @@
                            #:version 2
                            #:ttl (/ frequency 2))))
 
-                     (update-branch-substitute-availability-metrics
-                      branch-name
-                      substitute-availability)))
+                     (unless (assq-ref substitute-availability 'exception)
+                       (update-branch-substitute-availability-metrics
+                        branch-name
+                        substitute-availability))))
                  (lambda _
                    (backtrace))))
              #:unwind? #t))
