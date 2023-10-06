@@ -212,7 +212,7 @@
                    (backtrace))))
              #:unwind? #t))
 
-          (derivation-changes
+          (derivation-changes-data
            (with-exception-handler
                (lambda (exn)
                  (if (guix-data-service-error? exn)
@@ -270,7 +270,7 @@
 
      (values
       revisions
-      derivation-changes
+      derivation-changes-data
       substitute-availability
       up-to-date-with-master?
       master-branch-systems-with-low-substitute-availability))
