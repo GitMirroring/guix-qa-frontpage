@@ -11,6 +11,7 @@
   #:use-module (web uri)
   #:use-module (web client)
   #:use-module (json)
+  #:use-module (prometheus)
   #:use-module (guix sets)
   #:use-module (guix memoization)
   #:use-module (guix build utils)
@@ -284,6 +285,7 @@
      #:remove-after? #t)))
 
 (define* (start-manage-patch-branches-thread database
+                                             metrics-registry
                                              #:key (series-count 200))
   (define (dig alist . parts)
     (if (pair? alist)
@@ -484,7 +486,12 @@
               exn))
          (lambda ()
            (with-throw-handler #t
-             perform-pass
+             (lambda ()
+               (call-with-duration-metric
+                metrics-registry
+                "manage_patch_branches_duration_seconds"
+                perform-pass
+                #:buckets (list 30 60 120 240 480 960 1920 3840 (inf))))
              (lambda args
                (display (backtrace) (current-error-port))
                (newline (current-error-port)))))

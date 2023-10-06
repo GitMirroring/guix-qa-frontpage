@@ -297,6 +297,7 @@
 
          (when (assq-ref opts 'manage-patch-branches)
            (start-manage-patch-branches-thread database
+                                               metrics-registry
                                                #:series-count patch-issues-to-show))
 
          (start-guix-qa-frontpage
