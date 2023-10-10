@@ -53,7 +53,8 @@
    (lambda ()
      (invoke "git" "prune")
      (invoke "git" "fetch" "--prune" "origin")
-     (invoke "git" "fetch" "--prune" "patches"))))
+     (invoke "git" "fetch" "--prune" "patches")
+     (invoke "git" "fetch" "--force" "--tags" "patches"))))
 
 (define (with-bare-git-repository thunk)
   (ensure-repository-exists!)
