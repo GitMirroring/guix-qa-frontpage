@@ -320,14 +320,16 @@ div.bad {
       ,@(if base-and-target-refs
             `(,lint-warnings-div
               ,package-changes-div)
-            `((div
-               (@ (class "bad")
-                  (style "width: fit-content;"))
-               (h3 "Unable to apply "
-                   ,(if (= 0 (length (assoc-ref series "patches")))
-                        "patch"
-                        "patches"))
-               (pre ,create-branch-for-issue-log))))
+            (if create-branch-for-issue-log
+                `((div
+                   (@ (class "bad")
+                      (style "width: fit-content;"))
+                   (h3 "Unable to apply "
+                       ,(if (= 0 (length (assoc-ref series "patches")))
+                            "patch"
+                            "patches"))
+                   (pre ,create-branch-for-issue-log)))
+                '()))
 
       ,prepare-review-section
 
