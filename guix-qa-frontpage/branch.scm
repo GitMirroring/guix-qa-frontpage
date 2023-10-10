@@ -421,7 +421,8 @@
                            #:version 2
                            #:ttl (/ frequency 2))))
 
-                     (unless (assq-ref substitute-availability 'exception)
+                     (unless (or (not substitute-availability)
+                                 (assq-ref substitute-availability 'exception))
                        (update-branch-substitute-availability-metrics
                         branch-name
                         substitute-availability))))
