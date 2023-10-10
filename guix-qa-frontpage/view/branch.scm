@@ -18,7 +18,9 @@
                      up-to-date-with-master
                      master-branch-systems-with-low-substitute-availability)
   (define derivation-changes-counts
-    (assq-ref derivation-changes 'counts))
+    (if (assq-ref derivation-changes 'exception)
+        derivation-changes
+        (assq-ref derivation-changes 'counts)))
 
   (layout
    #:title (simple-format #f "Branch ~A" branch)
@@ -61,20 +63,50 @@ td.bad {
 
       ,@(cond
          ((assq-ref up-to-date-with-master 'exception)
-          `((p (@ (style ,(string-join
-                           '("text-align: center;"
-                             "font-weight: bold;"
-                             "padding: 1rem;"
-                             "max-width: 46rem;"
-                             "border-width: 0.35em;"
-                             "border-style: dashed;"
-                             "border-color: red"))))
-               "Exception checking changes between "
-               (a (@ (href ,(string-append
-                             "https://data.qa.guix.gnu.org/revision/"
-                             (assq-ref revisions 'base))))
-                  "merge base")
-               " and master.")))
+          (let ((base-commit-err
+                 (assq-ref
+                  (assoc-ref
+                   (assq-ref up-to-date-with-master 'invalid_query_parameters)
+                   "base_commit")
+                  'error))
+                (target-commit-err
+                 (assq-ref
+                  (assoc-ref
+                   (assq-ref up-to-date-with-master 'invalid_query_parameters)
+                   "target_commit")
+                  'error)))
+            `((p (@ (style ,(string-join
+                             '("text-align: center;"
+                               "font-weight: bold;"
+                               "padding: 1rem;"
+                               "max-width: 46rem;"
+                               "border-width: 0.35em;"
+                               "border-style: dashed;"
+                               "border-color: red"))))
+                 ,@(cond
+                    ((member base-commit-err '(unknown-commit
+                                               failed-to-process-revision
+                                               yet-to-process-revision))
+                     `("Unable to check changes between " branch " and master."
+                       (br)
+                       (a (@ (href ,(string-append
+                                     "https://data.qa.guix.gnu.org/revision/"
+                                     (assq-ref revisions 'base))))
+                          "Merge base")
+                       ,(cond
+                         ((eq? base-commit-err 'unknown-commit)
+                          " is not a commit known to the data service.")
+                         ((eq? base-commit-err 'failed-to-process-revision)
+                          " was not processed successfully by the data service.")
+                         ((eq? base-commit-err 'yet-to-process-revision)
+                          " has not be processed by the data service yet."))))
+                    (else
+                     `("Exception checking changes between "
+                       (a (@ (href ,(string-append
+                                     "https://data.qa.guix.gnu.org/revision/"
+                                     (assq-ref revisions 'base))))
+                          "merge base")
+                       " and master.")))))))
          ((assq-ref up-to-date-with-master 'up-to-date?)
           '())
          (else

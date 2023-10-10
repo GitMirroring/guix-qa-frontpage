@@ -520,6 +520,12 @@
                                                  'base
                                                  'target)))))
                                       ,(cond
+                                        ((eq? error 'unknown-commit)
+                                         (string-append
+                                          (if (string=? param "base_commit")
+                                              "Base revision "
+                                              "Target revision ")
+                                          "unknown to the data service."))
                                         ((member error
                                                  '(yet-to-process-revision
                                                    failed-to-process-revision))
@@ -530,6 +536,12 @@
                                               "Failed")
                                           (if (string=? param "base_commit")
                                               "base revision (from master branch)"
-                                              "target revision")))))))))))
+                                              "target revision")))
+                                        (else
+                                         (string-append
+                                          "Error with "
+                                          (if (string=? param "base_commit")
+                                              "base revision."
+                                              "target revision.")))))))))))
                             params)))
                         '()))))))))

@@ -75,8 +75,10 @@
                        ((string-contains message
                                          "yet to process revision")
                         'yet-to-process-revision)
+                       ((string=? message "unknown commit")
+                        'unknown-commit)
                        (else
-                        'unknown))))))))))
+                        'unknown-error))))))))))
        (assoc-ref
         (guix-data-service-error-response-body exn)
         "query_parameters")))))
