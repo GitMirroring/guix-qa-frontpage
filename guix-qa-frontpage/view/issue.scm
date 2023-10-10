@@ -370,7 +370,7 @@ thanks
 
 Guix QA review form submission:"
      (or
-      (and=> (assoc-ref (peek "PARAMS" query-parameters) "notes")
+      (and=> (assoc-ref query-parameters "notes")
              (lambda (notes)
                (string-append
                 "\n"
