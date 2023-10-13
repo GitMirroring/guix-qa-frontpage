@@ -40,7 +40,23 @@
        (li
         (a (@ (href ,(simple-format #f "https://issues.guix.gnu.org/~A"
                                     issue-number)))
-           "View issue on issues.guix.gnu.org"))
+           "View issue on issues.guix.gnu.org")
+        ,@(let ((merged-with
+                 (assq-ref (assq-ref series 'mumi)
+                           'merged-with)))
+            (if (null? merged-with)
+                '()
+                `((br)
+                  "Merged with:"
+                  (ul
+                   ,@(map
+                      (lambda (number)
+                        `(li
+                          (a (@ (href
+                                 ,(simple-format #f "https://issues.guix.gnu.org/~A"
+                                                 number)))
+                             ,number)))
+                      merged-with))))))
        ,@(if base-and-target-refs
              `((li
                 (a (@ (href
