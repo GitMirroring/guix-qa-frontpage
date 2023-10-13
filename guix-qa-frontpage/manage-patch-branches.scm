@@ -12,6 +12,8 @@
   #:use-module (web client)
   #:use-module (json)
   #:use-module (prometheus)
+  #:use-module (git)
+  #:use-module (guix git)
   #:use-module (guix sets)
   #:use-module (guix memoization)
   #:use-module (guix build utils)
@@ -132,7 +134,7 @@
     (define base-tag
       (string-append "base-for-" branch-name))
 
-    (define base-commit-hash
+    (define (base-commit-hash)
       (invoke-read-line "git" "show-ref" "--hash" base-tag))
 
     (define (create-base-tag)
@@ -192,8 +194,10 @@
                 (begin
                   (insert-log results)
 
-                  (if (string=? base-commit-hash
-                              (invoke-read-line "git" "rev-parse" "HEAD"))
+                  (if (string=? (base-commit-hash)
+                                (with-repository (getcwd) repository
+                                  (oid->string
+                                   (reference-name->oid repository "HEAD"))))
                       (simple-format
                        (current-error-port)
                        "Commit hashes match, so no patches have been applied\n")
