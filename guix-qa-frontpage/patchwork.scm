@@ -186,13 +186,21 @@
               hash-table)))
       (sort!
        (filter-map (lambda (data mumi)
-                     (if (assq-ref mumi 'open?)
-                         `(,@data
-                           (mumi . ,mumi)
-                           (usertags . ,(or (hash-ref usertag-lookup
-                                                      (car data))
-                                            '())))
-                         #f))
+                     (let ((issue-number (car data)))
+                       (if (and (assq-ref mumi 'open?)
+                                (every
+                                 (lambda (merged-issue-number)
+                                   (if (< merged-issue-number
+                                          issue-number)
+                                       (not (hash-ref result merged-issue-number))
+                                       #t))
+                                 (assq-ref mumi 'merged-with)))
+                           `(,@data
+                             (mumi . ,mumi)
+                             (usertags . ,(or (hash-ref usertag-lookup
+                                                        (car data))
+                                              '())))
+                           #f)))
                    data
                    mumi-data)
        (lambda (a b)
