@@ -509,6 +509,7 @@
          (if series
              (let* ((base-and-target-refs
                      derivation-changes
+                     cross-derivation-changes
                      change-details
                      builds-missing?
                      comparison-details
@@ -518,7 +519,7 @@
                       issue-data
                       #:args
                       (list (string->number number))
-                      #:version 2
+                      #:version 3
                       #:ttl 6000))
                     (create-branch-for-issue-log
                      (select-create-branch-for-issue-log
@@ -549,6 +550,7 @@
                                          base-and-target-refs
                                          #:json? #f))
                                    derivation-changes
+                                   cross-derivation-changes
                                    builds-missing?
                                    change-details
                                    comparison-details
@@ -575,6 +577,7 @@ has no patches or has been closed.")
       (('GET "issue" number "package-changes")
        (let ((revisions
               derivation-changes
+              cross-derivation-changes
               substitute-availability
               up-to-date-with-master
               master-branch-systems-with-low-substitute-availability
@@ -584,7 +587,7 @@ has no patches or has been closed.")
                issue-data
                #:args
                (list (string->number number))
-               #:version 2
+               #:version 3
                #:ttl 6000)))
          (render-html
           #:sxml
@@ -595,9 +598,10 @@ has no patches or has been closed.")
                                         (uri-query (request-uri request))
                                         parse-query-string)
                                        '())))))
-      (('GET "issue" number "prepare-review")
+      (('GET "issue" number "package-cross-changes")
        (let ((revisions
               derivation-changes
+              cross-derivation-changes
               substitute-availability
               up-to-date-with-master
               master-branch-systems-with-low-substitute-availability
@@ -607,7 +611,32 @@ has no patches or has been closed.")
                issue-data
                #:args
                (list (string->number number))
-               #:version 2
+               #:version 3
+               #:ttl 6000)))
+         (render-html
+          #:sxml
+          (issue-package-cross-changes-view number
+                                            "x86_64-linux"
+                                            cross-derivation-changes
+                                            (or
+                                             (and=>
+                                              (uri-query (request-uri request))
+                                              parse-query-string)
+                                             '())))))
+      (('GET "issue" number "prepare-review")
+       (let ((revisions
+              derivation-changes
+              cross-derivation-changes
+              substitute-availability
+              up-to-date-with-master
+              master-branch-systems-with-low-substitute-availability
+              (with-sqlite-cache
+               database
+               'issue-data
+               issue-data
+               #:args
+               (list (string->number number))
+               #:version 3
                #:ttl 6000)))
          (render-html
           #:sxml

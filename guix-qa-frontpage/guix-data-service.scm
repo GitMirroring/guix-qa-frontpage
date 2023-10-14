@@ -22,6 +22,7 @@
             guix-data-service-error->sexp
 
             compare-package-derivations-url
+            compare-package-cross-derivations-url
             compare-package-derivations
 
             revision-comparison-url
@@ -176,6 +177,18 @@
          (or systems '()))
     "")
    "&target=none"
+   "&field=builds&limit_results=&all_results=on"))
+
+(define* (compare-package-cross-derivations-url base-and-target-refs #:key systems)
+  (string-append
+   "https://data.qa.guix.gnu.org/compare/package-derivations.json?"
+   "base_commit=" (assq-ref base-and-target-refs 'base)
+   "&target_commit=" (assq-ref base-and-target-refs 'target)
+   (string-join
+    (map (lambda (system)
+           (simple-format #f "&system=~A" system))
+         (or systems '()))
+    "")
    "&field=builds&limit_results=&all_results=on"))
 
 (define (compare-package-derivations url)
