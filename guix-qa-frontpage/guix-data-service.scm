@@ -21,6 +21,10 @@
 
             guix-data-service-error->sexp
 
+            guix-data-service-request
+
+            package-derivations-url
+
             compare-package-derivations-url
             compare-package-cross-derivations-url
             compare-package-derivations
@@ -165,6 +169,22 @@
                   (and (guix-data-service-error? exn)
                        (< (guix-data-service-error-response-code exn)
                           500))))))
+
+(define* (package-derivations-url commit
+                                  #:key system target
+                                  no-build-from-build-server)
+  (string-append
+   "https://data.qa.guix.gnu.org/revision/"
+   commit
+   "/package-derivations.json?"
+   "system=" system
+   "&target=" target
+   "&field=" "(no-additional-fields)"
+   "&all_results=" "on"
+   (if no-build-from-build-server
+       (string-append
+        "&no_build_from_build_server=" no-build-from-build-server)
+       "")))
 
 (define* (compare-package-derivations-url base-and-target-refs #:key systems)
   (string-append

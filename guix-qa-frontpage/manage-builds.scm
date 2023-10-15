@@ -276,31 +276,68 @@
                     #:ttl 0))
                  #:unwind? #t)))
 
-          (when derivation-changes-data
-            (let ((target-commit
-                   (assoc-ref
-                    (assoc-ref
-                     (assoc-ref derivation-changes-data
-                                "revisions")
-                     "target")
-                    "commit")))
+          (if derivation-changes-data
+              (let ((target-commit
+                     (assoc-ref
+                      (assoc-ref
+                       (assoc-ref derivation-changes-data
+                                  "revisions")
+                       "target")
+                      "commit")))
 
-              (insert-into-builds-to-cancel-later database
-                                                  "branch"
-                                                  branch)
-              (let ((derivations-and-priorities
-                     build-ids-to-keep-set
-                     (derivation-changes->builds-to-keep-and-submit
-                      derivation-changes-data
-                      priority)))
-                (submit-builds-for-category build-coordinator
-                                            guix-data-service
-                                            'branch
-                                            branch
-                                            derivations-and-priorities
-                                            build-ids-to-keep-set
-                                            target-commit
-                                            #:threads 4)))))
+                (insert-into-builds-to-cancel-later database
+                                                    "branch"
+                                                    branch)
+                (let ((derivations-and-priorities
+                       build-ids-to-keep-set
+                       (derivation-changes->builds-to-keep-and-submit
+                        derivation-changes-data
+                        priority)))
+                  (submit-builds-for-category build-coordinator
+                                              guix-data-service
+                                              'branch
+                                              branch
+                                              derivations-and-priorities
+                                              build-ids-to-keep-set
+                                              target-commit
+                                              #:threads 4)))
+              (begin
+                (simple-format
+                 (current-error-port)
+                 "attempting to submit builds for all derivations for branch ~A\n"
+                 branch)
+
+                (let ((derivations-and-priorities
+                       (fold
+                        (lambda (system result)
+                          (vector-fold-right
+                           (lambda (_ result derivation)
+                             (cons
+                              (list
+                               (assoc-ref derivation "derivation")
+                               (if (number? priority)
+                                   priority
+                                   (priority derivation)))
+                              result))
+                           result
+                           (assoc-ref
+                            (guix-data-service-request
+                             (package-derivations-url
+                              branch-commit
+                              #:system system
+                              #:target ""
+                              #:no-build-from-build-server "2"))
+                            "derivations")))
+                        '()
+                        %systems-to-submit-builds-for)))
+                  (submit-builds-for-category build-coordinator
+                                              guix-data-service
+                                              'branch
+                                              branch
+                                              derivations-and-priorities
+                                              (set)
+                                              branch-commit
+                                              #:threads 4)))))
         (simple-format #t "no derivation changes url for branch ~A\n"
                        branch))))
 
