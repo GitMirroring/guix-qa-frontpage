@@ -21,6 +21,7 @@
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 threads)
+  #:use-module (prometheus)
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging))
   #:use-module ((guix build syscalls)
@@ -283,6 +284,7 @@
 
 (define* (start-refresh-patch-branches-data-thread
           database
+          metrics-registry
           #:key
           (number-of-series-to-refresh 250))
   (define frequency
@@ -376,7 +378,12 @@
            (lambda ()
              (with-time-logging "refreshing data"
                (with-throw-handler #t
-                 refresh-data
+                 (lambda ()
+                   (call-with-duration-metric
+                    metrics-registry
+                    "refresh_patch_branches_data_duration_seconds"
+                    refresh-data
+                    #:buckets (list 30 60 120 240 480 960 1920 3840 (inf))))
                  (lambda args
                    (display (backtrace) (current-error-port))
                    (newline (current-error-port))))))

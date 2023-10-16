@@ -277,6 +277,7 @@
 
          (start-refresh-patch-branches-data-thread
           database
+          metrics-registry
           #:number-of-series-to-refresh
           (+ patch-issues-to-show 50))
          (start-refresh-non-patch-branches-data-thread database
