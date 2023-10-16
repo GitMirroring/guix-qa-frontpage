@@ -366,12 +366,14 @@ PRAGMA optimize;")))
 (define* (clear-sqlite-cache-entry
           database
           key
-          #:key (args '()))
+          #:key (args '()) (version 1))
 
   (define string-key
     (call-with-output-string
       (lambda (port)
         (write key port)
+        (display "|" port)
+        (write version port)
         (display ": " port)
         (write args port))))
 
