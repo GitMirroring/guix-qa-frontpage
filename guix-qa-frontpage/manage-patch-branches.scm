@@ -152,8 +152,9 @@
 
     (define (clear-cache)
       (clear-sqlite-cache-entry database
-                                'issue-branch-base-and-target-refs
-                                #:args (list issue-number))
+                                'issue-data
+                                #:args (list issue-number)
+                                #:version 3)
 
       (clear-sqlite-cache-entry database
                                 'issue-patches-overall-status
