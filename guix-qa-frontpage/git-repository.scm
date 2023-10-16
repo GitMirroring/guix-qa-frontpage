@@ -5,6 +5,7 @@
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 threads)
   #:use-module (ice-9 exceptions)
+  #:use-module (fibers scheduler)
   #:use-module (git)
   #:use-module (git rev-parse)
   #:use-module (git object)
@@ -28,11 +29,17 @@
   (make-parameter #f))
 
 (define* (guix.git-excursion thunk #:optional dir)
+  (when (current-scheduler)
+    (error "guix.git-excursion can't be used from fibers"))
+
   (monitor
    (with-directory-excursion (or dir (%git-repository-location))
      (thunk))))
 
 (define (ensure-repository-exists!)
+  (when (current-scheduler)
+    (error "guix.git-excursion can't be used from fibers"))
+
   (monitor
    (unless (file-exists? (%git-repository-location))
      (invoke "git" "init" "--bare"
