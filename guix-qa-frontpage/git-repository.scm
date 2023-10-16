@@ -37,23 +37,23 @@
      (thunk))))
 
 (define (ensure-repository-exists!)
-  (when (current-scheduler)
-    (error "guix.git-excursion can't be used from fibers"))
+  (unless (file-exists? (%git-repository-location))
+    (when (current-scheduler)
+      (error "guix.git-excursion can't be used from fibers"))
+    (monitor
+     (unless (file-exists? (%git-repository-location))
+       (invoke "git" "init" "--bare"
+               (%git-repository-location))
 
-  (monitor
-   (unless (file-exists? (%git-repository-location))
-     (invoke "git" "init" "--bare"
-             (%git-repository-location))
+       (guix.git-excursion
+        (lambda ()
+          (invoke "git" "remote" "add" "origin"
+                  "https://git.savannah.gnu.org/git/guix.git")
+          (invoke "git" "remote" "add" "patches"
+                  "git@git.guix-patches.cbaines.net:guix-patches")
 
-     (guix.git-excursion
-      (lambda ()
-        (invoke "git" "remote" "add" "origin"
-                "https://git.savannah.gnu.org/git/guix.git")
-        (invoke "git" "remote" "add" "patches"
-                "git@git.guix-patches.cbaines.net:guix-patches")
-
-        (invoke "git" "config" "user.name" "Guix Patches Tester")
-        (invoke "git" "config" "user.email" ""))))))
+          (invoke "git" "config" "user.name" "Guix Patches Tester")
+          (invoke "git" "config" "user.email" "")))))))
 
 (define (update-repository!)
   (with-bare-git-repository
