@@ -160,17 +160,6 @@
                                 'issue-patches-overall-status
                                 #:args (list issue-number)))
 
-    (define series-data
-      (call-with-values
-          (lambda ()
-            (http-get (string->uri
-                       (string-append
-                        (%patchwork-instance) "/api/1.0"
-                        "/series/" patchwork-series "/"))
-                      #:streaming? #t))
-        (lambda (response body)
-          (json->scm body))))
-
     (define (insert-log results)
       (define log
         (string-join
@@ -182,14 +171,14 @@
 
       (insert-create-branch-for-issue-log database issue-number log))
 
-    (if (assoc-ref series-data "received_all")
+    (if (assoc-ref patchwork-series "received_all")
         (begin
           (simple-format #t "all patches have been received\n")
           (create-base-tag)
 
           (let loop ((patch-data
                       (vector->list
-                       (assoc-ref series-data "patches")))
+                       (assoc-ref patchwork-series "patches")))
                      (results '()))
             (if (null? patch-data)
                 (begin
@@ -291,7 +280,7 @@
 
 (define* (start-manage-patch-branches-thread database
                                              metrics-registry
-                                             #:key (series-count 200))
+                                             #:key series-count)
   (define (dig alist . parts)
     (if (pair? alist)
         (match parts
@@ -401,6 +390,7 @@
              database
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
+             #:args `(#:count ,series-count)
              #:ttl 120))
            (issue-numbers
             (map string->number

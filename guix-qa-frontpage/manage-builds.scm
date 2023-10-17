@@ -131,7 +131,7 @@
                                           build-coordinator
                                           guix-data-service
                                           metrics-registry
-                                          #:key (series-count 200))
+                                          #:key series-count)
   (define (priority-for-change change)
     (if (member (assoc-ref change "system")
                 '("x86_64-linux" "aarch64-linux"))
@@ -144,7 +144,8 @@
              database
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
-             #:ttl 3000))
+             #:ttl 3000
+             #:args `(#:count ,series-count)))
            (first-n-series
             (take all-series series-count))
            (first-n-series-issue-numbers

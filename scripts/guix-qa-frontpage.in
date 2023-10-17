@@ -151,6 +151,8 @@
      (error "extraneous argument" arg))
    defaults))
 
+(define patch-issues-to-show 200)
+
 (setvbuf (current-output-port) 'line)
 (setvbuf (current-error-port) 'line)
 
@@ -228,6 +230,7 @@
               database
               'latest-patchwork-series-by-issue
               latest-patchwork-series-by-issue
+              #:args `(#:count ,patch-issues-to-show)
               #:ttl 600)))
 
        (create-branch-for-issue
@@ -271,15 +274,12 @@
                                  "guixqafrontpage"))
               (database
                (setup-database (assq-ref opts 'database)
-                               metrics-registry))
-
-              (patch-issues-to-show 250))
+                               metrics-registry)))
 
          (start-refresh-patch-branches-data-thread
           database
           metrics-registry
-          #:number-of-series-to-refresh
-          (+ patch-issues-to-show 50))
+          #:number-of-series-to-refresh patch-issues-to-show)
          (start-refresh-non-patch-branches-data-thread database
                                                        metrics-registry)
 

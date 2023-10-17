@@ -285,8 +285,7 @@
 (define* (start-refresh-patch-branches-data-thread
           database
           metrics-registry
-          #:key
-          (number-of-series-to-refresh 250))
+          #:key number-of-series-to-refresh)
   (define frequency
     (* 15 60))
 
@@ -298,7 +297,8 @@
              database
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
-             #:ttl (/ frequency 2)))
+             #:ttl (/ frequency 2)
+             #:args `(#:count ,number-of-series-to-refresh)))
            (series-to-refresh
             (if (> (length latest-series)
                    number-of-series-to-refresh)

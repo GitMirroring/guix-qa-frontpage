@@ -78,7 +78,7 @@
           branches)))
 
 (define* (make-controller assets-directory database metrics-registry
-                          #:key (patch-issues-to-show 200)
+                          #:key patch-issues-to-show
                           doc-dir)
 
   (define handle-static-assets
@@ -215,6 +215,7 @@
                 database
                 'latest-patchwork-series-by-issue
                 latest-patchwork-series-by-issue
+                #:args `(#:count ,patch-issues-to-show)
                 #:ttl 1800))
               (query-params
                (or (and=>
@@ -295,10 +296,7 @@
                  %systems-with-expected-low-substitute-availability))))
          (render-html
           #:sxml
-          (patches-view (if (> (length sorted-latest-series)
-                               patch-issues-to-show)
-                            (take sorted-latest-series patch-issues-to-show)
-                            sorted-latest-series)
+          (patches-view sorted-latest-series
                         filtered-statuses
                         systems-with-low-substitute-availability))))
       (('GET "issue" (? (lambda (s) (string-suffix? ".svg" s)) number.svg))
@@ -504,6 +502,7 @@
                                 database
                                 'latest-patchwork-series-by-issue
                                 latest-patchwork-series-by-issue
+                                #:args `(#:count ,patch-issues-to-show)
                                 #:ttl 1800)
                                (string->number number))))
          (if series
