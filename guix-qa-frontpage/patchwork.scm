@@ -114,10 +114,12 @@
 
              (result '()))
 
-    (if (> (peek "LEN" (length result)) count)
-        (let* ((count-items
-                rest
-                (split-at! result count))
+    (if (> (length result) count)
+        (let* ((rest
+                count-items
+                (split-at! result
+                           (- (length result)
+                              count)))
 
                (debbugs-guix-usertag-data
                 (call-with-delay-logging debbugs-get-issues-with-guix-usertag))
