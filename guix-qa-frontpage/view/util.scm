@@ -196,6 +196,16 @@ main > header {
   text-align: center;
 }
 
+.pink-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: pink;
+  border-radius: 50%;
+  display: inline-block;
+  text-align: center;
+}
+
 .grey-dot {
   vertical-align: text-bottom;
   height: 23px;

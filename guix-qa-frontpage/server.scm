@@ -316,6 +316,7 @@
                       (important-checks-passing . "green")
                       (important-checks-failing . "red")
                       (failed-to-apply-patches  . "darkred")
+                      (patches-missing          . "pink")
                       (guix-data-service-failed . "yellow")
                       (needs-looking-at         . "orange")
                       (unknown                  . "grey"))

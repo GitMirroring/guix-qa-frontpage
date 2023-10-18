@@ -47,6 +47,7 @@
 (define needs-looking-at-status 'needs-looking-at)
 (define unknown-status 'unknown)
 (define failed-to-apply-patches-status 'failed-to-apply-patches)
+(define patches-missing-status 'patches-missing)
 (define guix-data-service-failed-status 'guix-data-service-failed)
 
 (define %overall-statuses
@@ -55,6 +56,7 @@
         unknown-status
         needs-looking-at-status
         failed-to-apply-patches-status
+        patches-missing-status
         guix-data-service-failed-status
         bad-status))
 
@@ -68,6 +70,7 @@
             (apply max (map status-index statuses))))
 
 (define (issue-patches-overall-status patches-failed-to-apply?
+                                      patches-missing?
                                       builds-missing?
                                       derivation-changes
                                       comparison-details
@@ -145,6 +148,7 @@
   (if (eq? tags-status reviewed-looks-good-status)
       reviewed-looks-good-status
       (cond
+       (patches-missing? patches-missing-status)
        (patches-failed-to-apply? failed-to-apply-patches-status)
        ((guix-data-service-failed?) guix-data-service-failed-status)
        (else
@@ -346,9 +350,15 @@
                            (not (eq? (select-create-branch-for-issue-log
                                       database
                                       issue-number)
-                                     #f)))))
+                                     #f))))
+                         (patches-missing?
+                          (not
+                           (assoc-ref
+                            (assq-ref latest-series issue-number)
+                            "received_all"))))
                      (issue-patches-overall-status
                       patches-failed-to-apply?
+                      patches-missing?
                       builds-missing?
                       derivation-changes
                       comparison-details
