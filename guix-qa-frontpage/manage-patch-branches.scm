@@ -235,7 +235,11 @@
                              #t "Failed to apply \"~A.patch\" (~A)\n" id name)
                             (insert-log new-results)
                             #f))))))))
-        (simple-format #t "all patches have not been received, skipping\n")))
+        (simple-format
+         #t
+         "issue ~A (series: ~A): all patches have not been received, skipping\n"
+         issue-number
+         patchwork-series)))
 
   (let ((latest-master-commit
          (get-latest-processed-branch-revision "master")))
