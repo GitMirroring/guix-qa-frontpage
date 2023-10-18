@@ -298,6 +298,13 @@
     (let ((issue-numbers
            (map string->number
                 (issue-numbers-for-branches)))
+          (all-patchwork-series
+            (with-sqlite-cache
+             database
+             'latest-patchwork-series-by-issue
+             latest-patchwork-series-by-issue
+             #:args `(#:count ,series-count)
+             #:ttl 120))
           (latest-master-revision
            (get-latest-processed-branch-revision "master")))
 
@@ -325,6 +332,14 @@
                                              "Removing ~A, issue closed\n"
                                              issue-number)
                               #t)
+                       #f)
+                   (if (not (assq-ref all-patchwork-series issue-number))
+                       (begin
+                         (simple-format
+                          (current-error-port)
+                          "Removing ~A, issue no longer in latest-patchwork-series-by-issue\n"
+                          issue-number)
+                         #t)
                        #f)
                    (let ((base-commit
                           (assq-ref
@@ -385,30 +400,16 @@
        issue-numbers))
     (simple-format #t "finished checking for branches to delete\n")
 
-    (let* ((all-patchwork-series
+    (let* ((issue-numbers
+           (map string->number
+                (issue-numbers-for-branches)))
+           (all-patchwork-series
             (with-sqlite-cache
              database
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
              #:args `(#:count ,series-count)
-             #:ttl 120))
-           (issue-numbers
-            (map string->number
-                 (issue-numbers-for-branches)))
-           (series-to-create-branches-for
-            (let ((recent-series
-                   (take all-patchwork-series
-                         series-count)))
-              (append
-               recent-series
-               (filter-map
-                (lambda (issue-number)
-                  (if (assq-ref recent-series issue-number)
-                      #f
-                      (cons issue-number
-                            (assq-ref all-patchwork-series
-                                      issue-number))))
-                issue-numbers)))))
+             #:ttl 120)))
       (for-each
        (match-lambda
          ((issue-number . patchwork-series)
@@ -456,11 +457,12 @@
                                           (assoc-ref patchwork-series
                                                      "id"))))
               #:unwind? #t))))
-       series-to-create-branches-for)
+       all-patchwork-series)
 
       (simple-format (current-error-port)
-                     "finished processing patch branches (last issue: ~A)\n"
-                     (car (last series-to-create-branches-for)))))
+                     "finished processing patch branches (first: ~A, last: ~A)\n"
+                     (car (first all-patchwork-series))
+                     (car (last all-patchwork-series)))))
 
   (setenv "GIT_SSH_COMMAND"
           "ssh -o StrictHostKeyChecking=no")
