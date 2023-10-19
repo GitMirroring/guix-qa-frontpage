@@ -239,7 +239,7 @@
          #t
          "issue ~A (series: ~A): all patches have not been received, skipping\n"
          issue-number
-         patchwork-series)))
+         (assoc-ref patchwork-series "id"))))
 
   (let ((latest-master-commit
          (get-latest-processed-branch-revision "master")))
@@ -457,9 +457,7 @@
               (lambda ()
                 (create-branch-for-issue database
                                          issue-number
-                                         (number->string
-                                          (assoc-ref patchwork-series
-                                                     "id"))))
+                                         patchwork-series))
               #:unwind? #t))))
        all-patchwork-series)
 

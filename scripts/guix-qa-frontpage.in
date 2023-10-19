@@ -236,10 +236,8 @@
        (create-branch-for-issue
         database
         issue-number
-        (number->string
-         (assoc-ref (assq-ref all-patchwork-series
-                              issue-number)
-                    "id"))))))
+        (assq-ref all-patchwork-series
+                  issue-number)))))
 
   ((args ...)
    (let ((opts (parse-options
