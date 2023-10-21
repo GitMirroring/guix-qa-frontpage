@@ -525,6 +525,8 @@
                      (select-create-branch-for-issue-log
                       database
                       number))
+                    (branch
+                     (patchwork-series->branch series))
                     (master-branch-substitute-availability
                      (with-sqlite-cache
                       database
@@ -541,6 +543,7 @@
                (render-html
                 #:sxml (issue-view number
                                    series
+                                   branch
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
                                    base-and-target-refs

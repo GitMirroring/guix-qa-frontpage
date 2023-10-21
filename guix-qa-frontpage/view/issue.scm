@@ -15,7 +15,7 @@
 
             issue-prepare-review-view))
 
-(define (issue-view issue-number series mumi-tags
+(define (issue-view issue-number series branch mumi-tags
                     base-and-target-refs
                     create-branch-for-issue-log
                     comparison-link
@@ -349,6 +349,11 @@ div.bad {
                       "(guix) "
                       ,tag))
              (or debbugs-usertags '())))
+
+      (h3 (@ (style ,(if (string=? branch "master")
+                         ""
+                         "padding-left: 0.2em; border-left-width: 0.3em; border-left-style: solid; border-left-color: orange")))
+          "For branch: " (code ,branch))
 
       (ul
        ,@(map

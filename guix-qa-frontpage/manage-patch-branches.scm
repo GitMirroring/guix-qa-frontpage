@@ -29,6 +29,8 @@
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (create-branch-for-issue
 
+            patchwork-series->branch
+
             start-manage-patch-branches-thread
 
             get-issue-branch-base-and-target-refs))
