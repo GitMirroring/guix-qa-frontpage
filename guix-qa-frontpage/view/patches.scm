@@ -2,12 +2,15 @@
   #:use-module (srfi srfi-1)
   #:use-module (ice-9 match)
   #:use-module (ice-9 string-fun)
+  #:use-module (guix-qa-frontpage manage-patch-branches)
   #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage view util)
   #:export (patches-view))
 
 (define (patches-view latest-series
                       filtered-statuses
+                      branch-options
+                      filtered-branches
                       systems-with-low-substitute-availability)
 
   (define (status->issue-status-span status)
@@ -73,10 +76,11 @@ will appear first.")
              '((@ (open ""))))
        (summary "Filter issues")
        (form
+        (@ (style "text-align: left;"))
+        (label "By status")
         ,@(map
            (lambda (status)
              `(div
-               (@ (style "text-align: left;"))
                (input (@ (type "checkbox")
                          (id ,status)
                          (name ,status)
@@ -91,6 +95,19 @@ will appear first.")
                         "-"
                         " "))))
            %overall-statuses)
+        (label (@ (for "branch-filter"))
+               "By branch")
+        (select (@ (name "branch")
+                   (id "branch-filter")
+                   (multiple "true"))
+                ,@(map
+                   (lambda (branch)
+                     `(option (@ (value ,branch)
+                                 ,@(if (member branch filtered-branches)
+                                       '((selected ""))
+                                       '()))
+                              ,branch))
+                   branch-options))
         (button (@ (type "submit")) "Update")))
       (table
        (tbody
