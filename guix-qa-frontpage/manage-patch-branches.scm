@@ -178,14 +178,13 @@
          (analyze bug-number feature-branch version index total arguments))))))
 
 (define (patchwork-series->branch series)
-  (let* ((first-patch
-          (vector-ref
-           (assoc-ref series "patches")
-           0))
-         (details
-          (parse-patch-name
-           (assoc-ref first-patch "name"))))
-    (assq-ref details 'branch)))
+  (match (assoc-ref series "patches")
+    (#() "master")
+    (#(first-patch rest ...)
+     (let ((details
+            (parse-patch-name
+             (assoc-ref first-patch "name"))))
+       (assq-ref details 'branch)))))
 
 (define (create-branch-for-issue database issue-number patchwork-series)
   (define branch-name
