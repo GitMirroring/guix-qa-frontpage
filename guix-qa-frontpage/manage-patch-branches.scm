@@ -413,9 +413,6 @@
                    (if (string=? "master"
                                  (patchwork-series->branch
                                   (assq-ref all-patchwork-series issue-number)))
-                       ;; Don't do the following checks on changes for
-                       ;; non-master branches.
-                       #f
                        (let ((base-commit
                               (assq-ref
                                (get-issue-branch-base-and-target-refs issue-number)
@@ -457,7 +454,10 @@
                                       latest-master-revision)
                                      #t)
                                    #f)))
-                           #:unwind? #t))))
+                           #:unwind? #t))
+                       ;; Don't do the following checks on changes for
+                       ;; non-master branches.
+                       #f))
 
            (with-bare-git-repository
             (lambda ()
