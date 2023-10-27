@@ -301,6 +301,8 @@
                         (insert-log new-results)
                         #f)))))))))
 
+  (delete-create-branch-for-issue-log database issue-number)
+
   (if (not (assoc-ref patchwork-series "received_all"))
       (simple-format
        #t
