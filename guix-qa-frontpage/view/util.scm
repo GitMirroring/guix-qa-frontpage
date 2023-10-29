@@ -176,6 +176,16 @@ main > header {
   text-align: center;
 }
 
+.purple-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: purple;
+  border-radius: 50%;
+  display: inline-block;
+  text-align: center;
+}
+
 .red-dot {
   vertical-align: text-bottom;
   height: 23px;

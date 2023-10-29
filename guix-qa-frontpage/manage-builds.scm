@@ -21,8 +21,10 @@
   #:use-module (guix-qa-frontpage manage-patch-branches)
   #:export (%systems-to-submit-builds-for
             %systems-with-expected-low-substitute-availability
+            %patches-builds-limit
 
             builds-missing-for-derivation-changes?
+            derivation-changes->builds-to-keep-and-submit
 
             submit-builds-for-issue
 
@@ -45,6 +47,10 @@
   '("i586-gnu"
     "riscv64-linux"
     "powerpc64le-linux"))
+
+(define %patches-builds-limit
+  (* (length %systems-to-submit-builds-for)
+     300))
 
 (define* (submit-builds-for-issue
           database
@@ -182,9 +188,7 @@
           guix-data-service
           issue-number
           #:priority priority-for-change
-          #:build-limit
-          (* (length %systems-to-submit-builds-for)
-             300)))
+          #:build-limit %patches-builds-limit))
        first-n-series-issue-numbers)))
 
   (spawn-fiber
