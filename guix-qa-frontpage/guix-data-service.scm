@@ -47,7 +47,9 @@
             revision-system-tests
 
             package-substitute-availability-url
-            package-substitute-availability))
+            package-substitute-availability
+
+            package-reproducibility-url))
 
 (define-exception-type &guix-data-service-error &error
   make-guix-data-service-error
@@ -298,3 +300,9 @@
     (if json-body
         (assoc-ref json-body "substitute_servers")
         #f)))
+
+(define* (package-reproducibility-url commit)
+  (simple-format
+   #f
+   "https://data.qa.guix.gnu.org/revision/~A/package-reproducibility.json"
+   commit))
