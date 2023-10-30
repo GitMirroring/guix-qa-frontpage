@@ -96,7 +96,14 @@
                                   (simple-format #f "width: ~A%;"
                                                  unknown-percent))))
                       ""))))))
-        (assoc-ref package-reproducibility "systems")))))
+        (sort
+         (filter
+          (match-lambda
+            ((system . _)
+             (not (member system '("powerpc-linux" "mips64el-linux")))))
+          (assoc-ref package-reproducibility "systems"))
+         (lambda (a b)
+           (string<? (car a) (car b))))))))
 
 (define (branch-view branch revisions derivation-changes
                      substitute-availability
