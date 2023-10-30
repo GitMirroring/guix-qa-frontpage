@@ -47,6 +47,7 @@ SOURCES =									\
   guix-qa-frontpage/view/patches.scm						\
   guix-qa-frontpage/view/branch.scm						\
   guix-qa-frontpage/view/shared.scm						\
+  guix-qa-frontpage/view/reproducible-builds.scm				\
   guix-qa-frontpage/view/issue.scm
 
 README.html: README.org
