@@ -33,6 +33,7 @@ SOURCES =									\
   guix-qa-frontpage/database.scm						\
   guix-qa-frontpage/patchwork.scm						\
   guix-qa-frontpage/guix-data-service.scm					\
+  guix-qa-frontpage/package.scm						\
   guix-qa-frontpage/branch.scm							\
   guix-qa-frontpage/issue.scm							\
   guix-qa-frontpage/mumi.scm							\
@@ -44,6 +45,7 @@ SOURCES =									\
   guix-qa-frontpage/git-repository.scm						\
   guix-qa-frontpage/view/util.scm						\
   guix-qa-frontpage/view/home.scm						\
+  guix-qa-frontpage/view/package.scm						\
   guix-qa-frontpage/view/branches.scm						\
   guix-qa-frontpage/view/patches.scm						\
   guix-qa-frontpage/view/branch.scm						\
