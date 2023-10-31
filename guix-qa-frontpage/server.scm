@@ -46,6 +46,7 @@
                 #:select (run-server/patched call-with-sigint))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage derivation-changes)
+  #:use-module (guix-qa-frontpage reproducible-builds)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage debbugs)
@@ -766,10 +767,14 @@ has no patches or has been closed.")
                                   database metrics-registry
                                   #:key (controller-args '())
                                   submit-builds?
-                                  patch-issues-to-show)
+                                  patch-issues-to-show
+                                  generate-reproducible.json)
   (define controller
     (apply make-controller assets-directory database metrics-registry
            controller-args))
+
+  (when generate-reproducible.json
+    (start-generate-reproducible.json-thread))
 
   (let ((finished? (make-condition)))
     (call-with-new-thread

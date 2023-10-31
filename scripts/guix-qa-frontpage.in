@@ -306,4 +306,5 @@
           #:controller-args `(#:doc-dir ,doc-dir
                               #:patch-issues-to-show ,patch-issues-to-show)
           #:submit-builds? (assq-ref opts 'submit-builds)
-          #:patch-issues-to-show patch-issues-to-show))))))
+          #:patch-issues-to-show patch-issues-to-show
+          #:generate-reproducible.json #t))))))

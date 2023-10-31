@@ -36,6 +36,7 @@ SOURCES =									\
   guix-qa-frontpage/branch.scm							\
   guix-qa-frontpage/issue.scm							\
   guix-qa-frontpage/mumi.scm							\
+  guix-qa-frontpage/reproducible-builds.scm					\
   guix-qa-frontpage/debbugs.scm						\
   guix-qa-frontpage/derivation-changes.scm					\
   guix-qa-frontpage/manage-builds.scm						\
