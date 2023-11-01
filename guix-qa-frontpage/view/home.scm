@@ -70,6 +70,7 @@ dt {
        (@ (class "row"))
        (section
         (table
+         (@ (style "max-height: 20em; overflow-y: scroll;"))
          (thead
           (tr (th "Branch")
               (th "Request to merge")))
