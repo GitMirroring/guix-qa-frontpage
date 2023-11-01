@@ -91,6 +91,16 @@ dt {
                                     "#" ,issue-number))
                                '())))))))
              branches)))))
+      (h2 "Topics")
+      (div
+       (@ (class "row"))
+       (p
+        (img (@ (src "/assets/img/reproducible_builds.svg")
+                (alt "Reproducible Builds"))))
+
+       (p
+        (a (@ (href "/reproducible-builds"))
+           "Find out more about Reproducible Builds in Guix")))
 
       (p
        (@ (style "width: unset; text-align: center;"))
