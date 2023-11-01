@@ -229,10 +229,15 @@ main > header {
 ")
       ,@head)
      (body (header
-            (h1 "Guix QA"
-                ,@(if title
-                      `(": " ,title)
-                      '())))
+            (h1
+             (img (@ (style "height: 1.4em;")
+                     (src "/assets/img/guix.svg")))
+             (span
+              (@ (style "position: relative; left: -0.3em;"))
+              "Guix QA"
+              ,@(if title
+                    `(": " ,title)
+                    '()))))
            ,@body))))
 
 (define* (form-horizontal-control label query-parameters
