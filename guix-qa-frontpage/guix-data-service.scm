@@ -143,10 +143,13 @@
             (let ((json-body
                    (match (response-content-encoding response)
                      (('gzip)
-                      (call-with-zlib-input-port
-                       body
-                       json->scm
-                       #:format 'gzip))
+                      ;; Stop fibers from triggering dynamic-wind in (zlib)
+                      (call-with-blocked-asyncs
+                       (lambda ()
+                         (call-with-zlib-input-port
+                          body
+                          json->scm
+                          #:format 'gzip))))
                      (_
                       (json->scm body)))))
               (if (or (> (response-code response)
