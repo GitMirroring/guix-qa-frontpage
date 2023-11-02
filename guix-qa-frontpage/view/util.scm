@@ -186,6 +186,16 @@ main > header {
   text-align: center;
 }
 
+.lightblue-dot {
+  vertical-align: text-bottom;
+  height: 23px;
+  width: 23px;
+  background-color: lightblue;
+  border-radius: 50%;
+  display: inline-block;
+  text-align: center;
+}
+
 .red-dot {
   vertical-align: text-bottom;
   height: 23px;

@@ -6,6 +6,7 @@
   #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage guix-data-service)
+  #:use-module (guix-qa-frontpage issue)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
   #:use-module (guix-qa-frontpage view shared)
@@ -230,7 +231,8 @@
             (target . ,(assoc-ref (assoc-ref revisions "target")
                                   "commit"))))
         derivation-changes-counts
-        (string-append "/issue/" issue-number))
+        (string-append "/issue/" issue-number)
+        %systems-to-consider-in-issue-status)
 
       (h4 "Cross builds from "
           (code "x86_64-linux"))
@@ -312,6 +314,13 @@ td.bad {
   font-weight: bold;
 
   border: 0.3rem dashed red;
+}
+
+td.pending {
+  padding: 0.05rem 0.65rem;
+  font-weight: bold;
+
+  border: 0.2rem dashed blue;
 }
 
 div.bad {

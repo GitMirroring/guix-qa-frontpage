@@ -473,6 +473,27 @@
     <text x=\"90\" y=\"22\" fill=\"#fff\">Investigate</text>
   </g>
 </svg>")
+                   ((eq? overall-status 'waiting-for-build-results)
+                    "
+<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"36\">
+  <clipPath id=\"clip\">
+    <rect width=\"140\" height=\"36\" rx=\"4\"/>
+  </clipPath>
+  <linearGradient id=\"job\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"#666\" />
+    <stop offset=\"1\" stop-color=\"#333\" />
+  </linearGradient>
+  <linearGradient id=\"status\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">
+    <stop offset=\"0\" stop-color=\"lightblue\" />
+    <stop offset=\"1\" stop-color=\"lightblue\" />
+  </linearGradient>
+  <g clip-path=\"url(#clip)\" font-family=\"DejaVu Sans,Verdana,sans-serif\" font-size=\"14\" text-anchor=\"middle\">
+    <rect width=\"40\" height=\"36\" fill=\"url(#job)\"/>
+    <text x=\"20\" y=\"22\" fill=\"#fff\">QA</text>
+    <rect x=\"40\" width=\"100\" height=\"36\" fill=\"url(#status)\"/>
+    <text x=\"90\" y=\"22\" fill=\"#000\">Investigate</text>
+  </g>
+</svg>")
                    ((eq? overall-status 'guix-data-service-failed)
                     "
 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"272\" height=\"36\">
