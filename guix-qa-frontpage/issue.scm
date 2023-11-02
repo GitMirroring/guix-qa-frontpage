@@ -80,7 +80,7 @@
                                       debbugs-usertags)
   (define %systems-to-consider
     '("x86_64-linux"
-      ;; "i686-linux" disabled while resolving bordeaux build issues
+      "i686-linux"
       "aarch64-linux"
       "armhf-linux"))
 
