@@ -50,7 +50,7 @@
 
 (define %patches-builds-limit
   (* (length %systems-to-submit-builds-for)
-     300))
+     600))
 
 (define* (submit-builds-for-issue
           database
@@ -125,7 +125,9 @@
                                                ((< build-count 10)  0)
                                                ((< build-count 100) 50)
                                                ((< build-count 300) 100)
-                                               (else                150)))))
+                                               ((< build-count 1000) 150)
+                                               ((< build-count 2000) 200)
+                                               (else                250)))))
               (simple-format
                #t
                "finished submitting builds for issue ~A\n"
