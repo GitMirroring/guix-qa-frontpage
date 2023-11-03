@@ -217,7 +217,8 @@ td.bad {
        ,(package-changes-summary-table
          revisions
          derivation-changes-counts
-         (string-append "/branch/" branch)))
+         (string-append "/branch/" branch)
+         %systems-to-submit-builds-for))
 
       (h2 "Package reproducibility")
        (div

@@ -731,8 +731,10 @@
                         (assoc-ref derivation-changes-counts system)
                         #:bad-highlighting #t))
                      important-systems)
-                    `((tr (td (@ (colspan 10))
-                              "Build status for the below systems doesn't affect issue status")))
+                    (if (null? other-systems)
+                        '()
+                        `((tr (td (@ (colspan 10))
+                                  "Build status for the below systems doesn't affect issue status"))))
                     (map
                      (lambda (system)
                        (system+derivations->tr
