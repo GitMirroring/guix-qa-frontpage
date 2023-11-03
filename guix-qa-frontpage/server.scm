@@ -491,7 +491,7 @@
     <rect width=\"40\" height=\"36\" fill=\"url(#job)\"/>
     <text x=\"20\" y=\"22\" fill=\"#fff\">QA</text>
     <rect x=\"40\" width=\"100\" height=\"36\" fill=\"url(#status)\"/>
-    <text x=\"90\" y=\"22\" fill=\"#000\">Investigate</text>
+    <text x=\"90\" y=\"22\" fill=\"#000\">Pending</text>
   </g>
 </svg>")
                    ((eq? overall-status 'guix-data-service-failed)
