@@ -151,7 +151,7 @@
      (error "extraneous argument" arg))
    defaults))
 
-(define patch-issues-to-show 200)
+(define patch-issues-to-show 150)
 
 (setvbuf (current-output-port) 'line)
 (setvbuf (current-error-port) 'line)
