@@ -192,10 +192,15 @@
                    batch-hash-table))
 
                  (mumi-data
-                  (call-with-delay-logging mumi-bulk-issues
-                                           #:args
-                                           (list
-                                            (map first series-by-issue-number)))))
+                  (retry-on-error
+                   (lambda ()
+                     (call-with-delay-logging mumi-bulk-issues
+                                              #:args
+                                              (list
+                                               (map first series-by-issue-number))))
+                   #:times 1
+                   #:delay 5)))
+
             (loop
              next-page-uri
              (fold
