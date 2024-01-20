@@ -29,6 +29,11 @@ After that, you can start the service via:
 Expect pages to load slowly since the QA frontpage won't have up to date
 cached data to use.
 
+* Information flow
+
+#+CAPTION: Diagram describing how information moves between different components
+[[./qa-information-flow.png]]
+
 * Ideas
 ** For branches
 *** TODO Show broken packages
