@@ -571,22 +571,28 @@
   (with-fibers-port-timeouts
    (lambda ()
      (let loop ((uuids-batch (fetch-build-uuids)))
-       (for-each
-        (lambda (uuid)
-          (unless (set-contains? build-ids-to-keep-set uuid)
+       (let ((builds-to-cancel
+              (remove!
+               (lambda (uuid)
+                 (set-contains? build-ids-to-keep-set uuid))
+               uuids-batch)))
+
+         (for-each
+          (lambda (uuid)
             (retry-on-error
              (lambda ()
+               ;; TODO Ignore error" . "build-already-processed
                (send-cancel-build-request build-coordinator
                                           uuid
                                           #:skip-updating-derived-priorities? #t))
              #:times 6
              #:delay 15)
             (simple-format (current-error-port)
-                           "canceled ~A\n" uuid)))
-        uuids-batch)
+                           "canceled ~A\n" uuid))
+          builds-to-cancel)
 
-       (unless (null? uuids-batch)
-         (loop (fetch-build-uuids)))))
+         (unless (null? builds-to-cancel)
+           (loop (fetch-build-uuids))))))
    #:timeout 60)
   (simple-format (current-error-port)
                  "finished canceling builds for ~A ~A and not revision ~A\n"
