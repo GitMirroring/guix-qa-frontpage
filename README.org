@@ -51,6 +51,13 @@ This will provide a better URL and faster page load times compared to
 directly going to data.guix.gnu.org or data.qa.guix.gnu.org.
 
 ** For patches
+*** TODO Better handle an influx of new bugs
+
+Currently when this happens, I think QA may delete a bunch of branches that
+now fall outside the latest issues it looks at, only to re-process these once
+they reappear as the new issues are dealt with (either by being merged or
+closed).
+
 *** TODO Show and describe the overall status on the page for an issue
 *** TODO Improve display of lint warning changes
 **** TODO Say which package the lint warnings apply to
