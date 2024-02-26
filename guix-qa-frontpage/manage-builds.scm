@@ -5,6 +5,7 @@
   #:use-module (ice-9 match)
   #:use-module (ice-9 streams)
   #:use-module (ice-9 threads)
+  #:use-module (ice-9 exceptions)
   #:use-module (fibers)
   #:use-module (prometheus)
   #:use-module (guix sets)
@@ -527,7 +528,13 @@
                                             #f
                                             #t)))
            #:times 6
-           #:delay 15)
+           #:delay 15
+           #:ignore (lambda (exn)
+                      ;; TODO Improve the coordinator exceptions
+                      (and (exception-with-message? exn)
+                           (string=?
+                            (assoc-ref (exception-message exn) "error")
+                            "build-already-processed"))))
           (simple-format (current-error-port)
                          "canceled ~A\n" uuid))
         uuids-batch)
@@ -581,12 +588,17 @@
           (lambda (uuid)
             (retry-on-error
              (lambda ()
-               ;; TODO Ignore error" . "build-already-processed
                (send-cancel-build-request build-coordinator
                                           uuid
                                           #:skip-updating-derived-priorities? #t))
              #:times 6
-             #:delay 15)
+             #:delay 15
+             #:ignore (lambda (exn)
+                        ;; TODO Improve the coordinator exceptions
+                        (and (exception-with-message? exn)
+                             (string=?
+                              (assoc-ref (exception-message exn) "error")
+                              "build-already-processed"))))
             (simple-format (current-error-port)
                            "canceled ~A\n" uuid))
           builds-to-cancel)
