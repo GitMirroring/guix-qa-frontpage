@@ -366,17 +366,19 @@
                #f)))
         #f))
 
+  (define series-count-buffer 40)
+
   (define (perform-pass)
     (let ((issue-numbers
            (map string->number
                 (issue-numbers-for-branches)))
           (all-patchwork-series
-            (with-sqlite-cache
-             database
-             'latest-patchwork-series-by-issue
-             latest-patchwork-series-by-issue
-             #:args `(#:count ,series-count)
-             #:ttl 120))
+           (with-sqlite-cache
+            database
+            'latest-patchwork-series-by-issue
+            latest-patchwork-series-by-issue
+            #:args `(#:count ,(+ series-count series-count-buffer))
+            #:ttl 120))
           (latest-master-revision
            (get-latest-processed-branch-revision "master")))
 
