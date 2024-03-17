@@ -30,8 +30,13 @@
   #:use-module (prometheus)
   #:use-module (guix narinfo)
   #:use-module (guix derivations)
-  #:use-module (guix-build-coordinator utils)
-  #:use-module (guix-build-coordinator utils fibers)
+  #:use-module ((guix-build-coordinator utils)
+                #:select (log-delay
+                          call-with-delay-logging))
+  #:use-module ((guix-build-coordinator utils fibers)
+                #:select (retry-on-error
+                          make-worker-thread-channel
+                          call-with-worker-thread))
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (setup-database
 

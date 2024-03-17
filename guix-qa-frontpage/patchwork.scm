@@ -11,7 +11,10 @@
   #:use-module (web client)
   #:use-module (web request)
   #:use-module (web response)
-  #:use-module (guix-build-coordinator utils)
+  #:use-module ((guix-build-coordinator utils)
+                #:select (call-with-delay-logging))
+  #:use-module ((guix-build-coordinator utils fibers)
+                #:select (retry-on-error))
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage debbugs)
   #:export (%patchwork-instance

@@ -39,7 +39,7 @@
   #:use-module ((guix-data-service web query-parameters)
                 #:select (parse-query-string))
   #:use-module ((guix-build-coordinator utils)
-                #:select (with-time-logging get-gc-metrics-updater
+                #:select (with-time-logging
                           get-port-metrics-updater
                           call-with-delay-logging))
   #:use-module ((guix-build-coordinator utils fibers)

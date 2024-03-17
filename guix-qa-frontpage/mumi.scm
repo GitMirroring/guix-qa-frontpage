@@ -25,7 +25,7 @@
   #:use-module (web uri)
   #:use-module (web client)
   #:use-module ((guix-data-service utils) #:select (chunk!))
-  #:use-module ((guix-build-coordinator utils)
+  #:use-module ((guix-build-coordinator utils fibers)
                 #:select (retry-on-error))
   #:export (mumi-search-issues
 

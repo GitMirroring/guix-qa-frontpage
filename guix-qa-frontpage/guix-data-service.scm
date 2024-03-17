@@ -10,7 +10,7 @@
   #:use-module (rnrs bytevectors)
   #:use-module (zlib)
   #:use-module (json)
-  #:use-module ((guix-build-coordinator utils) #:select (retry-on-error))
+  #:use-module ((guix-build-coordinator utils fibers) #:select (retry-on-error))
   #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage patchwork)
   #:use-module (guix-qa-frontpage manage-patch-branches)
