@@ -125,7 +125,17 @@
                               count)))
 
                (debbugs-guix-usertag-data
-                (call-with-delay-logging debbugs-get-issues-with-guix-usertag))
+                (with-exception-handler
+                    (lambda (exn)
+                      (simple-format
+                       (current-error-port)
+                       "exception fetching debbugs-guix-usertag-data: ~A\n"
+                       exn)
+                      '())
+                  (lambda ()
+                    (call-with-delay-logging
+                     debbugs-get-issues-with-guix-usertag))
+                  #:unwind? #t))
                (usertag-lookup
                 (let ((hash-table (make-hash-table)))
                   (for-each
