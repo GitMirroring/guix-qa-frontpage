@@ -193,7 +193,7 @@
                             (target . ,master-revision))
                           ;; TODO: Maybe do something smarter here?
                           #:systems '("x86_64-linux"))))))
-                 `((up-to-date? . ,(< changes 3000))
+                 `((up-to-date? . ,(< changes 400))
                    (changes     . ,changes)
                    (master      . ,master-revision))))
              #:unwind? #t
