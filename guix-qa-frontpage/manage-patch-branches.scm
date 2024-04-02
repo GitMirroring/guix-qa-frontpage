@@ -442,9 +442,9 @@
                                  (simple-format
                                   (current-error-port)
                                   "warning: exception when fetching revision details (branch: ~A, base-commit: ~A): ~A\n"
-                                  exn
                                   branch
-                                  base-commit)
+                                  base-commit
+                                  exn)
                                  #f)))
                        (lambda ()
                          (let ((derivation-change-count
