@@ -428,9 +428,9 @@
                                      (dig
                                       (guix-data-service-error-response-body exn)
                                       "query_parameters" "base_commit"
-                                      "invalid")
-                                     (lambda (invalid)
-                                       (string=? invalid "unknown commit"))))
+                                      "message")
+                                     (lambda (message)
+                                       (string=? message "unknown commit"))))
                                (begin
                                  (simple-format
                                   (current-error-port)
