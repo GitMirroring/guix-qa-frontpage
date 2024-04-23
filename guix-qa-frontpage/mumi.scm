@@ -60,20 +60,11 @@
 
 
 (define (mumi-search-issues query)
-  (with-exception-handler
-      (lambda (exn)
-        (simple-format
-         (current-error-port)
-         "exception when searching issues: ~A\n"
-         exn)
-        #f)
-    (lambda ()
-      (let ((response
-             (graphql-http-get "https://issues.guix.gnu.org/graphql"
-                               `(document (query (#(issues #:search ,query) number title date open (blocked_by number)))))))
-        (assoc-ref response
-                   "issues")))
-    #:unwind? #t))
+  (let ((response
+         (graphql-http-get "https://issues.guix.gnu.org/graphql"
+                           `(document (query (#(issues #:search ,query) number title date open (blocked_by number)))))))
+    (assoc-ref response
+               "issues")))
 
 (define (mumi-issue-open? number)
   (let ((response
