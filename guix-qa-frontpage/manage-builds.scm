@@ -486,7 +486,7 @@
                 #t
                 #t
                 tags))
-             #:timeout 60)))
+             #:timeout 240)))
        (let ((no-build-submitted-response
               (assoc-ref response "no-build-submitted")))
          (if no-build-submitted-response
