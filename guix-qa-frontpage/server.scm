@@ -35,6 +35,8 @@
   #:use-module (guix store)
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
+  #:use-module ((guix-data-service utils)
+                #:select (delete-duplicates/sort!))
   #:use-module (guix-data-service web util)
   #:use-module ((guix-data-service web query-parameters)
                 #:select (parse-query-string))
@@ -260,16 +262,13 @@
                          symbol-key
                          #f))))
                 query-params))
-              (latest-series-branches
-               (map
-                (match-lambda
-                  ((_ . series)
-                   (patchwork-series->branch series)))
-                latest-series))
               (branch-options
-               (sort (delete-duplicates
-                      latest-series-branches)
-                     string<?))
+               (reverse
+                (delete-duplicates/sort!
+                 (map (lambda (series)
+                        (assq-ref series 'branch))
+                      latest-series)
+                 string<?)))
               (filtered-branches
                (filter-map
                 (match-lambda
@@ -280,7 +279,7 @@
                 query-params))
               (latest-series-with-overall-statuses
                (filter-map
-                (lambda (series branch)
+                (lambda (series)
                   (let ((overall-status
                          (with-sqlite-cache
                           database
@@ -288,7 +287,9 @@
                           (const 'unknown)
                           #:store-computed-value? #f
                           #:args (list (first series))
-                          #:ttl 3600)))
+                          #:ttl 3600))
+                        (branch
+                         (assq-ref series 'branch)))
                     (if (and (or (null? filtered-statuses)
                                  (member overall-status
                                          filtered-statuses))
@@ -298,8 +299,7 @@
                                 `((branch . ,branch)
                                   (overall-status . ,overall-status)))
                         #f)))
-                latest-series
-                latest-series-branches))
+                latest-series))
               (sorted-latest-series
                (sort
                 latest-series-with-overall-statuses
@@ -619,8 +619,6 @@
                      (select-create-branch-for-issue-log
                       database
                       number))
-                    (branch
-                     (patchwork-series->branch series))
                     (master-branch-substitute-availability
                      systems-with-low-substitute-availability
                      master-branch-package-reproducibility
@@ -633,7 +631,7 @@
                (render-html
                 #:sxml (issue-view number
                                    series
-                                   branch
+                                   (assq-ref series 'branch)
                                    (assq-ref (assq-ref series 'mumi)
                                              'tags)
                                    base-and-target-refs

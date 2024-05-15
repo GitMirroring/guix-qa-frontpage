@@ -98,6 +98,75 @@
                     (assq-ref link-details 'uri)
                     (uri-scheme uri))))))))))
 
+(define (parse-patch-name name)
+  (let ((args
+         (and
+          (string-prefix? "[" name)
+          (let ((stop (string-index name #\])))
+            (substring name 1 stop))))
+        (as-bug-number
+         (lambda (arg)
+           (and (string-prefix? "bug#" arg)
+                (string->number (substring arg (string-length "bug#"))))))
+        (as-v2
+         (lambda (arg)
+           (and (string-prefix? "v" arg)
+                (string->number (substring arg 1)))))
+        (as-patch-number
+         (lambda (arg)
+           (match (string-split arg #\/)
+             (((= string->number index) (= string->number total))
+              (and index total (<= index total)
+                   (cons index total)))
+             (else #f)))))
+    (let analyze ((bug-number #f)
+                  (branch "master")
+                  (version 1)
+                  (index 1)
+                  (total 1)
+                  (arguments
+                   (if args
+                       (string-split args #\,)
+                       '())))
+      (match arguments
+        ((or ("") ())
+         `((bug-number . ,bug-number)
+           (branch . ,branch)
+           (version . ,version)
+           (index . ,index)
+           (total . ,total)))
+        (((= as-bug-number (? number? new-bug-number))
+          arguments ...)
+         (analyze new-bug-number branch version index total arguments))
+        (((= as-v2 (? number? new-version))
+          arguments ...)
+         (analyze bug-number branch new-version index total arguments))
+        (((= as-patch-number ((? number? new-index) . (? number? new-total)))
+          arguments ...)
+         (analyze bug-number branch version new-index new-total arguments))
+        ((feature-branch arguments ...)
+         (analyze bug-number feature-branch version index total arguments))))))
+
+(define parse-issue-title
+  (let ((regex (make-regexp "\\[([A-Z\\_a-z0-9\\-]+)\\].*")))
+    (lambda (title)
+      (match (regexp-exec regex title)
+        (#f #f)
+        (m
+         (let ((branch (match:substring m 1)))
+           (if (string=? branch "PATCH")
+               #f
+               branch)))))))
+
+(define (patchwork-series->branch series)
+  (match (assoc-ref series "patches")
+    (#() "master")
+    (#(first-patch rest ...)
+     (let ((details
+            (parse-patch-name
+             (assoc-ref first-patch "name"))))
+       (assq-ref details 'branch)))))
+
 (define* (latest-patchwork-series-by-issue
           #:key patchwork
           count)
@@ -231,6 +300,9 @@
                             (assq-ref mumi 'merged-with)))
                       (cons
                        `(,@data
+                         (branch . ,(or (parse-issue-title
+                                         (assq-ref mumi 'title))
+                                        (patchwork-series->branch data)))
                          (mumi . ,mumi))
                        result)
                       result)))
