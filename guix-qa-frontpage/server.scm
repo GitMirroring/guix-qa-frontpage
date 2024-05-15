@@ -54,6 +54,7 @@
   #:use-module (guix-qa-frontpage branch)
   #:use-module (guix-qa-frontpage package)
   #:use-module (guix-qa-frontpage issue)
+  #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage manage-patch-branches)
@@ -842,6 +843,9 @@ has no patches or has been closed.")
 
        (run-fibers
         (lambda ()
+          (%fiberized-submit-build
+           (fiberize submit-build #:parallelism 8))
+
           (when submit-builds?
             (start-submit-patch-builds-fiber database
                                              "http://127.0.0.1:8746"

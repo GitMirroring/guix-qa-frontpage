@@ -33,6 +33,9 @@
             default-branch-priority-for-change
             submit-builds-for-branch
 
+            submit-build
+            %fiberized-submit-build
+
             start-submit-patch-builds-fiber
             start-submit-branch-builds-fiber
             start-submit-master-branch-system-tests-thread))
@@ -53,6 +56,9 @@
 (define %patches-builds-limit
   (* (length %systems-to-submit-builds-for)
      600))
+
+(define %fiberized-submit-build
+  (make-parameter #f))
 
 (define* (submit-builds-for-issue
           database
@@ -305,8 +311,7 @@
                                               branch
                                               derivations-and-priorities
                                               build-ids-to-keep-set
-                                              target-commit
-                                              #:threads 4)))
+                                              target-commit)))
               (begin
                 (simple-format
                  (current-error-port)
@@ -342,8 +347,7 @@
                                               branch
                                               derivations-and-priorities
                                               (set)
-                                              branch-commit
-                                              #:threads 4)))))
+                                              branch-commit)))))
         (simple-format #t "no derivation changes url for branch ~A\n"
                        branch))))
 
@@ -712,33 +716,28 @@
                                      build-ids-to-keep-set
                                      target-commit
                                      #:key build-limit
-                                     (build-count-priority-penalty (const 0))
-                                     (threads 1))
+                                     (build-count-priority-penalty (const 0)))
   (define (submit-builds build-details
                          build-ids-to-keep-set)
+    (define submit-build/fiberized
+      (%fiberized-submit-build))
+
     (define submit-single
       (match-lambda
         ((derivation priority)
-         (submit-build build-coordinator
-                       guix-data-service
-                       derivation
-                       #:priority priority
-                       #:tags
-                       `(((key . category)
-                          (value . package))
-                         ((key . ,category-name)
-                          (value . ,category-value))
-                         ((key . revision)
-                          (value . ,target-commit)))))))
+         (submit-build/fiberized build-coordinator
+                                 guix-data-service
+                                 derivation
+                                 #:priority priority
+                                 #:tags
+                                 `(((key . category)
+                                    (value . package))
+                                   ((key . ,category-name)
+                                    (value . ,category-value))
+                                   ((key . revision)
+                                    (value . ,target-commit)))))))
 
-    (if (= threads 1)
-        (for-each
-         submit-single
-         build-details)
-        (n-par-for-each
-         threads
-         submit-single
-         build-details)))
+    (fibers-for-each submit-single build-details))
 
   (let ((builds-to-submit-count
          (length derivations-and-priorities)))
