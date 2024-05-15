@@ -282,10 +282,6 @@
                                                        metrics-registry)
 
          (when (assq-ref opts 'submit-builds)
-           (start-submit-branch-builds-thread database
-                                              "http://127.0.0.1:8746"
-                                              "https://data.qa.guix.gnu.org"
-                                              metrics-registry)
            (start-submit-master-branch-system-tests-thread
             database
             "http://127.0.0.1:8746"

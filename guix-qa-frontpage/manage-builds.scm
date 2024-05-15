@@ -34,7 +34,7 @@
             submit-builds-for-branch
 
             start-submit-patch-builds-fiber
-            start-submit-branch-builds-thread
+            start-submit-branch-builds-fiber
             start-submit-master-branch-system-tests-thread))
 
 (define %systems-to-submit-builds-for
@@ -352,10 +352,10 @@
       lst
       (take lst n)))
 
-(define (start-submit-branch-builds-thread database
-                                           build-coordinator
-                                           guix-data-service
-                                           metrics-registry)
+(define (start-submit-branch-builds-fiber database
+                                          build-coordinator
+                                          guix-data-service
+                                          metrics-registry)
   (define (cancel-branch-builds branches)
     (for-each
      (lambda (branch)
@@ -440,13 +440,8 @@
                    (current-error-port)
                    "waiting for master branch substitutes before submitting branch builds\n")))))))
 
-  (call-with-new-thread
+  (spawn-fiber
    (lambda ()
-     (catch 'system-error
-       (lambda ()
-         (set-thread-name "branch builds"))
-       (const #t))
-
      (while #t
        (with-exception-handler
            (lambda (exn)

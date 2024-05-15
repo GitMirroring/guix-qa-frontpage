@@ -848,7 +848,11 @@ has no patches or has been closed.")
                                              "https://data.qa.guix.gnu.org"
                                              metrics-registry
                                              #:series-count
-                                             patch-issues-to-show))
+                                             patch-issues-to-show)
+            (start-submit-branch-builds-fiber database
+                                              "http://127.0.0.1:8746"
+                                              "https://data.qa.guix.gnu.org"
+                                              metrics-registry))
           (wait finished?))
         #:parallelism 1)))
 
