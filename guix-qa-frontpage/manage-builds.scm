@@ -191,7 +191,7 @@
          issues-with-builds-to-cancel))
 
       (simple-format #t "submitting patch builds\n")
-      (for-each
+      (fibers-batch-for-each
        (lambda (issue-number)
          (submit-builds-for-issue
           database
@@ -200,6 +200,7 @@
           issue-number
           #:priority priority-for-change
           #:build-limit %patches-builds-limit))
+       2
        first-n-series-issue-numbers)))
 
   (spawn-fiber
