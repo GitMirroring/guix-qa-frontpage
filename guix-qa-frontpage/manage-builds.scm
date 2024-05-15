@@ -759,14 +759,18 @@
                    category-name
                    category-value)
 
-    ;; Cancel builds first, as some of the builds we want to submit might be
-    ;; for the same outputs as ones we're going to cancel.
-    (cancel-builds-not-for-revision
-     build-coordinator
-     category-name
-     category-value
-     target-commit
-     build-ids-to-keep-set)
+    (retry-on-error
+     (lambda ()
+       ;; Cancel builds first, as some of the builds we want to submit might be
+       ;; for the same outputs as ones we're going to cancel.
+       (cancel-builds-not-for-revision
+        build-coordinator
+        category-name
+        category-value
+        target-commit
+        build-ids-to-keep-set))
+     #:times 3
+     #:delay 2)
 
     (if (or (not build-limit)
             (< builds-to-submit-count
