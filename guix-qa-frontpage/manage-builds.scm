@@ -562,7 +562,7 @@
 
        (unless (null? uuids-batch)
          (loop (fetch-build-uuids)))))
-   #:timeout 60)
+   #:timeout 120)
   (simple-format (current-error-port)
                  "finshed canceling builds for ~A ~A\n"
                  category-name
