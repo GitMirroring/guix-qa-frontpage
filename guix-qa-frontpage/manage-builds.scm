@@ -255,9 +255,11 @@
           (get-commit
            (string-append "origin/" branch)))
          (merge-base
-          (get-git-merge-base
-           (get-commit "origin/master")
-           branch-commit))
+          (non-blocking
+           (lambda ()
+             (get-git-merge-base
+              (get-commit "origin/master")
+              branch-commit))))
 
          (revisions
           `((base   . ,merge-base)
