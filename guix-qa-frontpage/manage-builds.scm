@@ -324,24 +324,34 @@
                 (let ((derivations-and-priorities
                        (fold
                         (lambda (system result)
-                          (vector-fold-right
-                           (lambda (_ result derivation)
-                             (cons
-                              (list
-                               (assoc-ref derivation "derivation")
-                               (if (number? priority)
-                                   priority
-                                   (priority derivation)))
-                              result))
-                           result
-                           (assoc-ref
-                            (guix-data-service-request
-                             (package-derivations-url
-                              branch-commit
-                              #:system system
-                              #:target ""
-                              #:no-build-from-build-server "2"))
-                            "derivations")))
+                          (let ((package-derivations
+                                 ;; This can be #f for unprcessed revisions as
+                                 ;; the data service gives a 404
+                                 (guix-data-service-request
+                                  (package-derivations-url
+                                   branch-commit
+                                   #:system system
+                                   #:target ""
+                                   #:no-build-from-build-server "2"))))
+                            (if (eq? package-derivations #f)
+                                (begin
+                                  (simple-format
+                                   (current-error-port)
+                                   "missing package derivation data for ~A\n"
+                                   branch)
+                                  '())
+                                (vector-fold-right
+                                 (lambda (_ result derivation)
+                                   (cons
+                                    (list
+                                     (assoc-ref derivation "derivation")
+                                     (if (number? priority)
+                                         priority
+                                         (priority derivation)))
+                                    result))
+                                 result
+                                 (assoc-ref package-derivations
+                                            "derivations")))))
                         '()
                         %systems-to-submit-builds-for)))
                   (submit-builds-for-category build-coordinator
