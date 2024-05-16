@@ -154,9 +154,10 @@
               #:code 200
               #:headers '((content-type . (text/plain))
                           (vary . (accept))))
-             (lambda (port)
-               (write-metrics metrics-registry port)
-               (write-metrics plain-metrics-registry port))))
+             (call-with-output-string
+               (lambda (port)
+                 (write-metrics metrics-registry port)
+                 (write-metrics plain-metrics-registry port)))))
       (('GET "branches")
        (let ((branches
               (with-sqlite-cache
