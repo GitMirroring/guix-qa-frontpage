@@ -847,6 +847,14 @@ has no patches or has been closed.")
           (%fiberized-submit-build
            (fiberize submit-build #:parallelism 8))
 
+          (start-refresh-patch-branches-data-fiber
+           database
+           metrics-registry
+           #:number-of-series-to-refresh patch-issues-to-show)
+
+          (start-refresh-non-patch-branches-data-fiber database
+                                                       metrics-registry)
+
           (when submit-builds?
             (start-submit-patch-builds-fiber database
                                              "http://127.0.0.1:8746"

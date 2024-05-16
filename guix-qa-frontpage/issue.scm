@@ -26,6 +26,8 @@
                 #:select (with-time-logging))
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
+  #:use-module (fibers)
+  #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage manage-builds)
   #:use-module (guix-qa-frontpage manage-patch-branches)
@@ -40,7 +42,7 @@
             issue-patches-overall-status
 
             issue-data
-            start-refresh-patch-branches-data-thread))
+            start-refresh-patch-branches-data-fiber))
 
 (define reviewed-looks-good-status 'reviewed-looks-good)
 (define good-status 'important-checks-passing)
@@ -303,7 +305,7 @@
      builds-missing?
      comparison-details)))
 
-(define* (start-refresh-patch-branches-data-thread
+(define* (start-refresh-patch-branches-data-fiber
           database
           metrics-registry
           #:key number-of-series-to-refresh)
@@ -326,10 +328,11 @@
                 (take latest-series number-of-series-to-refresh)
                 latest-series)))
 
-      (update-repository!)
+      (non-blocking
+       (lambda ()
+         (update-repository!)))
 
-      (n-par-for-each
-       5
+      (fibers-batch-for-each
        (match-lambda
          ((issue-number . series-data)
           (with-exception-handler
@@ -385,15 +388,11 @@
                  #:args (list issue-number)
                  #:ttl 0)))
             #:unwind? #t)))
+       5
        series-to-refresh)))
 
-  (call-with-new-thread
+  (spawn-fiber
    (lambda ()
-     (catch 'system-error
-       (lambda ()
-         (set-thread-name "data refresh"))
-       (const #t))
-
      (while #t
        (let ((start-time (current-time)))
          (with-exception-handler

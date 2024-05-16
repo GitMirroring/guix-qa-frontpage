@@ -274,13 +274,6 @@
                (setup-database (assq-ref opts 'database)
                                metrics-registry)))
 
-         (start-refresh-patch-branches-data-thread
-          database
-          metrics-registry
-          #:number-of-series-to-refresh patch-issues-to-show)
-         (start-refresh-non-patch-branches-data-thread database
-                                                       metrics-registry)
-
          (when (assq-ref opts 'manage-patch-branches)
            (start-manage-patch-branches-thread database
                                                metrics-registry

@@ -28,6 +28,8 @@
                 #:select (with-time-logging))
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
+  #:use-module (fibers)
+  #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage guix-data-service)
@@ -41,7 +43,7 @@
 
             get-systems-with-low-substitute-availability
 
-            start-refresh-non-patch-branches-data-thread))
+            start-refresh-non-patch-branches-data-fiber))
 
 (define (list-non-master-branches)
   (define (issue-title->branch title)
@@ -308,8 +310,8 @@
                 (vector->list substitute-availability))
                "availability"))))
 
-(define (start-refresh-non-patch-branches-data-thread database
-                                                      metrics-registry)
+(define (start-refresh-non-patch-branches-data-fiber database
+                                                     metrics-registry)
   (define frequency
     (* 30 60))
 
@@ -361,7 +363,9 @@
   (define (refresh-data)
     (simple-format (current-error-port)
                    "refreshing non-patch branches data...\n")
-    (update-repository!)
+    (non-blocking
+     (lambda ()
+       (update-repository!)))
 
     (let ((branches
            (with-sqlite-cache
@@ -378,8 +382,7 @@
                 (list-branches-url 2))))
             #:ttl 0)))
 
-      (n-par-for-each
-       1
+      (for-each
        (lambda (branch)
          (let ((branch-name
                 (assoc-ref branch "name")))
@@ -437,13 +440,8 @@
        "master"
        master-branch-substitute-availability)))
 
-  (call-with-new-thread
+  (spawn-fiber
    (lambda ()
-     (catch 'system-error
-       (lambda ()
-         (set-thread-name "branch data refresh"))
-       (const #t))
-
      (while #t
        (let ((start-time (current-time)))
          (with-exception-handler
