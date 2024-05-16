@@ -858,6 +858,7 @@ has no patches or has been closed.")
                                               "https://data.qa.guix.gnu.org"
                                               metrics-registry))
           (wait finished?))
+        #:hz 0
         #:parallelism 1)))
 
     (call-with-sigint
@@ -887,5 +888,6 @@ has no patches or has been closed.")
            #:port port)
 
           (wait finished?))
-        #:parallelism 2))
+        #:hz 0
+        #:parallelism 1))
      finished?)))
