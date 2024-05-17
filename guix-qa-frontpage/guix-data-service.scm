@@ -143,8 +143,8 @@
             (let ((json-body
                    (match (response-content-encoding response)
                      (('gzip)
-                      ;; Stop fibers from triggering dynamic-wind in (zlib)
-                      (call-with-blocked-asyncs
+                      ;; Prevent fibers issues with zlib
+                      (non-blocking
                        (lambda ()
                          (call-with-zlib-input-port
                           body
