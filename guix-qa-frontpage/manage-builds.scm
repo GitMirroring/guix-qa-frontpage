@@ -210,7 +210,7 @@
            (lambda (exn)
              (simple-format
               (current-error-port)
-              "exception in submit patch builds thread: ~A\n"
+              "exception in submit patch builds fiber: ~A\n"
               exn))
          (lambda ()
            (with-throw-handler #t
@@ -464,7 +464,7 @@
            (lambda (exn)
              (simple-format
               (current-error-port)
-              "exception in submit branch builds thread: ~A\n"
+              "exception in submit branch builds fiber: ~A\n"
               exn))
          (lambda ()
            (with-throw-handler #t
