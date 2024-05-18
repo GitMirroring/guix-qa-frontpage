@@ -328,6 +328,17 @@
                 (take latest-series number-of-series-to-refresh)
                 latest-series)))
 
+      (for-each
+       (match-lambda
+         ((issue-number . data)
+          (with-sqlite-cache
+           database
+           'latest-patchwork-series-for-issue
+           (const data)
+           #:args (list issue-number)
+           #:ttl 0)))
+       latest-series)
+
       (non-blocking
        (lambda ()
          (update-repository!)))

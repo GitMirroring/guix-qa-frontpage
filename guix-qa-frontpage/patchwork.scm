@@ -320,6 +320,6 @@
               series-by-issue-number
               mumi-data)))))))
 
-
-
-
+(define (latest-patchwork-series-for-issue issue-number #:key patchwork)
+  (assq-ref (latest-patchwork-series-by-issue #:patchwork patchwork)
+            issue-number))
