@@ -24,6 +24,7 @@
             fetch-issues-with-guix-tag))
 
 (define (debbugs-get-issues-with-guix-usertag)
+  ;; TODO Ideally this would be non-blocking
   (soap-invoke (%gnu) get-usertag "guix"))
 
 (define (fetch-issues-with-guix-tag tag)
