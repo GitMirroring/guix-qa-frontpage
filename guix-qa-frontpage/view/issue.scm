@@ -475,5 +475,5 @@ Guix QA review form submission:"
                (uri-encode email-text))))
          (b "Open mail client to send review email"))
       (p "If the above link doesn't work for you, the contents of the suggested email is given below, and can be sent "
-         (strong "to control@debbugs.gnu.org and 66195@debbugs.gnu.org"))
+         (strong "to control@debbugs.gnu.org and " issue-number "@debbugs.gnu.org"))
       (pre ,email-text)))))
