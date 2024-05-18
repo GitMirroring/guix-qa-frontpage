@@ -595,13 +595,12 @@
 </svg>"))
                   port)))))
       (('GET "issue" number)
-       (let ((series (assq-ref (with-sqlite-cache
-                                database
-                                'latest-patchwork-series-by-issue
-                                latest-patchwork-series-by-issue
-                                #:args `(#:count ,patch-issues-to-show)
-                                #:ttl 1800)
-                               (string->number number))))
+       (let ((series (with-sqlite-cache
+                      database
+                      'latest-patchwork-series-for-issue
+                      latest-patchwork-series-for-issue
+                      #:args (list (string->number number))
+                      #:ttl 1800)))
          (if series
              (let* ((base-and-target-refs
                      derivation-changes
