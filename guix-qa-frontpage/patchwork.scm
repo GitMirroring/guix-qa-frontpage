@@ -19,7 +19,8 @@
   #:use-module (guix-qa-frontpage debbugs)
   #:export (%patchwork-instance
 
-            latest-patchwork-series-by-issue))
+            latest-patchwork-series-by-issue
+            latest-patchwork-series-for-issue))
 
 (define %patchwork-instance
   (make-parameter "https://patches.guix-patches.cbaines.net"))
