@@ -19,6 +19,7 @@
   #:use-module (guix-qa-frontpage debbugs)
   #:export (%patchwork-instance
 
+            %patchwork-series-default-count
             latest-patchwork-series-by-issue
             latest-patchwork-series-for-issue))
 
@@ -168,9 +169,12 @@
              (assoc-ref first-patch "name"))))
        (assq-ref details 'branch)))))
 
+(define %patchwork-series-default-count
+  (make-parameter #f))
+
 (define* (latest-patchwork-series-by-issue
           #:key patchwork
-          count)
+          (count (%patchwork-series-default-count)))
   (define (string->issue-number str)
     (string->number
      (match:substring

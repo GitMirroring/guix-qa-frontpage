@@ -833,6 +833,8 @@ has no patches or has been closed.")
   (when generate-reproducible.json
     (start-generate-reproducible.json-thread))
 
+  (%patchwork-series-default-count patch-issues-to-show)
+
   (let ((finished? (make-condition)))
     (call-with-new-thread
      (lambda ()
