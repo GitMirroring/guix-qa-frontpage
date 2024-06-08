@@ -834,8 +834,6 @@ has no patches or has been closed.")
   (when generate-reproducible.json
     (start-generate-reproducible.json-thread))
 
-  (%patchwork-series-default-count patch-issues-to-show)
-
   (when manage-patch-branches?
     (start-manage-patch-branches-thread database
                                         metrics-registry

@@ -267,7 +267,8 @@
 
      (with-fluids ((%file-port-name-canonicalization 'none))
        (parameterize
-           ((%git-repository-location (string-append (getcwd) "/guix.git")))
+           ((%git-repository-location (string-append (getcwd) "/guix.git"))
+            (%patchwork-series-default-count patch-issues-to-show))
          (let* ((metrics-registry (make-metrics-registry
                                    #:namespace
                                    "guixqafrontpage"))
