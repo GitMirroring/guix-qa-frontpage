@@ -90,45 +90,11 @@
         (guix-data-service-error-response-body exn)
         "query_parameters")))))
 
-;; Returns the port as well as the raw socket
-(define* (open-socket-for-uri* uri
-                               #:key (verify-certificate? #t))
-  (define tls-wrap
-    (@@ (web client) tls-wrap))
-
-  (define https?
-    (eq? 'https (uri-scheme uri)))
-
-  (define plain-uri
-    (if https?
-        (build-uri
-         'http
-         #:userinfo (uri-userinfo uri)
-         #:host (uri-host uri)
-         #:port (or (uri-port uri) 443)
-         #:path (uri-path uri)
-         #:query (uri-query uri)
-         #:fragment (uri-fragment uri))
-        uri))
-
-  (let ((s (open-socket-for-uri plain-uri)))
-    (values
-     (if https?
-         (tls-wrap s (uri-host uri)
-                   #:verify-certificate? verify-certificate?)
-         s)
-     s)))
-
 (define* (guix-data-service-request url #:key (retry-times 0) (retry-delay 5))
   (define (make-request)
     (let ((port
            socket
            (open-socket-for-uri* (string->uri url))))
-
-      ;; This can't be done earlier as tls-wrap/guile-gnutls doesn't support
-      ;; handshake on a non blocking socket
-      (let ((flags (fcntl socket F_GETFL)))
-        (fcntl socket F_SETFL (logior O_NONBLOCK flags)))
 
       (let ((response
              body
