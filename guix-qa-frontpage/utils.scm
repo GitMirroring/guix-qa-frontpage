@@ -21,6 +21,7 @@
   #:use-module (srfi srfi-71)
   #:use-module (ice-9 match)
   #:use-module (ice-9 threads)
+  #:use-module (zlib)
   #:use-module (fibers)
   #:use-module (fibers channels)
   #:use-module ((guix-build-coordinator utils) #:select (with-port-timeouts
@@ -30,7 +31,8 @@
             fibers-map
             fibers-batch-for-each
             fibers-for-each
-            non-blocking)
+            non-blocking
+            call-with-zlib-input-port*)
   #:re-export (with-fibers-port-timeouts
                open-socket-for-uri*))
 
@@ -160,3 +162,21 @@
        (apply values results))
       (('exception . exn)
        (raise-exception exn)))))
+
+(define* (call-with-zlib-input-port* port proc
+                                     #:key
+                                     (format 'zlib)
+                                     (buffer-size %default-buffer-size))
+  "Call PROC with a port that wraps PORT and decompresses data read from it.
+PORT is closed upon completion.  The zlib internal buffer size is set to
+BUFFER-SIZE bytes."
+  (let ((zlib (make-zlib-input-port port
+                                    #:format format
+                                    #:buffer-size buffer-size
+                                    #:close? #t)))
+    (call-with-values
+        (lambda ()
+          (proc zlib))
+      (lambda vals
+        (close-port zlib)
+        (apply values vals)))))

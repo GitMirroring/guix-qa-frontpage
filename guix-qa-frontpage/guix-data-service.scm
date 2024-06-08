@@ -109,13 +109,10 @@
             (let ((json-body
                    (match (response-content-encoding response)
                      (('gzip)
-                      ;; Prevent fibers issues with zlib
-                      (non-blocking
-                       (lambda ()
-                         (call-with-zlib-input-port
-                          body
-                          json->scm
-                          #:format 'gzip))))
+                      (call-with-zlib-input-port*
+                       body
+                       json->scm
+                       #:format 'gzip))
                      (_
                       (json->scm body)))))
               (if (or (> (response-code response)
