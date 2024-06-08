@@ -16,6 +16,7 @@
   #:use-module ((guix-build-coordinator utils fibers)
                 #:select (retry-on-error))
   #:use-module (guix-qa-frontpage mumi)
+  #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage debbugs)
   #:export (%patchwork-instance
 
@@ -79,12 +80,16 @@
          (retry-on-error
           (lambda ()
             (http-request uri
-                          #:decode-body? #f))
+                          #:port (open-socket-for-uri* uri)
+                          #:decode-body? #f
+                          #:streaming? #t))
           #:times 2
           #:delay 3)))
 
     (values
-     (json-string->scm (utf8->string body))
+     (let ((json (json->scm body)))
+       (close-port body)
+       json)
      (and=> (assq-ref (response-headers response) 'link)
             (lambda (link-header)
               (and=>
@@ -245,7 +250,10 @@
         ;; Need more series, so keep going
         (let* ((series-batch
                 next-page-uri
-                (request-patchwork-series patchwork-uri))
+                (with-fibers-port-timeouts
+                 (lambda ()
+                   (request-patchwork-series patchwork-uri))
+                 #:timeout 60))
 
                (batch-hash-table
                 (make-hash-table)))
