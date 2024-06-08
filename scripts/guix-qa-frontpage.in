@@ -275,11 +275,6 @@
                  (setup-database (assq-ref opts 'database)
                                  metrics-registry)))
 
-           (when (assq-ref opts 'manage-patch-branches)
-             (start-manage-patch-branches-thread database
-                                                 metrics-registry
-                                                 #:series-count patch-issues-to-show))
-
            (start-guix-qa-frontpage
             (assq-ref opts 'port)
             (assq-ref opts 'host)
@@ -289,5 +284,6 @@
             #:controller-args `(#:doc-dir ,doc-dir
                                 #:patch-issues-to-show ,patch-issues-to-show)
             #:submit-builds? (assq-ref opts 'submit-builds)
+            #:manage-patch-branches? (assq-ref opts 'manage-patch-branches)
             #:patch-issues-to-show patch-issues-to-show
             #:generate-reproducible.json #t)))))))

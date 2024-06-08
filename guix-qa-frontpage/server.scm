@@ -824,6 +824,7 @@ has no patches or has been closed.")
                                   database metrics-registry
                                   #:key (controller-args '())
                                   submit-builds?
+                                  manage-patch-branches?
                                   patch-issues-to-show
                                   generate-reproducible.json)
   (define controller
@@ -834,6 +835,11 @@ has no patches or has been closed.")
     (start-generate-reproducible.json-thread))
 
   (%patchwork-series-default-count patch-issues-to-show)
+
+  (when manage-patch-branches?
+    (start-manage-patch-branches-thread database
+                                        metrics-registry
+                                        #:series-count patch-issues-to-show))
 
   (let ((finished? (make-condition)))
     (call-with-new-thread
