@@ -330,6 +330,19 @@
   (define frequency
     (* 15 60))
 
+  (define issue-data/fiberized+cached
+    (fiberize
+     (lambda (issue-number)
+       (with-sqlite-cache
+        database
+        'issue-data
+        issue-data
+        #:args
+        (list issue-number)
+        #:version 3
+        #:ttl (/ frequency 2)))
+     #:parallelism 5))
+
   (define (refresh-data)
     (simple-format (current-error-port)
                    "refreshing patch branches data...\n")
@@ -380,14 +393,7 @@
                      change-details
                      builds-missing?
                      comparison-details
-                     (with-sqlite-cache
-                      database
-                      'issue-data
-                      issue-data
-                      #:args
-                      (list issue-number)
-                      #:version 3
-                      #:ttl (/ frequency 2))))
+                     (issue-data/fiberized+cached issue-number)))
 
                 (with-sqlite-cache
                  database
@@ -417,7 +423,7 @@
                  #:args (list issue-number)
                  #:ttl 0)))
             #:unwind? #t)))
-       5
+       50
        series-to-refresh)))
 
   (spawn-fiber
