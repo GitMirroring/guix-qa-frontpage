@@ -166,14 +166,16 @@
                                 'issue-patches-overall-status
                                 #:args (list issue-number)))
 
-    (define (insert-log results)
+    (define (insert-log base-commit-hash results)
       (define log
-        (string-join
-         (map
-          (lambda (patch)
-            (assq-ref patch 'output))
-          results)
-         "\n\n"))
+        (string-append
+         "Using base commit " base-commit-hash "\n\n"
+         (string-join
+          (map
+           (lambda (patch)
+             (assq-ref patch 'output))
+           results)
+          "\n\n")))
 
       (insert-create-branch-for-issue-log database issue-number log))
 
@@ -193,7 +195,7 @@
                  (results '()))
         (if (null? patch-data)
             (begin
-              (insert-log results)
+              (insert-log base-commit-hash results)
 
               (if (string=? base-commit-hash
                             (with-repository (getcwd) repository
@@ -244,7 +246,8 @@
                       (begin
                         (simple-format
                          #t "Failed to apply \"~A.patch\" (~A)\n" id name)
-                        (insert-log new-results)
+                        (insert-log base-commit-hash
+                                    new-results)
                         #f)))))))))
 
   (delete-create-branch-for-issue-log database issue-number)
