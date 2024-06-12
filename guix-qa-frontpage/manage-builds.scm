@@ -427,7 +427,9 @@
                       ((name . details)
                        (->bool (assoc-ref details "issue_number"))))
                     all-branches)
-                   2))
+                   ;; TODO The builds for the first branch should be mostly
+                   ;; complete before submitting builds for any others
+                   1))
                  (branch-names
                   (map car branches)))
 
