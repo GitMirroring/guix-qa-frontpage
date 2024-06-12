@@ -45,6 +45,7 @@
     "i686-linux"
     "aarch64-linux"
     "armhf-linux"
+    "riscv64-linux"
     "powerpc64le-linux"
     "i586-gnu"))
 
