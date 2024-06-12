@@ -127,7 +127,8 @@
     (close-pipe pipe)
     result))
 
-(define (create-branch-for-issue database issue-number patchwork-series)
+(define (create-branch-for-issue database latest-processed-master-revision
+                                 issue-number patchwork-series)
   (define branch-name
     (simple-format #f "issue-~A" issue-number))
 
@@ -138,8 +139,7 @@
     (let ((branch
            (assq-ref  patchwork-series 'branch)))
       (if (string=? branch "master")
-          (get-latest-processed-branch-revision "master")
-
+          latest-processed-master-revision
           (with-bare-git-repository
            (lambda ()
              (invoke "git" "fetch" "--prune" "origin")
@@ -438,7 +438,9 @@
              'latest-patchwork-series-by-issue
              latest-patchwork-series-by-issue
              #:args `(#:count ,series-count)
-             #:ttl 120)))
+             #:ttl 120))
+           (latest-processed-master-revision
+            (get-latest-processed-branch-revision "master")))
       (for-each
        (match-lambda
          ((issue-number . patchwork-series)
@@ -481,6 +483,7 @@
                 (const #t)
               (lambda ()
                 (create-branch-for-issue database
+                                         latest-processed-master-revision
                                          issue-number
                                          patchwork-series))
               #:unwind? #t))))
