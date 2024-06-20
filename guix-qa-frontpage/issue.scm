@@ -341,7 +341,7 @@
         (list issue-number)
         #:version 3
         #:ttl (/ frequency 2)))
-     #:parallelism 5))
+     #:parallelism 3))
 
   (define (refresh-data)
     (simple-format (current-error-port)
