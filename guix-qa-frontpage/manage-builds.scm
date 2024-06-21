@@ -88,11 +88,12 @@
                    (lambda (exn)
                      (simple-format
                       (current-error-port)
-                      "failed fetching derivation changes for issue ~A: ~A\n  ~A\n"
+                      "failed fetching derivation changes for issue ~A: ~A\n"
                       issue-number
-                      derivation-changes-url
-                      exn)
-
+                      (if (and (guix-data-service-error? exn)
+                               (= (guix-data-service-error-response-code exn) 200))
+                          (guix-data-service-error-summary exn)
+                          exn))
                      #f)
                  (lambda ()
                    (with-sqlite-cache
