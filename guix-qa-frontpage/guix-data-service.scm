@@ -150,7 +150,7 @@
    "/package-derivations.json?"
    "system=" system
    "&target=" target
-   "&field=" "(no-additional-fields)"
+   "&field=" "no-additional-fields"
    "&all_results=" "on"
    (if no-build-from-build-server
        (string-append
