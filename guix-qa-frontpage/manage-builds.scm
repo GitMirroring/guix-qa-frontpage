@@ -88,8 +88,9 @@
                    (lambda (exn)
                      (simple-format
                       (current-error-port)
-                      "failed fetching derivation changes for issue ~A: ~A\n"
+                      "failed fetching derivation changes for issue ~A: ~A\n  ~A\n"
                       issue-number
+                      derivation-changes-url
                       exn)
 
                      #f)
