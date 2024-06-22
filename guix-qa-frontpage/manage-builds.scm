@@ -247,11 +247,7 @@
   (sort!
    derivations-and-priorities
    (lambda (a b)                        ; less
-     (let ((a-priority (second a))
-           (b-priority (second b)))
-       (if (= a-priority b-priority)
-           (string<? (first a) (first b))
-           (> a-priority b-priority))))))
+     (string<? (first a) (first b)))))
 
 (define* (submit-builds-for-branch database
                                    build-coordinator
