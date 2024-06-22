@@ -61,37 +61,46 @@
   (url           guix-data-service-error-url))
 
 (define (guix-data-service-error->sexp exn)
-  `((exception . guix-data-service-invalid-parameters)
-    (invalid_query_parameters
-     .
-     ,(filter-map
-       (match-lambda
-         ((param . val)
-          (and=>
-           (assoc-ref val "invalid_value")
-           (lambda (value)
-             (let ((message
-                    (assoc-ref val "message")))
-               (cons
-                param
-                `((value . ,value)
-                  (error
-                   ;; Convert the HTML error messages
-                   ;; to something easier to handle
-                   . ,(cond
-                       ((string-contains message
-                                         "failed to process revision")
-                        'failed-to-process-revision)
-                       ((string-contains message
-                                         "yet to process revision")
-                        'yet-to-process-revision)
-                       ((string=? message "unknown commit")
-                        'unknown-commit)
-                       (else
-                        'unknown-error))))))))))
-       (assoc-ref
-        (guix-data-service-error-response-body exn)
-        "query_parameters")))))
+  (cond
+   ((string=? (or (assoc-ref (guix-data-service-error-response-body exn)
+                             "error")
+                  "")
+              "invalid query")
+    `((exception . guix-data-service-invalid-parameters)
+      (invalid_query_parameters
+       .
+       ,(filter-map
+         (match-lambda
+           ((param . val)
+            (and=>
+             (assoc-ref val "invalid_value")
+             (lambda (value)
+               (let ((message
+                      (assoc-ref val "message")))
+                 (cons
+                  param
+                  `((value . ,value)
+                    (error
+                     ;; Convert the HTML error messages
+                     ;; to something easier to handle
+                     . ,(cond
+                         ((string-contains message
+                                           "failed to process revision")
+                          'failed-to-process-revision)
+                         ((string-contains message
+                                           "yet to process revision")
+                          'yet-to-process-revision)
+                         ((string=? message "unknown commit")
+                          'unknown-commit)
+                         (else
+                          'unknown-error))))))))))
+         (assoc-ref
+          (guix-data-service-error-response-body exn)
+          "query_parameters")))))
+   (else
+    `((exception . guix-data-service-exception)
+      (body      . ,(guix-data-service-error-response-body exn))
+      (url       . ,(guix-data-service-error-url exn))))))
 
 (define (guix-data-service-error-summary exn)
   (cond
