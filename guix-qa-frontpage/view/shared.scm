@@ -745,55 +745,64 @@
               (td (@ (colspan 10)
                      (class "bad"))
                   "Comparison unavailable"
-                  ,@(or (and=>
-                         (assq-ref derivation-changes-counts
-                                   'invalid_query_parameters)
-                         (lambda (params)
-                           (append-map
-                            (match-lambda
-                              ((param . details)
-                               (let ((error
-                                      (assq-ref details 'error)))
-                                 (cond
-                                  ((member param '("base_commit"
-                                                   "target_commit"))
-                                   `((br)
-                                     (a
-                                      (@ (href
-                                          ,(string-append
-                                            "https://data.qa.guix.gnu.org"
-                                            "/revision/"
-                                            (assq-ref
-                                             revisions
-                                             (if (string=? param "base_commit")
-                                                 'base
-                                                 'target)))))
-                                      ,(cond
-                                        ((eq? error 'unknown-commit)
-                                         (string-append
-                                          (if (string=? param "base_commit")
-                                              "Base revision "
-                                              "Target revision ")
-                                          "unknown to the data service."))
-                                        ((member error
-                                                 '(yet-to-process-revision
-                                                   failed-to-process-revision))
-                                         (simple-format
-                                          #f "~A to process ~A"
-                                          (if (eq? error 'yet-to-process-revision)
-                                              "Yet"
-                                              "Failed")
-                                          (if (string=? param "base_commit")
-                                              "base revision (from master branch)"
-                                              "target revision")))
-                                        (else
-                                         (string-append
-                                          "Error with "
-                                          (if (string=? param "base_commit")
-                                              "base revision."
-                                              "target revision.")))))))))))
-                            params)))
-                        '()))))))))
+                  ,@(cond
+                     ((eq? (assq-ref derivation-changes-counts 'exception)
+                           'guix-data-service-invalid-parameters)
+                      (append-map
+                       (match-lambda
+                         ((param . details)
+                          (let ((error
+                                 (assq-ref details 'error)))
+                            (cond
+                             ((member param '("base_commit"
+                                              "target_commit"))
+                              `((br)
+                                (a
+                                 (@ (href
+                                     ,(string-append
+                                       "https://data.qa.guix.gnu.org"
+                                       "/revision/"
+                                       (assq-ref
+                                        revisions
+                                        (if (string=? param "base_commit")
+                                            'base
+                                            'target)))))
+                                 ,(cond
+                                   ((eq? error 'unknown-commit)
+                                    (string-append
+                                     (if (string=? param "base_commit")
+                                         "Base revision "
+                                         "Target revision ")
+                                     "unknown to the data service."))
+                                   ((member error
+                                            '(yet-to-process-revision
+                                              failed-to-process-revision))
+                                    (simple-format
+                                     #f "~A to process ~A"
+                                     (if (eq? error 'yet-to-process-revision)
+                                         "Yet"
+                                         "Failed")
+                                     (if (string=? param "base_commit")
+                                         "base revision (from master branch)"
+                                         "target revision")))
+                                   (else
+                                    (string-append
+                                     "Error with "
+                                     (if (string=? param "base_commit")
+                                         "base revision."
+                                         "target revision.")))))))))))
+                       (assq-ref derivation-changes-counts
+                                 'invalid_query_parameters)))
+                     ((eq? (assq-ref derivation-changes-counts 'exception)
+                           'guix-data-service-exception)
+                      (let ((url
+                             (assq-ref derivation-changes-counts 'url)))
+                        `((br)
+                          "Exception fetching data from "
+                          (a (@ (href ,url))
+                             ,url))))
+                     (else
+                      '())))))))))
 
 (define (package-cross-changes-summary-table revisions
                                              cross-derivation-changes-counts
