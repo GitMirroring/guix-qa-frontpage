@@ -26,6 +26,8 @@
   #:use-module (prometheus)
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging))
+  #:use-module ((guix-build-coordinator utils fibers)
+                #:select (retry-on-error))
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
   #:use-module (fibers)
@@ -38,6 +40,7 @@
   #:use-module (guix-qa-frontpage manage-builds)
   #:export (list-non-master-branches
 
+            branch-derivation-changes-data
             branch-data
             master-branch-data
 
@@ -182,6 +185,16 @@
           (newline (current-error-port)))))
     #:unwind? #t))
 
+(define (branch-derivation-changes-data revisions system)
+  (with-exception-handler guix-data-service-error->sexp
+    (lambda ()
+      (compare-package-derivations
+       (compare-package-derivations-url
+        revisions
+        #:systems (list system))))
+    #:unwind? #t
+    #:unwind-for-type &guix-data-service-error))
+
 (define* (branch-data branch-name)
   (define branch-commit
     (get-commit
@@ -217,24 +230,16 @@
              #:unwind? #t
              #:unwind-for-type &guix-data-service-error))
 
-          (derivation-changes-data
-           (with-exception-handler guix-data-service-error->sexp
-             (lambda ()
-               (let ((data
-                      (compare-package-derivations
-                       (compare-package-derivations-url
-                        revisions
-                        #:systems %systems-to-submit-builds-for))))
-
-                 (with-throw-handler #t
-                   (lambda ()
-                     (derivation-changes
-                      data
-                      %systems-to-submit-builds-for))
-                   (lambda _
-                     (backtrace)))))
-             #:unwind? #t
-             #:unwind-for-type &guix-data-service-error))
+          (derivation-changes-counts
+           (append-map
+            (lambda (system)
+              (derivation-changes-counts
+               (retry-on-error
+                (lambda ()
+                  (branch-derivation-changes-data revisions system))
+                #:times 1)
+               (list system)))
+            %systems-to-submit-builds-for))
 
           (substitute-availability
            (with-exception-handler guix-data-service-error->sexp
@@ -250,7 +255,7 @@
             (package-reproducibility-url branch-commit))))
      (values
       revisions
-      derivation-changes-data
+      derivation-changes-counts
       substitute-availability
       package-reproducibility
       up-to-date-with-master?))

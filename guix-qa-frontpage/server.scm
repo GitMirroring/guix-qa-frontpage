@@ -186,7 +186,7 @@
                               package-reproducibility))))
       (('GET "branch" branch)
        (let ((revisions
-              derivation-changes
+              derivation-changes-counts
               substitute-availability
               package-reproducibility
               up-to-date-with-master
@@ -211,7 +211,7 @@
           #:sxml
           (branch-view branch
                        revisions
-                       derivation-changes
+                       derivation-changes-counts
                        substitute-availability
                        package-reproducibility
                        up-to-date-with-master

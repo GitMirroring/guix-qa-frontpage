@@ -13,16 +13,11 @@
 
             master-branch-view))
 
-(define (branch-view branch revisions derivation-changes
+(define (branch-view branch revisions derivation-changes-counts
                      substitute-availability
                      package-reproducibility
                      up-to-date-with-master
                      master-branch-systems-with-low-substitute-availability)
-  (define derivation-changes-counts
-    (if (assq-ref derivation-changes 'exception)
-        derivation-changes
-        (assq-ref derivation-changes 'counts)))
-
   (layout
    #:title (simple-format #f "Branch ~A" branch)
    #:head

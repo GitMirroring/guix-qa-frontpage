@@ -231,12 +231,15 @@
          (derivation-changes-data
           (if (and derivation-changes-raw-data
                    (not (assq-ref derivation-changes-raw-data 'exception)))
-              (call-with-delay-logging
-               derivation-changes
-               #:args
-               (list
-                derivation-changes-raw-data
-                %systems-to-submit-builds-for))
+              (cons
+               (cons 'counts
+                     (call-with-delay-logging
+                      derivation-changes-counts
+                      #:args
+                      (list
+                       derivation-changes-raw-data
+                       %systems-to-submit-builds-for)))
+               derivation-changes-raw-data)
               #f))
          (cross-derivation-changes-raw-data
           (if base-and-target-refs
@@ -253,12 +256,15 @@
          (cross-derivation-changes-data
           (if (and cross-derivation-changes-raw-data
                    (not (assq-ref cross-derivation-changes-raw-data 'exception)))
-              (call-with-delay-logging
-               derivation-changes
-               #:args
-               (list
-                cross-derivation-changes-raw-data
-                %systems-to-submit-builds-for))
+              (cons
+               (cons 'counts
+                     (call-with-delay-logging
+                      derivation-changes-counts
+                      #:args
+                      (list
+                       cross-derivation-changes-raw-data
+                       %systems-to-submit-builds-for)))
+               cross-derivation-changes-raw-data)
               #f))
          (builds-missing?
           (if derivation-changes-data
