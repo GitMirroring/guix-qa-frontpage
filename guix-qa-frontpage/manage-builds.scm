@@ -665,7 +665,7 @@
    (list (assoc-ref derivation-changes "derivation_changes"))
    priority))
 
-(define (derivation-changes-vectors->builds-to-keep-and-submit derivation-changes-vectors
+(define (derivation-changes-vectors->builds-to-keep-and-submit all-derivation-changes-vectors
                                                                priority)
   (define (process-change? change)
     (and (string=? (assoc-ref change "target")
@@ -688,7 +688,7 @@
 
   ;; So bad, but hopefully keeps memory usage down compared to converting to
   ;; lists and flattening
-  (let loop1 ((derivation-changes-vectors derivation-changes-vectors)
+  (let loop1 ((derivation-changes-vectors all-derivation-changes-vectors)
               (builds-to-submit-details '())
               (build-ids-to-keep-set (set)))
     (if (null? derivation-changes-vectors)
@@ -752,7 +752,7 @@
                                            (vector->list
                                             (assoc-ref change "builds"))))
 
-                              (loop3 (1+ changes-index)
+                              (loop3 (1+ change-target-index)
                                      builds-to-submit-details
                                      build-ids-to-keep-set))))))))))))
 
