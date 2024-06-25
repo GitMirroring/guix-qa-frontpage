@@ -628,7 +628,7 @@
 
          (unless (null? builds-to-cancel)
            (loop (fetch-build-uuids))))))
-   #:timeout 60)
+   #:timeout 120)
   (simple-format (current-error-port)
                  "finished canceling builds for ~A ~A and not revision ~A\n"
                  category-name
