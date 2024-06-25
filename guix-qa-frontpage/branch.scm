@@ -233,12 +233,16 @@
           (derivation-changes-counts
            (append-map
             (lambda (system)
-              (derivation-changes-counts
-               (retry-on-error
-                (lambda ()
-                  (branch-derivation-changes-data revisions system))
-                #:times 1)
-               (list system)))
+              (let ((derivation-changes-data
+                     (retry-on-error
+                      (lambda ()
+                        (branch-derivation-changes-data revisions system))
+                      #:times 1)))
+                (if (assq-ref derivation-changes-data 'exception)
+                    derivation-changes-data
+                    (derivation-changes-counts
+                     derivation-changes-data
+                     (list system)))))
             %systems-to-submit-builds-for))
 
           (substitute-availability
