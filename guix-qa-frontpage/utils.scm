@@ -149,8 +149,7 @@
                (call-with-values
                    (lambda ()
                      ;; This is mostly to set non fibers IO waiters
-                     (with-port-timeouts thunk
-                                         #:timeout (* 300 1000)))
+                     (with-port-timeouts thunk #:timeout 300))
                  (lambda values
                    (put-message channel `(values ,@values)))))
              (lambda args
