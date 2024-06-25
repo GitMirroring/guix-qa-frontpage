@@ -47,7 +47,10 @@
     "armhf-linux"
     "riscv64-linux"
     "powerpc64le-linux"
-    "i586-gnu"))
+    ;; Builds for the hurd can't be reliably done at the moment, so skip
+    ;; submitting them
+    ;; "i586-gnu"
+    ))
 
 (define %systems-with-expected-low-substitute-availability
   '("i586-gnu"
