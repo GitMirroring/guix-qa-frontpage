@@ -46,7 +46,9 @@
     "aarch64-linux"
     "armhf-linux"
     "riscv64-linux"
-    "powerpc64le-linux"
+    ;; Don't submit powerpc64le-linux builds as the single build machine
+    ;; available isn't running enough at the moment
+    ;; "powerpc64le-linux"
     ;; Builds for the hurd can't be reliably done at the moment, so skip
     ;; submitting them
     ;; "i586-gnu"
