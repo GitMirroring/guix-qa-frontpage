@@ -291,8 +291,12 @@
                  #f)
              (lambda ()
                (map (lambda (system)
-                      (assoc-ref (branch-derivation-changes-data revisions system)
-                                 "derivation_changes"))
+                      (retry-on-error
+                       (lambda ()
+                         (assoc-ref (branch-derivation-changes-data revisions system)
+                                    "derivation_changes"))
+                       #:times 2
+                       #:delay 15))
                     %systems-to-submit-builds-for))
              #:unwind? #t)))
 
