@@ -217,19 +217,27 @@
                        up-to-date-with-master
                        master-branch-systems-with-low-substitute-availability))))
       (('GET "branch" branch "package-changes")
-       (let ((revisions
-              derivation-changes
-              substitute-availability
-              package-reproducibility
-              up-to-date-with-master
-              (with-sqlite-cache
-               database
-               'branch-data
-               branch-data
-               #:args
-               (list branch)
-               #:version 3
-               #:ttl 6000)))
+       (let* ((revisions
+               derivation-changes-counts
+               substitute-availability
+               package-reproducibility
+               up-to-date-with-master
+               (with-sqlite-cache
+                database
+                'branch-data
+                branch-data
+                #:args
+                (list branch)
+                #:version 3
+                #:ttl 6000))
+              (derivation-changes
+               (with-sqlite-cache
+                database
+                'branch-derivation-changes-data
+                branch-derivation-changes-data/all-systems
+                #:args
+                (list revisions)
+                #:ttl 6000)))
          (render-html
           #:sxml
           (branch-package-changes-view branch

@@ -41,6 +41,7 @@
   #:export (list-non-master-branches
 
             branch-derivation-changes-data
+            branch-derivation-changes-data/all-systems
             branch-data
             master-branch-data
 
@@ -192,6 +193,16 @@
        (compare-package-derivations-url
         revisions
         #:systems (list system))))
+    #:unwind? #t
+    #:unwind-for-type &guix-data-service-error))
+
+(define (branch-derivation-changes-data/all-systems revisions)
+  (with-exception-handler guix-data-service-error->sexp
+    (lambda ()
+      (compare-package-derivations
+       (compare-package-derivations-url
+        revisions
+        #:systems %systems-to-submit-builds-for)))
     #:unwind? #t
     #:unwind-for-type &guix-data-service-error))
 
