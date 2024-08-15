@@ -306,7 +306,7 @@
           metrics-registry
           #:key number-of-series-to-refresh)
   (define frequency
-    (* 15 60))
+    (* 30 60))
 
   (define issue-data/fiberized+cached
     (fiberize
@@ -319,7 +319,7 @@
         (list issue-number)
         #:version 3
         #:ttl (/ frequency 2)))
-     #:parallelism 3))
+     #:parallelism 2))
 
   (define (refresh-data)
     (simple-format (current-error-port)
