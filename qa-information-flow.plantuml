@@ -7,7 +7,7 @@ cloud "Running on beid" {
         ]
         component patchesgit [
         Patches Git repository
-        git.guix-patches.cbaines.net
+        git.qa.guix.gnu.org
         ]
         component dataservice [
         Guix Data Service

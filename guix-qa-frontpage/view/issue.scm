@@ -78,7 +78,7 @@
                           (simple-format
                            #f
                            "~A/log/?h=~A&qt=range&q=~A..~A"
-                           "https://git.guix-patches.cbaines.net/guix-patches"
+                           "https://git.qa.guix.gnu.org/guix-patches"
                            branch-name base-tag branch-name))))
                    "View Git branch")))
              '())
