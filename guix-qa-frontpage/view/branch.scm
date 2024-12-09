@@ -5,6 +5,7 @@
   #:use-module (ice-9 format)
   #:use-module ((guix-data-service model utils) #:select (group-to-alist))
   #:use-module (guix-qa-frontpage manage-builds)
+  #:use-module (guix-qa-frontpage guix-data-service)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage view util)
   #:use-module (guix-qa-frontpage view shared)
@@ -53,7 +54,9 @@ td.bad {
             "View Git branch"))
         (li
          (a (@ (href ,(simple-format
-                       #f "https://data.qa.guix.gnu.org/repository/2/branch/~A"
+                       #f "~A/repository/~A/branch/~A"
+                       %data-service-url-base
+                       %data-service-guix-repository-id
                        branch)))
             "View branch with Guix Data Service"))))
 

@@ -105,7 +105,7 @@
                           (string=? (assoc-ref branch "commit")
                                     "")))
                     (list-branches
-                     (list-branches-url 2))))))
+                     (list-branches-url %data-service-guix-repository-id))))))
             (let* ((initial-ordered-branches
                     (stable-sort
                      branches
@@ -280,11 +280,19 @@
 (define* (master-branch-data)
   (let* ((substitute-availability
           (package-substitute-availability
-           "https://data.qa.guix.gnu.org/repository/2/branch/master/latest-processed-revision/package-substitute-availability.json"))
+           (string-append
+            %data-service-url-base
+            "/repository/"
+            (number->string %data-service-guix-repository-id)
+            "/branch/master/latest-processed-revision/package-substitute-availability.json")))
 
          (package-reproducibility
           (guix-data-service-request
-           "https://data.qa.guix.gnu.org/repository/2/branch/master/latest-processed-revision/package-reproducibility.json"))
+           (string-append
+            %data-service-url-base
+            "/repository/"
+            (number->string %data-service-guix-repository-id)
+            "/branch/master/latest-processed-revision/package-reproducibility.json")))
 
          (systems-with-low-substitute-availability
           (get-systems-with-low-substitute-availability
@@ -399,7 +407,7 @@
                      (string-prefix? "version-"
                                      (assoc-ref branch "name"))))
                (list-branches
-                (list-branches-url 2))))
+                (list-branches-url %data-service-guix-repository-id))))
             #:ttl 0)))
 
       (for-each

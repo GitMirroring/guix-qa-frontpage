@@ -165,7 +165,7 @@
                'branches
                (lambda ()
                  (list-branches
-                  (list-branches-url 2)))
+                  (list-branches-url %data-service-guix-repository-id)))
                #:ttl 60)))
          (render-html
           #:sxml

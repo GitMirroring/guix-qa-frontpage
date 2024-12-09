@@ -886,7 +886,8 @@
                    (assoc-ref revision-details "commit-hash")
                    #f))
              (branch-revisions
-              (branch-revisions-url 2 "master"))))
+              (branch-revisions-url %data-service-guix-repository-id
+                                    "master"))))
            (recent-processed-revision-commits
             (if (> (length processed-revision-commits)
                    5)
