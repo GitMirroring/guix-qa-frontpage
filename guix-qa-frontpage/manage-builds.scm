@@ -295,11 +295,7 @@
                        (lambda ()
                          (let ((data
                                 (branch-derivation-changes-data revisions system)))
-                           (if (assq-ref data 'exception)
-                               (raise-exception
-                                (guix-data-service-error-sexp->error data))
-                               (assoc-ref data "derivation_changes"))))
-                       #:no-retry guix-data-service-error-invalid-query?
+                           (assoc-ref data "derivation_changes")))
                        #:times 2
                        #:delay 15))
                     %systems-to-submit-builds-for))
