@@ -27,6 +27,8 @@
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
   #:use-module (fibers)
+  #:use-module (knots non-blocking)
+  #:use-module (knots parallelism)
   #:use-module (guix-qa-frontpage utils)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage manage-builds)

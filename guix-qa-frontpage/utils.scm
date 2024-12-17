@@ -24,17 +24,10 @@
   #:use-module (zlib)
   #:use-module (fibers)
   #:use-module (fibers channels)
-  #:use-module ((guix-build-coordinator utils) #:select (with-port-timeouts
-                                                         open-socket-for-uri*))
-  #:use-module (guix-build-coordinator utils fibers)
+  #:use-module (knots timeout)
   #:export (fiberize
-            fibers-map
-            fibers-batch-for-each
-            fibers-for-each
-            non-blocking
-            call-with-zlib-input-port*)
-  #:re-export (with-fibers-port-timeouts
-               open-socket-for-uri*))
+            call-with-zlib-input-port*
+            non-blocking))
 
 (define* (fiberize proc #:key (parallelism 1))
   (let ((channel (make-channel)))

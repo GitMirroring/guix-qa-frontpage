@@ -33,6 +33,7 @@
   #:use-module (fibers scheduler)
   #:use-module (fibers conditions)
   #:use-module (guix store)
+  #:use-module (knots web-server)
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
   #:use-module ((guix-data-service utils)
@@ -42,9 +43,9 @@
                 #:select (parse-query-string))
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging
-                          call-with-delay-logging))
+                             call-with-delay-logging))
   #:use-module ((guix-build-coordinator utils fibers)
-                #:select (run-server/patched call-with-sigint))
+                #:select (call-with-sigint))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage reproducible-builds)
@@ -910,9 +911,11 @@ has no patches or has been closed.")
              (iota (length schedulers))
              schedulers))
 
-          (run-server/patched
-           (lambda (request body)
-             (apply values (handler request body controller)))
+          (run-knots-web-server
+           (lambda (request)
+             (apply values (handler request
+                                    (read-request-body request)
+                                    controller)))
            #:host host
            #:port port)
 

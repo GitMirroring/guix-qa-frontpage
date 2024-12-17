@@ -7,6 +7,9 @@
   #:use-module (ice-9 match)
   #:use-module (rnrs bytevectors)
   #:use-module (json)
+  #:use-module (fibers)
+  #:use-module (knots non-blocking)
+  #:use-module (knots timeout)
   #:use-module (web uri)
   #:use-module (web client)
   #:use-module (web request)
@@ -80,7 +83,7 @@
          (retry-on-error
           (lambda ()
             (http-request uri
-                          #:port (open-socket-for-uri* uri)
+                          #:port (nonblocking-open-socket-for-uri uri)
                           #:decode-body? #f
                           #:streaming? #t))
           #:times 2
@@ -250,7 +253,7 @@
         ;; Need more series, so keep going
         (let* ((series-batch
                 next-page-uri
-                (with-fibers-port-timeouts
+                (with-port-timeouts
                  (lambda ()
                    (request-patchwork-series patchwork-uri))
                  #:timeout 60))

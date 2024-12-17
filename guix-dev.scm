@@ -52,6 +52,7 @@
          guix-data-service
          guile-json-4
          guile-fibers-1.1
+         guile-knots
          guile-kolam
          guile-git
          guile-debbugs
