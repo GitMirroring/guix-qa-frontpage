@@ -26,6 +26,8 @@
 
             guix-data-service-error->sexp
             guix-data-service-error-summary
+            guix-data-service-error-sexp->error
+            guix-data-service-error-invalid-query?
 
             guix-data-service-request
 
@@ -149,6 +151,25 @@
      ", "))
    (else
     (simple-format #f "~A" (guix-data-service-error-response-body exn)))))
+
+(define (guix-data-service-error-sexp->error sexp)
+  (make-guix-data-service-error
+   (if (eq? (assq-ref sexp 'exception)
+            'guix-data-service-invalid-parameters)
+       `(("error" . "invalid-query")
+         ,@sexp)
+       sexp)
+   #f
+   #f))
+
+(define (guix-data-service-error-invalid-query? exn)
+  (and
+   (guix-data-service-error? exn)
+   (string=?
+    (or (assoc-ref (guix-data-service-error-response-body exn)
+                   "error")
+        "")
+    "invalid-query")))
 
 (define* (guix-data-service-request url #:key (retry-times 0) (retry-delay 5))
   (define (make-request)
