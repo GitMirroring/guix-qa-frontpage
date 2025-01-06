@@ -32,6 +32,8 @@
   #:use-module (fibers)
   #:use-module (fibers scheduler)
   #:use-module (fibers conditions)
+  #:use-module (knots)
+  #:use-module (knots web-server)
   #:use-module (guix store)
   #:use-module (knots web-server)
   #:use-module ((guix build syscalls)
@@ -44,8 +46,6 @@
   #:use-module ((guix-build-coordinator utils)
                 #:select (with-time-logging
                              call-with-delay-logging))
-  #:use-module ((guix-build-coordinator utils fibers)
-                #:select (call-with-sigint))
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage derivation-changes)
   #:use-module (guix-qa-frontpage reproducible-builds)

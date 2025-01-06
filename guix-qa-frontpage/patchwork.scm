@@ -14,6 +14,8 @@
   #:use-module (web client)
   #:use-module (web request)
   #:use-module (web response)
+  #:use-module (knots timeout)
+  #:use-module (knots non-blocking)
   #:use-module ((guix-build-coordinator utils)
                 #:select (call-with-delay-logging))
   #:use-module ((guix-build-coordinator utils fibers)
@@ -83,7 +85,7 @@
          (retry-on-error
           (lambda ()
             (http-request uri
-                          #:port (nonblocking-open-socket-for-uri uri)
+                          #:port (non-blocking-open-socket-for-uri uri)
                           #:decode-body? #f
                           #:streaming? #t))
           #:times 2

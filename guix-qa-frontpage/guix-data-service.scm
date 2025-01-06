@@ -177,7 +177,7 @@
 (define* (guix-data-service-request url #:key (retry-times 0) (retry-delay 5))
   (define (make-request)
     (let ((port
-           (nonblocking-open-socket-for-uri (string->uri url))))
+           (non-blocking-open-socket-for-uri (string->uri url))))
 
       (let ((response
              body
