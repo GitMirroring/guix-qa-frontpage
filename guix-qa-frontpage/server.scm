@@ -163,14 +163,24 @@
        (let ((branches
               (with-sqlite-cache
                database
-               'branches
-               (lambda ()
-                 (list-branches
-                  (list-branches-url %data-service-guix-repository-id)))
-               #:ttl 60)))
-         (render-html
-          #:sxml
-          (branches-view branches))))
+               'list-non-master-branches
+               list-non-master-branches
+               #:ttl 300)))
+         (case (most-appropriate-mime-type
+                '(application/json text/html)
+                mime-types)
+           ((application/json)
+            (render-json
+             `((branches . ,(list->vector
+                             (map (match-lambda
+                                    ((name . details)
+                                     `((name . ,name)
+                                       ,@details)))
+                                  branches))))))
+           (else
+            (render-html
+             #:sxml
+             (branches-view branches))))))
       (('GET "branch" "master")
        (let ((substitute-availability
               systems-with-low-substitute-availability

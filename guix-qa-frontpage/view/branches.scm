@@ -10,10 +10,22 @@
    #:body
    `((main
       (table
+       (thead
+        (tr (th "Branch")
+            (th "Request to merge")))
        (tbody
-        ,@(map (lambda (branch-details)
-                 (let ((name (assoc-ref branch-details "name")))
-                   `(tr
-                     (td (a (@ (href ,(simple-format #f "/branch/~A" name)))
-                            ,name)))))
+        ,@(map (match-lambda
+                 ((name . details)
+                  (let ((issue-number
+                         (assoc-ref details "issue_number")))
+                    `(tr
+                      (td (a (@ (href ,(simple-format #f "/branch/~A" name))
+                                (style "font-family: monospace;"))
+                             ,name))
+                      (td ,@(if issue-number
+                                `((a (@ (href ,(string-append
+                                                "https://issues.guix.gnu.org/"
+                                                (number->string issue-number))))
+                                     "#" ,issue-number))
+                                '()))))))
                branches)))))))

@@ -45,6 +45,7 @@
             table/branches-with-most-recent-commits
 
             render-html
+            render-json
 
             general-not-found
             error-page
@@ -416,6 +417,9 @@ main > header {
 
 (define render-html
   guix-data-service:render-html)
+
+(define render-json
+  guix-data-service:render-json)
 
 (define (general-not-found header-text body)
   (layout
