@@ -104,10 +104,11 @@
                                     "master")
                           (string-prefix? "version-"
                                           (assoc-ref branch "name"))
+                          (string-prefix? "wip-"
+                                          (assoc-ref branch "name"))
                           (string=? (assoc-ref branch "commit")
                                     "")))
-                    (list-branches
-                     (list-branches-url %data-service-guix-repository-id))))))
+                    (get-git-remote-branches "origin")))))
             (let* ((initial-ordered-branches
                     (stable-sort
                      branches
