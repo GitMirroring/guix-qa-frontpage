@@ -24,6 +24,7 @@
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage git-repository)
   #:use-module (guix-qa-frontpage patchwork)
+  #:use-module (guix-qa-frontpage branch)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (create-branch-for-issue
 
@@ -325,7 +326,10 @@
             #:args `(#:count ,(+ series-count series-count-buffer))
             #:ttl 120))
           (get-latest-processed-branch-revision*
-           (memoize get-latest-processed-branch-revision)))
+           (memoize get-latest-processed-branch-revision))
+          (branches
+           (cons "master"
+                 (map car (list-non-master-branches)))))
 
       ;; Several series can use the same base revision, so memoize looking up
       ;; the changes compared to master
@@ -344,6 +348,7 @@
 
       (simple-format #t "checking for branches to delete (looking at ~A branches)\n"
                      (length issue-numbers))
+      (simple-format #t "all branches: ~A\n" branches)
       (for-each
        (lambda (issue-number)
          (when (or (if (not (mumi-issue-open? issue-number))
@@ -376,7 +381,11 @@
                                       "query_parameters" "base_commit"
                                       "message")
                                      (lambda (message)
-                                       (string=? message "unknown commit"))))
+                                       (string=? message "unknown commit")))
+                                    ;; Don't treat the base revision
+                                    ;; as gone if the branch is
+                                    ;; unknown
+                                    (member branch branches))
                                (begin
                                  (simple-format
                                   (current-error-port)
