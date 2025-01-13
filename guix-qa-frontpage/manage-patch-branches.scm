@@ -329,7 +329,13 @@
            (memoize get-latest-processed-branch-revision))
           (branches
            (cons "master"
-                 (map car (list-non-master-branches)))))
+                 (filter-map
+                  (match-lambda
+                    ((name . details)
+                     (if (assoc-ref details "issue_number")
+                         name
+                         #f)))
+                  (list-non-master-branches)))))
 
       ;; Several series can use the same base revision, so memoize looking up
       ;; the changes compared to master
