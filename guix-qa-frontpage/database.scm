@@ -29,7 +29,7 @@
   #:use-module (fibers)
   #:use-module (prometheus)
   #:use-module (knots queue)
-  #:use-module (knots worker-threads)
+  #:use-module (knots thread-pool)
   #:use-module (guix narinfo)
   #:use-module (guix derivations)
   #:use-module ((guix-build-coordinator utils)
@@ -146,23 +146,23 @@ CREATE TABLE IF NOT EXISTS create_branch_for_issue_logs (
 
     (sqlite-close db))
 
-  (let ((reader-thread-set
-         (make-worker-thread-set
+  (let ((reader-thread-pool
+         (make-thread-pool
+          (min (max (current-processor-count)
+                    32)
+               128)
+          #:thread-initializer
           (lambda ()
             (let ((db
                    (db-open database-file #:write? #f)))
               (sqlite-exec db "PRAGMA busy_timeout = 5000;")
               (list db)))
-          #:destructor
+          #:thread-destructor
           (lambda (db)
             (sqlite-close db))
-          #:lifetime 50000
+          #:thread-lifetime 50000
           #:name "db read"
 
-          #:parallelism
-          (min (max (current-processor-count)
-                    32)
-               128)
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
                                  metrics-registry
@@ -183,25 +183,26 @@ CREATE TABLE IF NOT EXISTS create_branch_for_issue_logs (
           #:log-exception?
           (lambda (exn)
             (not (guix-data-service-error? exn)))))
-        (writer-thread-set
-         (make-worker-thread-set
+        (writer-thread-pool
+         (make-thread-pool
+          ;; SQLite doesn't support parallel writes
+          1
+          #:thread-initializer
           (lambda ()
             (let ((db
                    (db-open database-file)))
               (sqlite-exec db "PRAGMA busy_timeout = 5000;")
               (sqlite-exec db "PRAGMA foreign_keys = ON;")
               (list db)))
-          #:destructor
+          #:thread-destructor
           (lambda (db)
             (db-optimize db
                          database-file)
 
             (sqlite-close db))
-          #:lifetime 500
+          #:thread-lifetime 500
           #:name "db write"
 
-          ;; SQLite doesn't support parallel writes
-          #:parallelism 1
           #:delay-logger (let ((delay-metric
                                 (make-histogram-metric
                                  metrics-registry
@@ -221,9 +222,9 @@ CREATE TABLE IF NOT EXISTS create_branch_for_issue_logs (
                                 seconds-delayed)))))))
 
     (make-database database-file
-                   reader-thread-set
-                   writer-thread-set
-                   (worker-thread-set-channel writer-thread-set)
+                   reader-thread-pool
+                   writer-thread-pool
+                   (thread-pool-channel writer-thread-pool)
                    metrics-registry)))
 
 (define (db-optimize db db-filename)
@@ -248,7 +249,7 @@ PRAGMA optimize;")))
 (define (database-optimize database)
   (retry-on-error
    (lambda ()
-     (call-with-worker-thread
+     (call-with-thread
       (database-writer-thread-set database)
       (lambda (db)
         (db-optimize
@@ -263,7 +264,7 @@ PRAGMA optimize;")))
   (set-database-writer-thread-set-channel!
    database
    (spawn-queueing-fiber
-    (worker-thread-set-channel
+    (thread-pool-channel
      (database-writer-thread-set database))))
 
   (spawn-fiber
@@ -325,7 +326,7 @@ PRAGMA optimize;")))
                   (apply values vals))))
             #:unwind? #t))))
 
-  (match (call-with-worker-thread
+  (match (call-with-thread
           ((if readonly?
                database-reader-thread-set
                database-writer-thread-set)
@@ -437,7 +438,7 @@ DELETE FROM cache WHERE key = :key"
     (error "must specify a ttl"))
 
   (let ((cached-values
-         (call-with-worker-thread
+         (call-with-thread
           (database-reader-thread-set database)
           (lambda (db)
             (let ((statement
@@ -471,7 +472,7 @@ SELECT data, timestamp FROM cache WHERE key = :key"
     (if (eq? cached-values 'noval)
         (call-with-values
             (lambda ()
-              (call-with-worker-thread
+              (call-with-thread
                (database-reader-thread-set database)
                (lambda (db)
                  (with-throw-handler #t
@@ -569,7 +570,7 @@ WHERE category_name = :name AND category_value = :value"
   #t)
 
 (define (select-from-builds-to-cancel-later database category-name)
-  (call-with-worker-thread
+  (call-with-thread
    (database-reader-thread-set database)
    (lambda (db)
      (let ((statement
@@ -625,7 +626,7 @@ VALUES (:issue, :log)"
        (sqlite-reset insert-statement)))))
 
 (define (select-create-branch-for-issue-log database issue)
-  (call-with-worker-thread
+  (call-with-thread
    (database-reader-thread-set database)
    (lambda (db)
      (let ((statement

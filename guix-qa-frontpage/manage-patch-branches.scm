@@ -19,7 +19,7 @@
   #:use-module (guix build utils)
   #:use-module ((guix build download) #:select (http-fetch))
   #:use-module ((guix build utils) #:select (with-directory-excursion))
-  #:use-module (knots worker-threads)
+  #:use-module (knots thread-pool)
   #:use-module (guix-qa-frontpage mumi)
   #:use-module (guix-qa-frontpage database)
   #:use-module (guix-qa-frontpage git-repository)
@@ -523,7 +523,7 @@
               (current-error-port)
               "exception in manage patch branches thread: ~A\n"
               exn)
-             (unless (worker-thread-timeout-error? exn)
+             (unless (thread-pool-timeout-error? exn)
                (sleep 240)))
          (lambda ()
            (with-throw-handler #t
