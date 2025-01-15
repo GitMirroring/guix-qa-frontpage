@@ -34,6 +34,7 @@
   #:use-module (fibers conditions)
   #:use-module (knots)
   #:use-module (knots web-server)
+  #:use-module (knots parallelism)
   #:use-module (guix store)
   #:use-module (knots web-server)
   #:use-module ((guix build syscalls)
