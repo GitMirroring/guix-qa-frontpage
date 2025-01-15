@@ -46,6 +46,7 @@
 
             render-html
             render-json
+            render-text
 
             general-not-found
             error-page
@@ -420,6 +421,9 @@ main > header {
 
 (define render-json
   guix-data-service:render-json)
+
+(define render-text
+  guix-data-service:render-text)
 
 (define (general-not-found header-text body)
   (layout

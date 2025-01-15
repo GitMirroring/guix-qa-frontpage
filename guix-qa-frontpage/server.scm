@@ -791,6 +791,13 @@ has no patches or has been closed.")
          (render-html
           #:sxml (package-view package-data))))
 
+      (('GET "robots")                  ; robots.txt
+       (render-text
+        "User-agent: *
+Disallow: /patches
+Disallow: /issue
+"))
+
       (('GET "README")
        (let ((filename (string-append doc-dir "/README.html")))
          (if (file-exists? filename)
