@@ -194,7 +194,9 @@
   (define (strip-title-prefix str)
     (if (string-prefix? "[" str)
         (let ((start (string-index str #\])))
-          (string-drop str (+ 1 start)))
+          (if start
+              (string-drop str (+ 1 start))
+              str))
         str))
 
   (define issue-number-to-series-hash-table
