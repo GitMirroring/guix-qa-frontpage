@@ -432,17 +432,14 @@ main > header {
       (h1 ,header-text)
       (p ,body)))))
 
-(define* (error-page #:optional error)
+(define* (error-page #:optional exn)
   (layout
    #:body
    `((main
       (h1 "An error occurred")
       (p "Sorry about that!")
-      ,@(if error
-            (match error
-              ((key . args)
-               `((b ,key)
-                 (pre ,args))))
+      ,@(if exn
+            `((pre ,exn))
             '())))))
 
 (define file-mime-types

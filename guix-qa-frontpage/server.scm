@@ -830,22 +830,17 @@ Disallow: /issue
            (request-method request)
            (uri-path (request-uri request))))
 
-  (call-with-error-handling
-   (lambda ()
-     (let-values (((request-components mime-types)
-                   (request->path-components-and-mime-type request)))
-       (call-with-delay-logging
-        controller
-        #:threshold 30
-        #:args (list request
-                     (cons (request-method request)
-                           request-components)
-                     mime-types
-                     body))))
-   #:on-error 'backtrace
-   #:post-error (lambda args
-                  (render-html #:sxml (error-page args)
-                               #:code 500))))
+  (let ((request-components
+         mime-types
+         (request->path-components-and-mime-type request)))
+    (call-with-delay-logging
+     controller
+     #:threshold 30
+     #:args (list request
+                  (cons (request-method request)
+                        request-components)
+                  mime-types
+                  body))))
 
 (define* (start-guix-qa-frontpage port host assets-directory
                                   database metrics-registry
@@ -934,6 +929,11 @@ Disallow: /issue
              (apply values (handler request
                                     (read-request-body request)
                                     controller)))
+           #:exception-handler
+           (lambda (exn)
+             (apply values
+                    (render-html #:sxml (error-page exn)
+                                 #:code 500)))
            #:host host
            #:port port)
 
