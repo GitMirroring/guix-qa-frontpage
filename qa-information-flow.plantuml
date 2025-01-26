@@ -1,14 +1,13 @@
 @startuml
 
-cloud "Running on beid" {
+cloud "Running on mago" {
         component Patchwork [
         Patchwork
         patches.guix-patches.cbaines.net
         ]
-        component patchesgit [
-        Patches Git repository
-        git.qa.guix.gnu.org
-        ]
+}
+
+cloud "Running on hydra-guix-130" {
         component dataservice [
         Guix Data Service
         data.qa.guix.gnu.org
@@ -16,6 +15,10 @@ cloud "Running on beid" {
 }
 
 cloud "Running on bayfront" {
+        component patchesgit [
+        Patches Git repository
+        git.qa.guix.gnu.org
+        ]
         component qafrontpage [
         QA Frontpage
         qa.guix.gnu.org
