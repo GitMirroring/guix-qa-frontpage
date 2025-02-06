@@ -258,7 +258,10 @@
 patches to record a review, which will highlight that these patches should be
 ready to merge.")
 
-        (p "Here's a list of common things to check, tick them off as you review
+        (p "There's some "
+           (a (@ (href "https://guix.gnu.org/manual/devel/en/html_node/Reviewing-the-Work-of-Others.html"))
+              "guidance in the manual about reviewing patches")
+           ". Here's a list of common things to check, tick them off as you review
 the patches:"))
 
        ,@(map
