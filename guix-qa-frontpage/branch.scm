@@ -69,11 +69,12 @@
                  `(("issue_number" . ,issue-number)
                    ("issue_date" . ,(assoc-ref issue "date"))
                    ("blocked_by"
-                    . ,(map (lambda (issue)
-                              (assoc-ref issue "number"))
-                            (or (and=> (assoc-ref issue "blocked_by")
-                                       vector->list)
-                                '()))))))))
+                    . ,(list->vector
+                        (map (lambda (issue)
+                               (assoc-ref issue "number"))
+                             (or (and=> (assoc-ref issue "blocked_by")
+                                        vector->list)
+                                 '())))))))))
      (vector->list
       (mumi-search-issues
        ;; TODO: subject: doesn't seem to work for issues where the
@@ -152,9 +153,11 @@
                         (assq-ref initial-ordering-index-by-branch
                                   (car b)))
                        (a-blocked-by
-                        (or (assoc-ref (cdr a) "blocked_by") '()))
+                        (vector->list
+                         (or (assoc-ref (cdr a) "blocked_by") #())))
                        (b-blocked-by
-                        (or (assoc-ref (cdr b) "blocked_by") '())))
+                        (vector->list
+                         (or (assoc-ref (cdr b) "blocked_by") #()))))
                    (<
                     (if (null? a-blocked-by)
                         a-initial-ordering-index
