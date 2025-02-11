@@ -328,11 +328,10 @@
           (get-latest-processed-branch-revision*
            (memoize get-latest-processed-branch-revision))
           (branches
-           (cons "master"
-                 (map (lambda (branch)
-                        (assoc-ref branch "name"))
-                      (list-branches
-                       (list-branches-url %data-service-guix-repository-id))))))
+           (map (lambda (branch)
+                  (assoc-ref branch "name"))
+                (list-branches
+                 (list-branches-url %data-service-guix-repository-id)))))
 
       ;; Several series can use the same base revision, so memoize looking up
       ;; the changes compared to master
