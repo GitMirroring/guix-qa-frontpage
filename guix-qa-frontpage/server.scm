@@ -36,7 +36,6 @@
   #:use-module (knots web-server)
   #:use-module (knots parallelism)
   #:use-module (guix store)
-  #:use-module (knots web-server)
   #:use-module ((guix build syscalls)
                 #:select (set-thread-name))
   #:use-module ((guix-data-service utils)
@@ -930,7 +929,8 @@ Disallow: /issue
                                     (read-request-body request)
                                     controller)))
            #:exception-handler
-           (lambda (exn)
+           (lambda (exn request)
+             (default-exception-handler exn request)
              (apply values
                     (render-html #:sxml (error-page exn)
                                  #:code 500)))
