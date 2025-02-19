@@ -584,7 +584,7 @@
       " relationship: " (symbol->string relationship))))
 
   (simple-format (current-error-port)
-                 "canceling builds (~A)" log-description)
+                 "canceling builds (~A)\n" log-description)
   (with-port-timeouts
    (lambda ()
      (let loop ((uuids-batch (fetch-build-uuids)))
