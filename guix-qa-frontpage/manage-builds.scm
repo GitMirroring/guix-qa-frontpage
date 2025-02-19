@@ -58,7 +58,8 @@
     ))
 
 (define %systems-with-expected-low-substitute-availability
-  '("i586-gnu"
+  '("armhf-linux"
+    "i586-gnu"
     "riscv64-linux"
     "powerpc64le-linux"))
 
