@@ -276,6 +276,22 @@
                  (setup-database (assq-ref opts 'database)
                                  metrics-registry)))
 
+           (with-exception-handler
+               (lambda (exn)
+                 (simple-format #t "failed enabling core dumps: ~A\n" exn))
+             (lambda ()
+               (setrlimit 'core #f #f))
+             #:unwind? #t)
+
+           (let ((core-file
+                  (string-append (getcwd) "/core"))
+                 (metric
+                  (make-gauge-metric metrics-registry
+                                     "core_dump_file_last_modified_seconds")))
+             (when (file-exists? core-file)
+               (metric-set metric
+                           (stat:mtime (stat core-file)))))
+
            (start-guix-qa-frontpage
             (assq-ref opts 'port)
             (assq-ref opts 'host)
