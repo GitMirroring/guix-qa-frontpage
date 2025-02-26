@@ -63,7 +63,8 @@
             package-reproducibility-url))
 
 (define %data-service-url-base
-  "https://data.qa.guix.gnu.org")
+  ;; TODO Use https when this doesn't cause segfaults
+  "http://data.qa.guix.gnu.org")
 
 (define %data-service-guix-repository-id 1)
 

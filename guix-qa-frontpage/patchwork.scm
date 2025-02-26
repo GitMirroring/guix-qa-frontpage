@@ -30,7 +30,8 @@
             latest-patchwork-series-for-issue))
 
 (define %patchwork-instance
-  (make-parameter "https://patches.guix-patches.cbaines.net"))
+  ;; TODO Use https when this doesn't cause segfaults
+  (make-parameter "http://patches.guix-patches.cbaines.net"))
 
 (define %link-regex
   (make-regexp "<(.*?)>;?(.*)"))
