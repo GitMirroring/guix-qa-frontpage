@@ -38,14 +38,14 @@
               (lambda (exn)
                 (put-message channel `(exception ,exn)))
             (lambda ()
-              (with-throw-handler #t
+              (with-exception-handler
+                  (lambda (exn)
+                    (print-backtrace-and-exception/knots exn)
+                    (raise-exception exn))
                 (lambda ()
                   (call-with-values thunk
                     (lambda values
-                      (put-message channel `(values ,@values)))))
-                (lambda args
-                  (display (backtrace) (current-error-port))
-                  (newline (current-error-port)))))
+                      (put-message channel `(values ,@values)))))))
             #:unwind? #t)))))
     (match (get-message channel)
       (('values . results)

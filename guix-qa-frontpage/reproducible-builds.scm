@@ -3,6 +3,7 @@
   #:use-module (ice-9 threads)
   #:use-module (zlib)
   #:use-module (json)
+  #:use-module (knots)
   #:use-module (guix-qa-frontpage guix-data-service)
   #:export (start-generate-reproducible.json-thread))
 
@@ -64,17 +65,16 @@
    (lambda ()
      (while #t
        (with-exception-handler
-           (lambda (exn)
-             (simple-format
-              (current-error-port)
-              "exception in generate reproducible.json fiber: ~A\n"
-              exn))
+           (lambda _ #f)
          (lambda ()
-           (with-throw-handler #t
-             generate
-             (lambda args
-               (display (backtrace) (current-error-port))
-               (newline (current-error-port)))))
+           (with-exception-handler
+               (lambda (exn)
+                 (simple-format
+                  (current-error-port)
+                  "exception in generate reproducible.json fiber\n")
+                 (print-backtrace-and-exception/knots exn)
+                 (raise-exception exn))
+             generate))
          #:unwind? #t)
        (simple-format #t "finished generating reproducible.json.gz\n")
 

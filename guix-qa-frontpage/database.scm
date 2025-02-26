@@ -28,6 +28,7 @@
   #:use-module (sqlite3)
   #:use-module (fibers)
   #:use-module (prometheus)
+  #:use-module (knots)
   #:use-module (knots queue)
   #:use-module (knots thread-pool)
   #:use-module (guix narinfo)
@@ -475,14 +476,14 @@ SELECT data, timestamp FROM cache WHERE key = :key"
               (call-with-thread
                (database-reader-thread-set database)
                (lambda (db)
-                 (with-throw-handler #t
+                 (with-exception-handler
+                     (lambda (exn)
+                       (print-backtrace-and-exception/knots exn)
+                       (raise-exception exn))
                    (lambda ()
                      (call-with-delay-logging
                       proc
-                      #:args args))
-                   (lambda args
-                     (display (backtrace) (current-error-port))
-                     (newline (current-error-port)))))))
+                      #:args args))))))
           (lambda vals
             (when (if (procedure? store-computed-value?)
                       (apply store-computed-value? vals)
