@@ -103,8 +103,7 @@ package.
 
 ** QA Ecosystem
 *** data.qa.guix.gnu.org
-**** TODO Move away from Chris renting beid (the machine it runs on)
-**** TODO Make processing revisions faster and require less resources
+**** DONE Move away from Chris renting beid (the machine it runs on)
 **** TODO Support accepting build reports/buildinfo
 
 This can include the hashes of the output and be factored in to the assessment
