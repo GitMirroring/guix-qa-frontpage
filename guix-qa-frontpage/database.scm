@@ -476,14 +476,9 @@ SELECT data, timestamp FROM cache WHERE key = :key"
               (call-with-thread
                (database-reader-thread-set database)
                (lambda (db)
-                 (with-exception-handler
-                     (lambda (exn)
-                       (print-backtrace-and-exception/knots exn)
-                       (raise-exception exn))
-                   (lambda ()
-                     (call-with-delay-logging
-                      proc
-                      #:args args))))))
+                 (call-with-delay-logging
+                  proc
+                  #:args args))))
           (lambda vals
             (when (if (procedure? store-computed-value?)
                       (apply store-computed-value? vals)
