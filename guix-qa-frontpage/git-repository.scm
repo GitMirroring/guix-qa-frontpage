@@ -14,6 +14,7 @@
   #:use-module (guix build utils)
   #:use-module ((guix build utils) #:select (with-directory-excursion))
   #:export (%git-repository-location
+            %git-repository-patches-remote-use-ssh?
 
             ensure-repository-exists!
             update-repository!
@@ -28,6 +29,15 @@
 
 (define %git-repository-location
   (make-parameter #f))
+
+(define %git-repository-patches-remote-use-ssh?
+  (make-parameter #f))
+
+(define* (patches-repository-remote-url
+          #:key (use-ssh? (%git-repository-patches-remote-use-ssh?)))
+  (if use-ssh?
+      "git@git.qa.guix.gnu.org:guix-patches"
+      "https://git.qa.guix.gnu.org/git/guix-patches"))
 
 (define* (guix.git-excursion thunk #:optional dir)
   (when (current-scheduler)
@@ -51,12 +61,24 @@
           (invoke "git" "remote" "add" "origin"
                   "https://git.savannah.gnu.org/git/guix.git")
           (invoke "git" "remote" "add" "patches"
-                  "git@git.qa.guix.gnu.org:guix-patches")
+                  (patches-repository-remote-url))
 
           (invoke "git" "config" "user.name" "Guix Patches Tester")
           (invoke "git" "config" "user.email" "")))))))
 
 (define (update-repository!)
+  (let* ((repo (repository-open (%git-repository-location)))
+         (patches-remote
+          (remote-lookup repo "patches"))
+         (current-patches-url
+          (remote-url patches-remote)))
+    (unless (string=?
+             (patches-repository-remote-url)
+             current-patches-url)
+      (remote-set-url! repo
+                       "patches"
+                       (patches-repository-remote-url))))
+
   (with-bare-git-repository
    (lambda ()
      (invoke "git" "prune")
