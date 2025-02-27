@@ -97,11 +97,12 @@ When VERIFY-CERTIFICATE? is true, verify HTTPS server certificates."
 
 (define (call-with-cached-connection uri proc)
   (let ((port (open-socket-for-uri/cached uri)))
-    (with-throw-handler #t
+    (with-exception-handler
+        (lambda (exn)
+          (close-port port)
+          (raise-exception exn))
       (lambda ()
-        (proc port))
-      (lambda _
-        (close-port port)))))
+        (proc port)))))
 
 (define* (graphql-http-get*
           uri document
