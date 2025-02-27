@@ -338,35 +338,40 @@
              %systems-to-submit-builds-for))))
        (tbody
         (@ (style "overflow: auto; max-height: 40em;"))
-        ,@(vector-fold-right
-           (lambda (_ result package-and-version)
-             (let* ((builds
-                     (builds-by-system
-                      (assoc-ref package-and-version "base")
-                      (assoc-ref package-and-version "target")))
-                    (change-by-system
-                     (builds->change-by-system builds))
-                    (derivations
-                     (derivations-by-system
-                      (assoc-ref package-and-version "base")
-                      (assoc-ref package-and-version "target"))))
-               (cons
-                `(tr
-                  (@ ,@(if (display? package-and-version
-                                     change-by-system)
-                           '()
-                           '((style "display: none;"))))
-                  (td ,(assoc-ref package-and-version "name"))
-                  (td ,(assoc-ref package-and-version "version"))
-                  ,@(map
-                     (lambda (system)
-                       (display-builds (assoc-ref builds system)
-                                       (assoc-ref derivations system)
-                                       (assoc-ref change-by-system system)))
-                     %systems-to-submit-builds-for))
-                result)))
-           '()
-           (assoc-ref derivation-changes "derivation_changes"))))))))
+        ,@(if (assq-ref derivation-changes 'exception)
+              `((tr
+                 (td
+                  (@ (colspan ,(+ 2 (length %systems-to-submit-builds-for))))
+                  (pre ,(simple-format #f "~A" derivation-changes)))))
+              (vector-fold-right
+               (lambda (_ result package-and-version)
+                 (let* ((builds
+                         (builds-by-system
+                          (assoc-ref package-and-version "base")
+                          (assoc-ref package-and-version "target")))
+                        (change-by-system
+                         (builds->change-by-system builds))
+                        (derivations
+                         (derivations-by-system
+                          (assoc-ref package-and-version "base")
+                          (assoc-ref package-and-version "target"))))
+                   (cons
+                    `(tr
+                      (@ ,@(if (display? package-and-version
+                                         change-by-system)
+                               '()
+                               '((style "display: none;"))))
+                      (td ,(assoc-ref package-and-version "name"))
+                      (td ,(assoc-ref package-and-version "version"))
+                      ,@(map
+                         (lambda (system)
+                           (display-builds (assoc-ref builds system)
+                                           (assoc-ref derivations system)
+                                           (assoc-ref change-by-system system)))
+                         %systems-to-submit-builds-for))
+                    result)))
+               '()
+               (assoc-ref derivation-changes "derivation_changes")))))))))
 
 (define (package-cross-changes-view title
                                     system
