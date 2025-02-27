@@ -100,10 +100,12 @@
                       (current-error-port)
                       "failed fetching derivation changes for issue ~A: ~A\n"
                       issue-number
-                      (if (and (guix-data-service-error? exn)
-                               (= (guix-data-service-error-response-code exn) 200))
-                          (guix-data-service-error-summary exn)
-                          exn))
+                      (guix-data-service-error-summary exn))
+
+                     (unless
+                         (and (guix-data-service-error? exn)
+                              (= (guix-data-service-error-response-code exn) 200))
+                       (print-backtrace-and-exception/knots exn))
                      #f)
                  (lambda ()
                    (with-sqlite-cache
