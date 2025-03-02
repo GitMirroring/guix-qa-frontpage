@@ -49,7 +49,10 @@
     "i686-linux"
     "aarch64-linux"
     "armhf-linux"
-    "riscv64-linux"
+    ;; TODO master branch substitute availability isn't high enough
+    ;; for riscv yet
+    ;; "riscv64-linux"
+    ;;
     ;; Don't submit powerpc64le-linux builds as the single build machine
     ;; available isn't running enough at the moment
     ;; "powerpc64le-linux"
