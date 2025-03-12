@@ -439,7 +439,13 @@ main > header {
       (h1 "An error occurred")
       (p "Sorry about that!")
       ,@(if exn
-            `((pre ,exn))
+            `((pre ,(call-with-output-string
+                      (lambda (port)
+                        (print-exception
+                         port
+                         #f
+                         '%exception
+                         (list exn))))))
             '())))))
 
 (define file-mime-types
