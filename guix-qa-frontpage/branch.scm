@@ -266,9 +266,12 @@
           (substitute-availability
            (with-exception-handler guix-data-service-error->sexp
              (lambda ()
-               (package-substitute-availability
-                (package-substitute-availability-url
-                 branch-commit)))
+               (retry-on-error
+                (lambda ()
+                  (package-substitute-availability
+                   (package-substitute-availability-url
+                    branch-commit)))
+                #:times 1))
              #:unwind? #t
              #:unwind-for-type &guix-data-service-error))
 
