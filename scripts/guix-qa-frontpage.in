@@ -38,6 +38,7 @@
              (guix-qa-frontpage patchwork)
              (guix-qa-frontpage manage-builds)
              (guix-qa-frontpage git-repository)
+             (guix-qa-frontpage guix-data-service)
              (guix-qa-frontpage manage-patch-branches)
              (guix-qa-frontpage server))
 
@@ -174,7 +175,7 @@
        (submit-builds-for-issue
         database
         "http://127.0.0.1:8746"
-        "https://data.qa.guix.gnu.org"
+        %data-service-url-base
         issue-number-str
         #:priority
         (or (assq-ref opts 'priority)
@@ -201,7 +202,7 @@
        (submit-builds-for-branch
         database
         "http://127.0.0.1:8746"
-        "https://data.qa.guix.gnu.org"
+        %data-service-url-base
         branch-name
         #:priority
         (or (assq-ref opts 'priority)

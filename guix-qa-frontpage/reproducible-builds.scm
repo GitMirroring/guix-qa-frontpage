@@ -13,7 +13,7 @@
            (data
             (guix-data-service-request
              (string-append
-              "https://data.qa.guix.gnu.org/revision/" revision
+              %data-service-url-base "/revision/" revision
               "/package-derivation-outputs.json?"
               "system=x86_64-linux&target=none&field=nars"
               "&limit_results=&all_results=on")))

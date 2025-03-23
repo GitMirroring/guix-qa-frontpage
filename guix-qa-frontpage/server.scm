@@ -919,13 +919,13 @@ Disallow: /issue
 
               (start-submit-patch-builds-fiber database
                                                "http://127.0.0.1:8746"
-                                               "https://data.qa.guix.gnu.org"
+                                               %data-service-url-base
                                                metrics-registry
                                                #:series-count
                                                patch-issues-to-show)
               (start-submit-branch-builds-fiber database
                                                 "http://127.0.0.1:8746"
-                                                "https://data.qa.guix.gnu.org"
+                                                %data-service-url-base
                                                 metrics-registry)))
           (wait finished?))
         #:hz 0

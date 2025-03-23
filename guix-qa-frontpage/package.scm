@@ -10,12 +10,12 @@
            (assoc-ref
             (guix-data-service-request
              (string-append
-              "https://data.qa.guix.gnu.org/revision/" revision
+              %data-service-url-base "/revision/" revision
               "/package/" name ".json"))
             "versions")))
          (data
           (guix-data-service-request
            (string-append
-            "https://data.qa.guix.gnu.org/revision/" revision
+            %data-service-url-base "/revision/" revision
             "/package/" name "/" (last package-versions) ".json"))))
     (peek data)))
