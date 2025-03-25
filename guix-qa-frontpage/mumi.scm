@@ -196,7 +196,15 @@ When VERIFY-CERTIFICATE? is true, verify HTTPS server certificates."
                                              (assoc-ref data "merged_with"))))
                            (severity . ,(assoc-ref data "severity"))))))
           response)))
-     (chunk! (list-copy numbers) 30))
+     (chunk! (lset-difference!
+              =
+              (list-copy numbers)
+              ;; Ignore some issues that mumi doesn't know
+              ;; about for some reason, and causes the
+              ;; GraphQL request to crash
+              (list 75641
+                    75563))
+             30))
 
     (map (lambda (number)
            (hash-ref number-to-data number))
