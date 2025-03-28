@@ -451,7 +451,7 @@
                     all-branches)
                    ;; TODO The builds for the first branch should be mostly
                    ;; complete before submitting builds for any others
-                   1))
+                   2))
                  (branch-names
                   (map car branches)))
 
