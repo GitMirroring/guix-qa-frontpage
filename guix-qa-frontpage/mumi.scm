@@ -204,8 +204,12 @@ When VERIFY-CERTIFICATE? is true, verify HTTPS server certificates."
               ;; GraphQL request to crash
               (list 75563
                     75571
+                    75587
+                    75595
                     75619
+                    75620
                     75641
+                    75644
                     75661
                     75670
                     75678
