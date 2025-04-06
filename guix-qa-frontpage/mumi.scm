@@ -202,19 +202,22 @@ When VERIFY-CERTIFICATE? is true, verify HTTPS server certificates."
               ;; Ignore some issues that mumi doesn't know
               ;; about for some reason, and causes the
               ;; GraphQL request to crash
-              (list 75563
-                    75571
-                    75587
-                    75595
-                    75619
-                    75620
-                    75641
-                    75644
-                    75661
-                    75670
-                    75678
-                    75680
-                    75681))
+              (list 73430
+                    73459
+                    73461
+                    73488
+                    75309
+                    75325
+                    75330
+                    75368
+                    75368
+                    75376
+                    75381
+                    75386
+                    75408
+                    75917
+                    75929
+                    75957))
              30))
 
     (map (lambda (number)
