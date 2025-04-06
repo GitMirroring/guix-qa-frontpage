@@ -285,7 +285,7 @@
       package-reproducibility
       up-to-date-with-master?))
 
-   (values #f #f #f #f #f #f)))
+   (values #f #f #f #f #f)))
 
 (define* (master-branch-data)
   (let* ((substitute-availability
