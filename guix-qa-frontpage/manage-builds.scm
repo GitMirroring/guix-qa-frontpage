@@ -613,17 +613,19 @@
                                           #:ignore-if-build-required-by-another?
                                           (if (eq? relationship 'unset)
                                               #f
-                                              #t)))
+                                              #t))
+               (simple-format (current-error-port)
+                              "canceled ~A\n" uuid))
              #:times 6
              #:delay 15
              #:ignore (lambda (exn)
                         ;; TODO Improve the coordinator exceptions
                         (and (exception-with-message? exn)
-                             (string=?
-                              (assoc-ref (exception-message exn) "error")
-                              "build-already-processed"))))
-            (simple-format (current-error-port)
-                           "canceled ~A\n" uuid))
+                             (let ((err
+                                    (assoc-ref (exception-message exn) "error")))
+                               (or
+                                (string=? err "build-already-processed")
+                                (string=? err "build-already-canceled")))))))
           builds-to-cancel)
 
          (unless (null? builds-to-cancel)
