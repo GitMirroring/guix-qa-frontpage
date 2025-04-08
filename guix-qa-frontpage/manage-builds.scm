@@ -505,7 +505,7 @@
                 #:buckets (list 30 60 120 240 480 960 1920 3840 (inf))))))
          #:unwind? #t)
 
-       (sleep 3600)))))
+       (sleep (* 20 60))))))
 
 (define* (submit-build build-coordinator guix-data-service derivation
                        #:key (priority 0) (tags '())
