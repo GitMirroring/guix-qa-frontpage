@@ -113,7 +113,11 @@
                                           (assoc-ref branch "name"))
                           (string=? (assoc-ref branch "commit")
                                     "")))
-                    (get-git-remote-branches "origin")))))
+                    (retry-on-error
+                     (lambda ()
+                       (get-git-remote-branches "origin"))
+                     #:times 6
+                     #:delay-seconds 20)))))
             (let* ((initial-ordered-branches
                     (stable-sort
                      branches
