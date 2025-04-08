@@ -132,8 +132,14 @@
        (let loop ((line (read-line pipe))
                   (lines '()))
          (if (eof-object? line)
-             (begin
-               (close-pipe pipe)
+             (let ((exit-val
+                    (status:exit-val (close-pipe pipe))))
+               (unless (= 0 exit-val)
+                 (raise-exception
+                  (make-exception-with-message
+                   (simple-format #f "error doing git show on ~A (exit-val: ~A)"
+                                  branch
+                                  exit-val))))
 
                (if (null? lines)
                    #f
@@ -150,8 +156,15 @@
        (let loop ((line (read-line pipe))
                   (lines '()))
          (if (eof-object? line)
-             (begin
-               (close-pipe pipe)
+             (let ((exit-val
+                    (status:exit-val (close-pipe pipe))))
+               (unless (= 0 exit-val)
+                 (raise-exception
+                  (make-exception-with-message
+                   (simple-format #f "error doing merge-base on ~A ~A (exit-val: ~A)"
+                                  a
+                                  b
+                                  exit-val))))
 
                (if (null? lines)
                    #f
@@ -167,9 +180,14 @@
        (let loop ((line (read-line pipe))
                   (result '()))
          (if (eof-object? line)
-             (begin
-               (close-pipe pipe)
-
+             (let ((exit-val
+                    (status:exit-val (close-pipe pipe))))
+               (unless (= 0 exit-val)
+                 (raise-exception
+                  (make-exception-with-message
+                   (simple-format #f "error doing ls-remote on ~A (exit-val: ~A)"
+                                  remote
+                                  exit-val))))
                result)
              (let ((commit (string-take line 40))
                    (branch (string-drop line 52)))
